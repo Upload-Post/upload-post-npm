@@ -57,7 +57,7 @@ A timed-out upload may still have reached the API. Retry it with the same
 - ✅ **Analytics** - Get engagement metrics
 - ✅ **Audience** - Who follows a profile, per platform
 - ✅ **Comments** - Read, reply, moderate; replies under a comment on TikTok, Threads, YouTube, Instagram, Facebook and LinkedIn
-- ✅ **Direct messages** - Instagram, WhatsApp (messaging only: WhatsApp does not publish posts), Bluesky and Telegram bot DMs; Messenger is a limited rollout
+- ✅ **Direct messages** - Instagram, WhatsApp (messaging only: WhatsApp does not publish posts), Bluesky and Telegram bot DMs
 - ✅ **AutoDM** - Per-post monitors and account-wide Instagram rules (every post, story replies, story mentions, keyword DMs)
 - ✅ **Webhooks** - Delivery log, retries and redelivery
 - ✅ **Teams** - Act on the account you were invited to (`actAsUser`)
@@ -578,9 +578,8 @@ Asking a platform a question it cannot answer fails with
 
 ### Direct messages
 
-`sendDm()` and `getDmConversations()` cover Instagram, WhatsApp, Bluesky and
-Facebook Messenger (`platform: 'facebook'`; Messenger is a limited rollout, other
-accounts get `403 messenger_not_enabled`). `sendDm()` also sends from your
+`sendDm()` and `getDmConversations()` cover Instagram, WhatsApp and Bluesky.
+`sendDm()` also sends from your
 own Telegram bot (`platform: 'telegram'`) to people who started it, and
 `getDmConversations({ platform: 'telegram' })` reads them once the bot's updates
 are turned on. Options are camelCase; any other

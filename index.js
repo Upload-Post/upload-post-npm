@@ -2388,7 +2388,7 @@ export class UploadPost {
   }
 
   /**
-   * Send a direct message, or a DM action, on Instagram, Facebook Messenger,
+   * Send a direct message, or a DM action, on Instagram,
    * WhatsApp or Bluesky. One endpoint for every platform, chosen with `platform`.
    *
    * Bluesky needs an app password created with "Allow access to your direct
@@ -2435,29 +2435,24 @@ export class UploadPost {
    *   a template), 131026 (undeliverable), 131030 (recipient not allowed on a
    *   test number).
    *
-   * Messenger (`platform: 'facebook'`) is a limited rollout: accounts without
-   * it get `403 messenger_not_enabled`.
-   *
    * Known options are camelCase and mapped to the API names; any other key is
    * sent as given.
    *
    * @param {Object} options
-   * @param {('instagram'|'facebook'|'whatsapp'|'bluesky'|'telegram')} options.platform
+   * @param {('instagram'|'whatsapp'|'bluesky'|'telegram')} options.platform
    * @param {string} options.user - Profile username
    * @param {string} [options.recipientId] - Platform id of the person (WhatsApp: phone number; Bluesky: handle/DID)
    * @param {string} [options.conversationId] - Bluesky: send into this conversation
    * @param {string} [options.message] - Text (optional with attachments, templates or senderAction)
    * @param {Object|Object[]} [options.attachments] - Media/attachments (WhatsApp: `{ type, url | media_id, caption?, filename? }`; Bluesky: a shared post)
-   * @param {Array<Object|string>} [options.buttons] - Instagram/Messenger link buttons `{ title, url }`; WhatsApp reply buttons `{ title, id? }` (max 3)
-   * @param {Object[]} [options.quickReplies] - Instagram/Messenger quick replies
+   * @param {Array<Object|string>} [options.buttons] - Instagram link buttons `{ title, url }`; WhatsApp reply buttons `{ title, id? }` (max 3)
+   * @param {Object[]} [options.quickReplies] - Instagram quick replies
    * @param {Object|Object[]} [options.genericTemplate] - Instagram generic template
    * @param {string} [options.senderAction] - e.g. `typing_on`, `mark_seen`, `react`; WhatsApp: `mark_read`, `typing_on`
    * @param {string|Object} [options.reaction] - Emoji for `react`; WhatsApp: emoji (with `messageId`) or `{ message_id, emoji }`
    * @param {string} [options.messageId] - Message to react to / mark read / delete (WhatsApp: the inbound wamid)
    * @param {string} [options.replyTo] - Message to reply to (WhatsApp: wamid)
-   * @param {Object} [options.template] - WhatsApp approved template `{ name, language, components }` (works outside the 24 h window) / Messenger utility template
-   * @param {string} [options.tag] - Messenger message tag (`HUMAN_AGENT`)
-   * @param {string} [options.pageId] - Messenger: Facebook Page id
+   * @param {Object} [options.template] - WhatsApp approved template `{ name, language, components }` (works outside the 24 h window)
    * @param {Object} [options.location] - WhatsApp location `{ latitude, longitude, name?, address? }`
    * @param {Object[]} [options.contacts] - WhatsApp contacts (1-10)
    * @param {Object} [options.list] - WhatsApp interactive list `{ button, sections }`
@@ -2484,8 +2479,8 @@ export class UploadPost {
   }
 
   /**
-   * List DM conversations with their latest messages, on Instagram, Facebook
-   * Messenger, WhatsApp or Bluesky. Each message has `from`/`to`/`message`/
+   * List DM conversations with their latest messages, on Instagram,
+   * WhatsApp or Bluesky. Each message has `from`/`to`/`message`/
    * `direction`; Bluesky adds `reactions`, `reply_to`, `status`
    * (`request`/`accepted`), `unread_count`, `muted`, `kind` (`direct`/`group`).
    * On Bluesky at most 25 conversations come per page; ones past the time
@@ -2495,7 +2490,7 @@ export class UploadPost {
    * `downloadDmMedia({ platform: 'whatsapp', user, mediaId })`.
    *
    * @param {Object} options
-   * @param {('instagram'|'facebook'|'whatsapp'|'bluesky'|'telegram')} options.platform
+   * @param {('instagram'|'whatsapp'|'bluesky'|'telegram')} options.platform
    * @param {string} options.user - Profile username
    * @param {number} [options.limit] - Conversations per page (Bluesky max 25)
    * @param {string} [options.cursor] - `pagination.next_cursor` of the previous page
@@ -2506,7 +2501,6 @@ export class UploadPost {
    * @param {string} [options.messagesCursor] - Bluesky: older messages of `conversationId`
    * @param {('request'|'accepted')} [options.status] - Bluesky: requests or accepted chats
    * @param {'unread'} [options.readState] - Bluesky: only unread conversations
-   * @param {string} [options.pageId] - Messenger: Facebook Page id
    * @returns {Promise<Object>} `{ success, conversations, pagination, ... }`
    */
   async getDmConversations(options) {
@@ -2578,15 +2572,11 @@ export class UploadPost {
    * 16 MB, document 100 MB, sticker 500 KB (WebP). Without `type` it is
    * worked out from the file type (anything else goes as a document).
    *
-   * `platform: 'facebook'` (Messenger, with `pageId`) is a limited rollout:
-   * accounts without it get `403 messenger_not_enabled`.
-   *
    * @param {Object} options
    * @param {string} options.user - Profile username
    * @param {string|Buffer|import('stream').Readable} options.file - Local path, Buffer or stream
-   * @param {('whatsapp'|'facebook')} [options.platform] - Default `whatsapp`
+   * @param {('whatsapp')} [options.platform] - Default `whatsapp`
    * @param {('image'|'video'|'audio'|'document'|'sticker')} [options.type] - Force the media type
-   * @param {string} [options.pageId] - Messenger: Facebook Page id
    * @param {string} [options.filename] - Name of the part (Buffer/stream: give it an extension)
    * @param {string} [options.contentType] - MIME type of the part (e.g. `image/jpeg`)
    * @returns {Promise<Object>} `{ success, platform, type, media_id, mime_type, filename, size }`
@@ -2608,7 +2598,7 @@ export class UploadPost {
    *
    * @param {Object} options
    * @param {string} options.user - Profile username
-   * @param {('whatsapp'|'facebook')} [options.platform] - Default `whatsapp` (`facebook` = Messenger, limited rollout)
+   * @param {('whatsapp')} [options.platform] - Default `whatsapp`
    * @param {number} [options.limit] - 1-200 (default 100)
    * @param {string} [options.status] - `APPROVED`, `PENDING`, `REJECTED`...
    * @param {string} [options.name] - Only the template with this name
@@ -2629,7 +2619,7 @@ export class UploadPost {
    * @param {Object} options
    * @param {string} options.user - Profile username
    * @param {string} options.name - Lowercase letters, digits and `_`
-   * @param {('whatsapp'|'facebook')} [options.platform] - Default `whatsapp`
+   * @param {('whatsapp')} [options.platform] - Default `whatsapp`
    * @param {('MARKETING'|'UTILITY'|'AUTHENTICATION')} [options.category] - Default `UTILITY`
    * @param {string} [options.language] - Default `en_US`
    * @param {Object[]} [options.components] - Meta template components
@@ -2650,7 +2640,7 @@ export class UploadPost {
    * @param {Object} options
    * @param {string} options.user - Profile username
    * @param {string} options.name - Template name
-   * @param {('whatsapp'|'facebook')} [options.platform] - Default `whatsapp`
+   * @param {('whatsapp')} [options.platform] - Default `whatsapp`
    * @returns {Promise<Object>} `{ success }`
    */
   async deleteDmTemplate(options = {}) {

@@ -1643,7 +1643,7 @@ declare module 'upload-post' {
 
   // ==================== Direct messages ====================
 
-  export type DmPlatform = 'instagram' | 'facebook' | 'whatsapp' | 'bluesky' | 'telegram';
+  export type DmPlatform = 'instagram' | 'whatsapp' | 'bluesky' | 'telegram';
 
   /** Any API field, by its API name (top-level camelCase keys are sent as snake_case). */
   export interface ApiParams {
@@ -1700,9 +1700,9 @@ declare module 'upload-post' {
      * Bluesky: only a shared post, `{ type: 'post', url }` or `{ type: 'post', uri }`
      */
     attachments?: WhatsappDmAttachment | WhatsappDmAttachment[] | Record<string, any> | Array<Record<string, any>>;
-    /** Instagram/Messenger: link buttons `{ title, url }`. WhatsApp: up to 3 reply buttons `{ title (<= 20), id? }` or strings */
+    /** Instagram: link buttons `{ title, url }`. WhatsApp: up to 3 reply buttons `{ title (<= 20), id? }` or strings */
     buttons?: Array<{ title: string; url?: string; id?: string; [key: string]: any } | string>;
-    /** Instagram / Messenger */
+    /** Instagram */
     quickReplies?: Array<Record<string, any>>;
     /** Instagram generic template */
     genericTemplate?: Record<string, any> | Array<Record<string, any>>;
@@ -1718,12 +1718,8 @@ declare module 'upload-post' {
     messageId?: string;
     /** Message to reply to (WhatsApp: wamid) */
     replyTo?: string;
-    /** WhatsApp approved template / Messenger utility template */
+    /** WhatsApp approved template */
     template?: WhatsappDmTemplate | Record<string, any>;
-    /** Messenger message tag (`HUMAN_AGENT`) */
-    tag?: string;
-    /** Messenger: Facebook Page id */
-    pageId?: string;
     /** WhatsApp location (`message`, if given too, goes first as text) */
     location?: { latitude: number | string; longitude: number | string; name?: string; address?: string; [key: string]: any };
     /** WhatsApp: 1-10 contacts, e.g. `{ name: { formatted_name: 'Ana' }, phones: [{ phone: '+34...' }] }` */
@@ -1747,12 +1743,10 @@ declare module 'upload-post' {
     user: string;
     /** Local path, Buffer or readable stream */
     file: string | Buffer | NodeJS.ReadableStream;
-    /** Default `whatsapp`. `facebook` = Messenger (limited rollout, else 403 messenger_not_enabled) */
-    platform?: 'whatsapp' | 'facebook';
+    /** Default `whatsapp` */
+    platform?: 'whatsapp';
     /** Force the media type (default: from the file type; anything else is a document) */
     type?: 'image' | 'video' | 'audio' | 'document' | 'sticker';
-    /** Messenger: Facebook Page id */
-    pageId?: string;
     /** Name of the file part. Give a Buffer/stream one with an extension (`photo.jpg`) */
     filename?: string;
     /** MIME type of the file part (e.g. `image/jpeg`) */
@@ -1787,8 +1781,8 @@ declare module 'upload-post' {
 
   export interface ListDmTemplatesOptions {
     user: string;
-    /** Default `whatsapp`. `facebook` = Messenger (limited rollout) */
-    platform?: 'whatsapp' | 'facebook';
+    /** Default `whatsapp` */
+    platform?: 'whatsapp';
     /** 1-200 (default 100) */
     limit?: number;
     /** `APPROVED`, `PENDING`, `REJECTED`... */
@@ -1801,7 +1795,7 @@ declare module 'upload-post' {
     user: string;
     /** Lowercase letters, digits and `_` */
     name: string;
-    platform?: 'whatsapp' | 'facebook';
+    platform?: 'whatsapp';
     /** Default `UTILITY` */
     category?: 'MARKETING' | 'UTILITY' | 'AUTHENTICATION';
     /** Default `en_US` */
@@ -1881,8 +1875,6 @@ declare module 'upload-post' {
     status?: 'request' | 'accepted';
     /** Bluesky only */
     readState?: 'unread';
-    /** Messenger: Facebook Page id */
-    pageId?: string;
     [key: string]: any;
   }
 
@@ -5751,8 +5743,7 @@ declare module 'upload-post' {
     // Direct messages
 
     /**
-     * Send a DM or a DM action on Instagram, Messenger (`facebook`, limited
-     * rollout: else `403 messenger_not_enabled`), WhatsApp or Bluesky. WhatsApp:
+     * Send a DM or a DM action on Instagram, WhatsApp or Bluesky. WhatsApp:
      * free text only inside the 24 h customer-service window; outside it send
      * an approved `template` (`meta_error_code` 131047). Bluesky needs an app password with DM access (else
      * `403 bluesky_dm_scope_missing`); a `504 bluesky_send_unconfirmed` may have
@@ -5777,7 +5768,7 @@ declare module 'upload-post' {
     createDmTemplate(options: CreateDmTemplateOptions): Promise<{ success: boolean; template: { id: string; status: string; category?: string; [key: string]: any }; [key: string]: any }>;
 
     /** Delete a WhatsApp template by name. */
-    deleteDmTemplate(options: { user: string; name: string; platform?: 'whatsapp' | 'facebook'; [key: string]: any }): Promise<ApiResponse>;
+    deleteDmTemplate(options: { user: string; name: string; platform?: 'whatsapp'; [key: string]: any }): Promise<ApiResponse>;
 
     /** WhatsApp Business profile of the connected number. */
     getWhatsappBusinessProfile(options: { user: string; [key: string]: any }): Promise<{ success: boolean; profile: WhatsappBusinessProfile; phone_number?: string; verified_name?: string; [key: string]: any }>;
