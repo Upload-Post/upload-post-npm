@@ -40,7 +40,7 @@ describe('what is off in production is not in the SDK', () => {
   });
 
   for (const marker of [
-    '/ads/meta', '/ads/tiktok', 'reposts_of_me', 'instagram_connection', 'instagram/audio', 'business-discovery',
+    '/ads/meta', '/ads/tiktok', 'instagram_mention_received', 'message_reactions', 'messaging_seen', 'messaging_referral', 'instagram_connection', 'instagram/audio', 'business-discovery',
     'collaboration-invites', 'threads/locations', 'threads/mentions', 'threads/search', 'threads/profiles',
     'pending-replies', 'geo-gating', 'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
     'visitor-posts', 'whatsapp/flows', 'participant_ids', 'include_users', 'instagramPaidPartnership',
@@ -136,7 +136,8 @@ describe('switched on in production on 2026-11-25', () => {
       'listThreadsGhostPosts', 'listInstagramStories', 'listInstagramTaggedMedia', 'editWhatsappTemplate',
       'listWhatsappBlockedUsers', 'blockWhatsappUsers', 'unblockWhatsappUsers', 'getWhatsappAutomation',
       'setWhatsappAutomation', 'getWhatsappNumber', 'updateWhatsappNumber', 'getWhatsappAnalytics',
-      'enableWhatsappTemplateInsights', 'listWhatsappTemplateLibrary', 'getXMentions', 'readX', 'manageXLists',
+      'enableWhatsappTemplateInsights', 'listWhatsappTemplateLibrary', 'getInstagramMessagingProfile',
+      'setInstagramMessagingProfile', 'deleteInstagramMessagingProfile', 'getXMentions', 'readX', 'manageXLists',
     ]) {
       assert.equal(typeof UploadPost.prototype[name], 'function', name);
       assert.ok(!UploadPost.OPENAPI_OPERATIONS[name][2].na, `${name} is marked not generally available`);
@@ -147,5 +148,28 @@ describe('switched on in production on 2026-11-25', () => {
     await client().readX({ user: 'u', kind: 'search_recent', query: 'upload' });
     assert.match(sent.url, /\/uploadposts\/x\/read\/search_recent$/);
     assert.equal(sent.params.query, 'upload');
+  });
+
+  test('Instagram: top-level comment on an own post (no commentId)', async () => {
+    await client().createComment({ user: 'u', platform: 'instagram', message: 'hi', postId: '1789' });
+    const body = json();
+    assert.equal(body.post_id, '1789');
+    assert.ok(!('comment_id' in body));
+  });
+
+  test('Instagram ice breakers and persistent menu', async () => {
+    await client().setInstagramMessagingProfile({ user: 'u', iceBreakers: [{ question: 'Hours?', payload: 'HOURS' }] });
+    assert.equal(sent.method, 'post');
+    assert.match(sent.url, /\/uploadposts\/dms\/instagram\/profile$/);
+    assert.deepEqual(json().ice_breakers, [{ question: 'Hours?', payload: 'HOURS' }]);
+    await client().deleteInstagramMessagingProfile({ user: 'u', fields: ['persistent_menu'], confirm: true });
+    assert.equal(sent.method, 'delete');
+    await client().getInstagramMessagingProfile({ user: 'u' });
+    assert.equal(sent.method, 'get');
+  });
+
+  test('readX accepts reposts_of_me', async () => {
+    await client().readX({ user: 'u', kind: 'reposts_of_me' });
+    assert.match(sent.url, /\/uploadposts\/x\/read\/reposts_of_me$/);
   });
 });

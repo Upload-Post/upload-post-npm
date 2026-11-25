@@ -18,7 +18,12 @@ those. Only additions: no existing method changes its name, arguments or result.
   and `listThreadsGhostPosts`.
 - Instagram: `listInstagramStories`, `listInstagramTaggedMedia`; `uploadPhotos` with a single
   video takes `instagramCoverUrl`, `instagramThumbOffset`, `instagramShareToFeed` and
-  `instagramAudioName`; `instagramUserTags` also on a video Story.
+  `instagramAudioName`; `instagramUserTags` also on a video Story; `createComment` posts a
+  top-level comment on your own post (`postId`/`postUrl` without `commentId`); comments carry
+  `like_count` and `hidden`; `getAnalytics` returns `breakdowns_detail` and post analytics
+  `profile_activity`, `profile_activity_breakdown` and `reels_skip_rate` (types);
+  `getInstagramMessagingProfile`, `setInstagramMessagingProfile` and
+  `deleteInstagramMessagingProfile` (ice breakers and persistent menu).
 - WhatsApp: `sendDm` `flow`, `carousel`, `locationRequest`, `callButton`; blocked users,
   commands and ice breakers, number (display name, PIN, quality, limit), analytics and
   templates (`editWhatsappTemplate`, `listWhatsappTemplateLibrary`).
@@ -26,7 +31,9 @@ those. Only additions: no existing method changes its name, arguments or result.
   followers and following, lists, trends, analytics), `manageXLists`; `postAction`
   `unrepost` / `bookmark` / `unbookmark`, `commentAction` `hide` / `unhide` of a reply;
   upload fields `xVideoTitle`, `xVideoDescription`, `xVideoCta*` (videos) and
-  `xClipPostId`, `xClipStartSeconds`, `xClipEndSeconds` (text posts).
+  `xClipPostId`, `xClipStartSeconds`, `xClipEndSeconds` (text posts). Bookmarks, lists,
+  followers/following, likers, `reposts_of_me` and hiding replies need an X account
+  connected or reconnected on or after 2026-11-25 (otherwise `403 x_reconnect_required`).
 
 ### Changed
 

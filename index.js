@@ -2170,7 +2170,9 @@ export class UploadPost {
    * Create a comment on a post, or reply to an existing comment
    *
    * One of postId, postUrl, or commentId is required. Pass commentId to reply
-   * to an existing comment; pass postId/postUrl to comment on the post itself.
+   * to an existing comment; pass postId/postUrl to comment on the post itself
+   * (Instagram: a top-level comment on your own post, `postId` = the numeric
+   * media id, or `postUrl`).
    *
    * On TikTok this needs the `comments` capability on the connection (see
    * `capabilities` on the TikTok account returned by listUsers()). TikTok grants
@@ -2250,7 +2252,8 @@ export class UploadPost {
    * X (`platform: 'x'`, `commentId` = the reply's post id): `like`/`unlike` and
    * `hide`/`unhide` of a reply in the account's own conversations. Each call counts
    * toward the daily X write limit; hiding needs the X permission
-   * tweet.moderate.write (`403` `x_reconnect_required` until the account reconnects).
+   * tweet.moderate.write: the X account must have been connected or reconnected
+   * on or after 2026-11-25, otherwise the API answers `403` `x_reconnect_required`.
    * @returns {Promise<Object>} `{ success, platform, action, comment_id, result }`
    */
   async commentAction(options) {
@@ -3060,8 +3063,9 @@ export class UploadPost {
   /**
    * Act on a published post: Telegram reactions and forward/copy; Bluesky bookmark/unbookmark, pin/unpin, reply and quote settings, detach/reattach quotes.
    * X: `unrepost`, `bookmark` (alias `save`, optional `folderId`), `unbookmark`. Each
-   * counts toward the daily X write limit; bookmarks need the X bookmark permission
-   * (`403` `x_reconnect_required` for accounts connected before it was asked).
+   * counts toward the daily X write limit; bookmarks need the X bookmark permission:
+   * the X account must have been connected or reconnected on or after 2026-11-25,
+   * otherwise the API answers `403` `x_reconnect_required`.
    * @see https://docs.upload-post.com/api/bluesky-post-actions
    * @param {Object} options - `user`, `platform`, `action` and any other API field
    * @returns {Promise<Object>}
@@ -6962,6 +6966,45 @@ export class UploadPost {
     return this._op('listWhatsappTemplateLibrary', options);
   }
 
+  /**
+   * Read the Instagram ice breakers and persistent menu.
+   *
+   * Ice breakers and the persistent menu of the Instagram inbox (Meta's `messenger_profile` on graph.instagram.com, permission instagram_business_manage_messages). Instagram Login connections only. Read straight from Instagram (no cache).
+   *
+   * `GET /api/uploadposts/dms/instagram/profile`
+   * @param {GetInstagramMessagingProfileOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getInstagramMessagingProfile(options = {}) {
+    return this._op('getInstagramMessagingProfile', options);
+  }
+
+  /**
+   * Set the Instagram ice breakers and/or persistent menu.
+   *
+   * Ice breakers and the persistent menu of the Instagram inbox (Meta's `messenger_profile` on graph.instagram.com, permission instagram_business_manage_messages). Instagram Login connections only. Each field sent replaces what Instagram had for it; validated before calling Instagram.
+   *
+   * `POST /api/uploadposts/dms/instagram/profile`
+   * @param {SetInstagramMessagingProfileOptions} options
+   * @returns {Promise<Object>}
+   */
+  async setInstagramMessagingProfile(options = {}) {
+    return this._op('setInstagramMessagingProfile', options);
+  }
+
+  /**
+   * Remove the Instagram ice breakers and/or persistent menu.
+   *
+   * Ice breakers and the persistent menu of the Instagram inbox (Meta's `messenger_profile` on graph.instagram.com, permission instagram_business_manage_messages). Instagram Login connections only. Needs `confirm: true`.
+   *
+   * `DELETE /api/uploadposts/dms/instagram/profile`
+   * @param {DeleteInstagramMessagingProfileOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteInstagramMessagingProfile(options = {}) {
+    return this._op('deleteInstagramMessagingProfile', options);
+  }
+
   // ---- Bluesky ----
   /**
    * Follow, block or mute (one target per call).
@@ -8076,7 +8119,7 @@ export class UploadPost {
   /**
    * Read X data (search, counts, likers, reposters, quotes, bookmarks, followers, lists, trends, analytics).
    *
-   * One read-only X API call per request, with the fields fixed by Upload-Post. `data`, `includes` and `meta` are X's own objects. Answers are cached for a few minutes per account (trends 15 min, analytics 1 h): repeating the call within that time costs nothing (`cached: true`). Pagination: pass `pagination.next_cursor` back as `cursor`. Kinds that need a permission accounts did not grant before answer `403` `x_reconnect_required`.
+   * One read-only X API call per request, with the fields fixed by Upload-Post. `data`, `includes` and `meta` are X's own objects. Answers are cached for a few minutes per account (trends 15 min, analytics 1 h): repeating the call within that time costs nothing (`cached: true`). Pagination: pass `pagination.next_cursor` back as `cursor`. Kinds that need an X permission (liking_users, reposts_of_me, bookmarks, followers, following and the list kinds) need an X account connected or reconnected on or after 2026-11-25; otherwise the API answers `403` `x_reconnect_required`.
    *
    * `GET /api/uploadposts/x/read/{kind}`
    * @param {ReadXOptions} options
@@ -8089,7 +8132,7 @@ export class UploadPost {
   /**
    * Create, edit, delete X lists and add or remove members.
    *
-   * Needs the X permission list.write (`403` `x_reconnect_required` for accounts connected before it was asked). Each call counts toward the daily X write limit shared with replies, edits, reposts and likes. X price: list create $0.010, list manage $0.005. X rate limit: 300 per 15 min per account. Read lists with `GET /uploadposts/x/read/owned_lists` and `list_members`.
+   * Needs the X permission list.write: the X account must have been connected or reconnected on or after 2026-11-25, otherwise the API answers `403` `x_reconnect_required`. Each call counts toward the daily X write limit shared with replies, edits, reposts and likes. X price: list create $0.010, list manage $0.005. X rate limit: 300 per 15 min per account. Read lists with `GET /uploadposts/x/read/owned_lists` and `list_members`.
    *
    * `POST /api/uploadposts/x/lists`
    * @param {ManageXListsOptions} options
@@ -8292,6 +8335,9 @@ UploadPost.OPENAPI_OPERATIONS = {
   getWhatsappAnalytics: ["GET", "/uploadposts/dms/whatsapp/analytics", {"q": ["user", "type", "start", "end", "granularity", "country_codes", "dimensions", "metric_types", "template_ids", "this_number_only"]}],
   enableWhatsappTemplateInsights: ["POST", "/uploadposts/dms/whatsapp/analytics", {"b": ["user", "action", "confirm"]}],
   listWhatsappTemplateLibrary: ["GET", "/uploadposts/dms/whatsapp/templates/library", {"q": ["user", "search", "topic", "usecase", "industry", "language", "after"]}],
+  getInstagramMessagingProfile: ["GET", "/uploadposts/dms/instagram/profile", {"q": ["user", "fields"]}],
+  setInstagramMessagingProfile: ["POST", "/uploadposts/dms/instagram/profile", {"b": ["user", "ice_breakers", "persistent_menu"]}],
+  deleteInstagramMessagingProfile: ["DELETE", "/uploadposts/dms/instagram/profile", {"b": ["user", "fields", "confirm"]}],
   blueskyGraphAction: ["POST", "/uploadposts/bluesky/graph", {"b": ["user", "action", "actor", "list", "post_id", "only_reposts", "only_quoteposts"], "na": 1}],
   listBlueskyLists: ["GET", "/uploadposts/bluesky/lists", {"q": ["user", "purposes", "cursor"], "na": 1}],
   createBlueskyList: ["POST", "/uploadposts/bluesky/lists", {"b": ["user", "name", "purpose", "description", "avatar", "avatar_url", "remove_avatar"], "f": ["avatar"], "na": 1}],

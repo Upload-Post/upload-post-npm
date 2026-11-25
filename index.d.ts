@@ -1166,6 +1166,11 @@ declare module 'upload-post' {
     follower_demographics?: DemographicsBreakdown;
     /** Breakdown of the accounts that engaged with the profile's content. Same shape as follower_demographics. */
     engaged_audience_demographics?: DemographicsBreakdown;
+    /**
+     * Account insights by breakdown: `{ metric: { breakdown: { value: count } } }`, e.g.
+     * `views.follower_type`, `reach.follow_type`, `likes.media_product_type`.
+     */
+    breakdowns_detail?: Record<string, Record<string, Record<string, number>>>;
     [key: string]: any;
   }
 
@@ -3666,6 +3671,37 @@ declare module 'upload-post' {
     after?: string;
   }
 
+  /** Options of `getInstagramMessagingProfile` (`GET /api/uploadposts/dms/instagram/profile`). Any other API field is sent as well. */
+  export interface GetInstagramMessagingProfileOptions extends ApiParams {
+    /** Profile username (alias profile). */
+    user: string;
+    /** Comma-separated: ice_breakers, persistent_menu (default both). */
+    fields?: string;
+  }
+
+  /** Answer of `getInstagramMessagingProfile`. */
+  export interface GetInstagramMessagingProfileResponse extends ApiResponse {
+    success?: boolean;
+    profile?: { ice_breakers?: (Record<string, any>)[]; persistent_menu?: (Record<string, any>)[]; [key: string]: any };
+  }
+
+  /** Options of `setInstagramMessagingProfile` (`POST /api/uploadposts/dms/instagram/profile`). Any other API field is sent as well. */
+  export interface SetInstagramMessagingProfileOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    /** Up to 4 questions per locale. Either [{question, payload}] (default locale) or [{locale, call_to_actions: [{question, payload}]}]. Tapping one sends a `dm_received` webhook with the postback payload. */
+    iceBreakers?: ({ locale?: string; call_to_actions?: ({ question: string; payload: string; [key: string]: any })[]; question?: string; payload?: string; [key: string]: any })[];
+    /** [{locale (default `default`), call_to_actions: [postback | web_url buttons]}]. Meta recommends at most 5 items; existing conversations see a new menu after the person refreshes the inbox. */
+    persistentMenu?: ({ locale?: string; call_to_actions?: ({ type: "postback" | "web_url" | (string & {}); title: string; payload?: string; url?: string; [key: string]: any })[]; [key: string]: any })[];
+  }
+
+  /** Options of `deleteInstagramMessagingProfile` (`DELETE /api/uploadposts/dms/instagram/profile`). Any other API field is sent as well. */
+  export interface DeleteInstagramMessagingProfileOptions extends ApiParams {
+    user: string;
+    fields: ("ice_breakers" | "persistent_menu" | (string & {}))[];
+    confirm: boolean;
+  }
+
   /** Options of `blueskyGraphAction` (`POST /api/uploadposts/bluesky/graph`). Any other API field is sent as well. */
   export interface BlueskyGraphActionOptions extends ApiParams {
     /** Profile username. */
@@ -5522,7 +5558,7 @@ declare module 'upload-post' {
 
   /** Options of `readX` (`GET /api/uploadposts/x/read/{kind}`). Any other API field is sent as well. */
   export interface ReadXOptions extends ApiParams {
-    kind: "search_recent" | "counts_recent" | "liking_users" | "reposted_by" | "quote_posts" | "bookmarks" | "followers" | "following" | "owned_lists" | "followed_lists" | "pinned_lists" | "list" | "list_posts" | "list_members" | "list_followers" | "trends" | "trend_locations" | "personalized_trends" | "post_analytics" | "media_analytics" | (string & {});
+    kind: "search_recent" | "counts_recent" | "liking_users" | "reposted_by" | "quote_posts" | "reposts_of_me" | "bookmarks" | "followers" | "following" | "owned_lists" | "followed_lists" | "pinned_lists" | "list" | "list_posts" | "list_members" | "list_followers" | "trends" | "trend_locations" | "personalized_trends" | "post_analytics" | "media_analytics" | (string & {});
     /** Profile username. */
     user: string;
     /** Page size (X range per kind: 10-100 for search_recent and quote_posts, 1-100 otherwise; trends 1-50). */
@@ -5796,7 +5832,15 @@ declare module 'upload-post' {
         platform_post_id?: string;
         post_url?: string;
         /** Counters plus, on TikTok, retention / impression_sources / audience_types and watch times. */
-        post_metrics?: Record<string, any>;
+        post_metrics?: {
+          /** Instagram feed posts and Stories: profile actions the post drove. */
+          profile_activity?: number;
+          /** Instagram: profile_activity by action type (e.g. bio_link_clicked, call, direction, email, text). */
+          profile_activity_breakdown?: Record<string, number>;
+          /** Instagram Reels: share of views skipped in the first seconds (percentage). */
+          reels_skip_rate?: number;
+          [key: string]: any;
+        };
         post_metrics_source?: string;
         post_metrics_error?: string;
         /** TikTok only, when present: the upload's TikTok `publish_id` (drafts get their post id once published publicly) */
@@ -6157,6 +6201,10 @@ declare module 'upload-post' {
         text: string;
         timestamp: string;
         user: { id: string; username: string };
+        /** Instagram: likes of the comment (also on each reply). */
+        like_count?: number;
+        /** Instagram: whether the comment is hidden (also on each reply). */
+        hidden?: boolean;
         [key: string]: any;
       }>;
       pagination?: { next_cursor?: string | null; has_next?: boolean; [key: string]: any };
@@ -6201,7 +6249,8 @@ declare module 'upload-post' {
 
     /**
      * Create a comment on a post, or reply to an existing comment.
-     * One of postId, postUrl, or commentId is required.
+     * One of postId, postUrl, or commentId is required. Instagram: postId (the
+     * numeric media id) or postUrl without commentId is a top-level comment on your own post.
      * @param options - Comment options
      */
     createComment(options: {
@@ -8901,6 +8950,33 @@ declare module 'upload-post' {
      */
     listWhatsappTemplateLibrary(options: ListWhatsappTemplateLibraryOptions): Promise<ApiResponse>;
 
+    /**
+     * Read the Instagram ice breakers and persistent menu.
+     *
+     * Ice breakers and the persistent menu of the Instagram inbox (Meta's `messenger_profile` on graph.instagram.com, permission instagram_business_manage_messages). Instagram Login connections only. Read straight from Instagram (no cache).
+     *
+     * `GET /api/uploadposts/dms/instagram/profile`
+     */
+    getInstagramMessagingProfile(options: GetInstagramMessagingProfileOptions): Promise<GetInstagramMessagingProfileResponse>;
+
+    /**
+     * Set the Instagram ice breakers and/or persistent menu.
+     *
+     * Ice breakers and the persistent menu of the Instagram inbox (Meta's `messenger_profile` on graph.instagram.com, permission instagram_business_manage_messages). Instagram Login connections only. Each field sent replaces what Instagram had for it; validated before calling Instagram.
+     *
+     * `POST /api/uploadposts/dms/instagram/profile`
+     */
+    setInstagramMessagingProfile(options: SetInstagramMessagingProfileOptions): Promise<ApiResponse>;
+
+    /**
+     * Remove the Instagram ice breakers and/or persistent menu.
+     *
+     * Ice breakers and the persistent menu of the Instagram inbox (Meta's `messenger_profile` on graph.instagram.com, permission instagram_business_manage_messages). Instagram Login connections only. Needs `confirm: true`.
+     *
+     * `DELETE /api/uploadposts/dms/instagram/profile`
+     */
+    deleteInstagramMessagingProfile(options: DeleteInstagramMessagingProfileOptions): Promise<ApiResponse>;
+
     // ---- Bluesky ----
 
     /**
@@ -9701,7 +9777,7 @@ declare module 'upload-post' {
     /**
      * Read X data (search, counts, likers, reposters, quotes, bookmarks, followers, lists, trends, analytics).
      *
-     * One read-only X API call per request, with the fields fixed by Upload-Post. `data`, `includes` and `meta` are X's own objects. Answers are cached for a few minutes per account (trends 15 min, analytics 1 h): repeating the call within that time costs nothing (`cached: true`). Pagination: pass `pagination.next_cursor` back as `cursor`. Kinds that need a permission accounts did not grant before answer `403` `x_reconnect_required`.
+     * One read-only X API call per request, with the fields fixed by Upload-Post. `data`, `includes` and `meta` are X's own objects. Answers are cached for a few minutes per account (trends 15 min, analytics 1 h): repeating the call within that time costs nothing (`cached: true`). Pagination: pass `pagination.next_cursor` back as `cursor`. Kinds that need an X permission (liking_users, reposts_of_me, bookmarks, followers, following and the list kinds) need an X account connected or reconnected on or after 2026-11-25; otherwise the API answers `403` `x_reconnect_required`.
      *
      * `GET /api/uploadposts/x/read/{kind}`
      */
@@ -9710,7 +9786,7 @@ declare module 'upload-post' {
     /**
      * Create, edit, delete X lists and add or remove members.
      *
-     * Needs the X permission list.write (`403` `x_reconnect_required` for accounts connected before it was asked). Each call counts toward the daily X write limit shared with replies, edits, reposts and likes. X price: list create $0.010, list manage $0.005. X rate limit: 300 per 15 min per account. Read lists with `GET /uploadposts/x/read/owned_lists` and `list_members`.
+     * Needs the X permission list.write: the X account must have been connected or reconnected on or after 2026-11-25, otherwise the API answers `403` `x_reconnect_required`. Each call counts toward the daily X write limit shared with replies, edits, reposts and likes. X price: list create $0.010, list manage $0.005. X rate limit: 300 per 15 min per account. Read lists with `GET /uploadposts/x/read/owned_lists` and `list_members`.
      *
      * `POST /api/uploadposts/x/lists`
      */

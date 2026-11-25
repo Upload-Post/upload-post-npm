@@ -189,6 +189,11 @@ await client.uploadDocument('./archive.zip', { title: 'Files', user: 'my-profile
   `instagramCoverUrl` (a URL), `instagramThumbOffset`, `instagramShareToFeed` and
   `instagramAudioName`; `instagramUserTags` also works on a video Story.
 
+X reads and actions that need an X permission (bookmarks, lists, followers and following,
+likers, `reposts_of_me`, hiding replies) only work with an X account connected or
+reconnected on or after 2026-11-25; an older connection answers `403`
+`x_reconnect_required` (reconnect X to grant them).
+
 ```javascript
 await client.uploadText({
   user: 'my-profile',
@@ -1547,6 +1552,9 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `getWhatsappAnalytics` | `GET /api/uploadposts/dms/whatsapp/analytics` | WhatsApp analytics. |
 | `enableWhatsappTemplateInsights` | `POST /api/uploadposts/dms/whatsapp/analytics` | Enable WhatsApp template analytics. |
 | `listWhatsappTemplateLibrary` | `GET /api/uploadposts/dms/whatsapp/templates/library` | WhatsApp template library. |
+| `getInstagramMessagingProfile` | `GET /api/uploadposts/dms/instagram/profile` | Read the Instagram ice breakers and persistent menu. |
+| `setInstagramMessagingProfile` | `POST /api/uploadposts/dms/instagram/profile` | Set the Instagram ice breakers and/or persistent menu. |
+| `deleteInstagramMessagingProfile` | `DELETE /api/uploadposts/dms/instagram/profile` | Remove the Instagram ice breakers and/or persistent menu. |
 
 #### Bluesky
 
