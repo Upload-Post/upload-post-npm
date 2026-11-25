@@ -9,6 +9,7 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
+import os from 'os';
 import axios from 'axios';
 import { UploadPost } from '../index.js';
 
@@ -55,11 +56,15 @@ const routeRegex = (route) => new RegExp(
 
 // Arguments for a method: positional parameters get a string (an array for
 // photo lists, a URL for media), the options object gets every required field.
+const TMP_FILE = `${fs.mkdtempSync(`${os.tmpdir()}/up-cov-`)}/file.jpg`;
+fs.writeFileSync(TMP_FILE, 'x');
+
 function argsFor(name, op) {
   const options = {
     user: 'v_user', profileUsername: 'v_profile', platform: 'x', platforms: ['x'], title: 't', token: 'jwt',
   };
-  for (const field of op.required) if (!(camel(field) in options)) options[camel(field)] = `v_${field}`;
+  // A required `file` is read from disk by hand-written methods (uploadDmMedia), so it gets a real one.
+  for (const field of op.required) if (!(camel(field) in options)) options[camel(field)] = field === 'file' ? TMP_FILE : `v_${field}`;
   const src = UploadPost.prototype[name].toString();
   const list = (src.match(/^[^(]*\(([^)]*)\)/) || [])[1] || '';
   return list.split(',').map((p) => p.trim().split('=')[0].trim()).filter(Boolean).map((param) => {
@@ -96,7 +101,9 @@ describe('every operation of the spec has a method', () => {
     assert.deepEqual(absent, []);
   });
 
-  test('availability notes come from x-availability', () => {
+  // sdk-map.json "available": switched on in production although the spec still
+  // marks them (the spec follows the default in the code).
+  test('availability notes come from x-availability (except what production switched on)', () => {
     const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
     const region = readme.split('<!-- openapi:availability -->')[1].split('<!-- /openapi:availability -->')[0];
     const src = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8');
@@ -104,7 +111,7 @@ describe('every operation of the spec has a method', () => {
       for (const verb of ['get', 'post', 'put', 'patch', 'delete']) {
         const op = item[verb];
         if (!op) continue;
-        const na = op['x-availability'] === 'not_generally_available';
+        const na = op['x-availability'] === 'not_generally_available' && !(map.available || {})[op.operationId];
         const generated = generatedFor({ verb: verb.toUpperCase(), route });
         if (generated) {
           assert.equal(Boolean(generated[1][2].na), na, `${op.operationId}: na flag`);

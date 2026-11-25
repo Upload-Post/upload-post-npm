@@ -174,6 +174,27 @@ const response = await client.uploadDocument('./presentation.pdf', {
 await client.uploadDocument('./archive.zip', { title: 'Files', user: 'my-profile', platforms: ['telegram'] });
 ```
 
+### Upload fields added in 2.26.0
+
+- **Threads**: `threadsGifId` (text posts, a GIPHY id), `threadsSpoilerMedia` (images,
+  videos, carousels), `threadsTextSpoilers` (`[{ offset, length }]`, up to 10) and
+  `threadsGhostPost` (a temporary text post; `listThreadsGhostPosts` shows when it expires).
+- **Facebook** (text posts): `facebookBackdatedTime` (a past Unix time or ISO 8601 date)
+  and `facebookBackdatedTimeGranularity` (`year`, `month`, `day`, `hour`, `minute`).
+- **Instagram**: a single video sent with `uploadPhotos` is published as a Reel and takes
+  `instagramCoverUrl` (a URL), `instagramThumbOffset`, `instagramShareToFeed` and
+  `instagramAudioName`; `instagramUserTags` also works on a video Story.
+
+```javascript
+await client.uploadText({
+  user: 'my-profile',
+  title: 'Guess what is coming',
+  platforms: ['threads'],
+  threadsGhostPost: true,
+  threadsTextSpoilers: [{ offset: 6, length: 4 }],
+});
+```
+
 ### Check Upload Status
 
 For async uploads, check the status using the request_id:
@@ -1429,9 +1450,17 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `createPinterestBoardSection` | `POST /api/uploadposts/pinterest/boards/{board_id}/sections` | Create a section in a Pinterest board. |
 | `getFacebookPageInfo` | `GET /api/uploadposts/facebook/page-info` | Read a Facebook Page's public info. |
 | `updateFacebookPageInfo` | `PATCH /api/uploadposts/facebook/page-info` | Update a Facebook Page's public info. |
+| `getFacebookInsights` | `GET /api/uploadposts/facebook/insights` | Read Facebook Page, post or video Insights on demand. |
+| `listFacebookVideoCaptions` | `GET /api/uploadposts/facebook/videos/{video_id}/captions` | List the captions of a Facebook Page video. |
+| `updateFacebookVideoCaptions` | `POST /api/uploadposts/facebook/videos/{video_id}/captions` | Upload, set default or delete captions of a Facebook Page video. |
+| `listFacebookPageRatings` | `GET /api/uploadposts/facebook/ratings` | List a Facebook Page's reviews and recommendations. |
+| `listFacebookPageTaggedPosts` | `GET /api/uploadposts/facebook/tagged` | List posts that tag a Facebook Page. |
 | `listRedditSubreddits` | `GET /api/uploadposts/reddit/subreddits` | Subreddits the Reddit account belongs to. |
 | `getRedditPostTypes` | `GET /api/uploadposts/reddit/post-types` | Post types a subreddit allows. |
 | `listRedditFlairs` | `GET /api/uploadposts/reddit/flairs` | Post flairs of a subreddit. |
+| `listThreadsGhostPosts` | `GET /api/uploadposts/threads/ghost-posts` | List the account's Threads ghost posts. |
+| `listInstagramStories` | `GET /api/uploadposts/instagram/stories` | Instagram stories live now. |
+| `listInstagramTaggedMedia` | `GET /api/uploadposts/instagram/tagged` | Instagram posts where the account is tagged. |
 
 #### User Management
 
@@ -1458,7 +1487,6 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `setLinkedinPage` | `POST /api/uploadposts/users/linkedin-page` | Select the LinkedIn Page used when publishing. |
 | `clearLinkedinPage` | `DELETE /api/uploadposts/users/linkedin-page` | Clear the selected LinkedIn Page. |
 | `connectBlueskyCredentials` | `POST /api/uploadposts/users/bluesky/credentials` | Connect Bluesky with an app password. |
-| `setYoutubeOauthClient` | `POST /api/uploadposts/users/youtube/credentials` | Use your own Google OAuth client for a profile's YouTube. |
 
 #### Authentication
 
@@ -1504,6 +1532,17 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `previewBlueskyJoinLinks` | `GET /api/uploadposts/dms/bluesky/join-links` | Preview Bluesky join links. *Not generally available.* |
 | `joinBlueskyGroup` | `POST /api/uploadposts/dms/bluesky/join-links` | Ask to join a Bluesky group. *Not generally available.* |
 | `downloadDmMedia` | `GET /api/uploadposts/dms/media` | Download a DM attachment. |
+| `editWhatsappTemplate` | `PATCH /api/uploadposts/dms/templates` | Edit a WhatsApp template. |
+| `listWhatsappBlockedUsers` | `GET /api/uploadposts/dms/whatsapp/blocked` | List blocked WhatsApp users. |
+| `blockWhatsappUsers` | `POST /api/uploadposts/dms/whatsapp/blocked` | Block WhatsApp users. |
+| `unblockWhatsappUsers` | `DELETE /api/uploadposts/dms/whatsapp/blocked` | Unblock WhatsApp users. |
+| `getWhatsappAutomation` | `GET /api/uploadposts/dms/whatsapp/automation` | WhatsApp commands and ice breakers. |
+| `setWhatsappAutomation` | `POST /api/uploadposts/dms/whatsapp/automation` | Set WhatsApp commands and ice breakers. |
+| `getWhatsappNumber` | `GET /api/uploadposts/dms/whatsapp/number` | WhatsApp number status. |
+| `updateWhatsappNumber` | `POST /api/uploadposts/dms/whatsapp/number` | Change WhatsApp display name or PIN. |
+| `getWhatsappAnalytics` | `GET /api/uploadposts/dms/whatsapp/analytics` | WhatsApp analytics. |
+| `enableWhatsappTemplateInsights` | `POST /api/uploadposts/dms/whatsapp/analytics` | Enable WhatsApp template analytics. |
+| `listWhatsappTemplateLibrary` | `GET /api/uploadposts/dms/whatsapp/templates/library` | WhatsApp template library. |
 
 #### Bluesky
 
@@ -1608,6 +1647,15 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `uploadChatgptAdsCreative` | `POST /api/uploadposts/ads/chatgpt/creatives` | Upload a creative image. |
 | `getChatgptAdsAccountInsights` | `GET /api/uploadposts/ads/chatgpt/insights` | Get ad account insights. |
 | `promoteChatgptAds` | `POST /api/uploadposts/ads/chatgpt/promote` | Launch an ad in one call. |
+
+#### Pinterest
+
+| Method | Endpoint | What it does |
+| :-- | :-- | :-- |
+| `readPinterestApi` | `GET /api/uploadposts/pinterest/api/{endpoint}` | Read Pinterest API v5 (boards, board sections, Pins). |
+| `postPinterestApi` | `POST /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 POST (create a board or a board section). |
+| `patchPinterestApi` | `PATCH /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 PATCH (update a board or a board section). |
+| `deletePinterestApi` | `DELETE /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 DELETE (delete a board or a board section). |
 <!-- /openapi:methods -->
 
 ## What a TikTok connection can do (`capabilities`)
@@ -2073,7 +2121,12 @@ until the feature is switched on for your account.
 `codegen/openapi.json` is a copy of the API's OpenAPI spec. Every operation in it
 either has a hand-written method (listed in `codegen/sdk-map.json` under
 `existing`), is left out on purpose (`excluded`, with the reason), or gets a
-generated method from `codegen/generate.py` (Python 3, standard library only):
+generated method from `codegen/generate.py` (Python 3, standard library only).
+The SDK offers only what is switched on in production: operations that are off
+there go in `excluded`, the ones production switched on although the spec still
+marks them go in `available`, and `hidden_fields` / `descriptions` keep fields and
+texts of features that are off out of the generated methods
+(`test/production-switches.test.js` checks it):
 
 ```bash
 cp <spec> codegen/openapi.json        # the API's openapi/openapi.json

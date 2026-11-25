@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.26.0
+
+Covers the API features switched on in production on 2026-11-25, and only
+those. Only additions: no existing method changes its name, arguments or result.
+
+### Added
+
+- Facebook Pages: `getFacebookInsights` (Page, post and video), `listFacebookPageRatings`,
+  `listFacebookPageTaggedPosts`, `listFacebookVideoCaptions` / `updateFacebookVideoCaptions`
+  (upload, set default or delete); `uploadText` `facebookBackdatedTime` and
+  `facebookBackdatedTimeGranularity`.
+- Pinterest: `readPinterestApi`, `postPinterestApi`, `patchPinterestApi`, `deletePinterestApi`
+  (Pinterest API v5 boards, board sections and Pins).
+- TikTok: `createComment` `imageUrl`; `getSuggestions` `type: 'trending'` and `personalized`.
+- Threads: `threadsGifId`, `threadsSpoilerMedia`, `threadsTextSpoilers`, `threadsGhostPost`
+  and `listThreadsGhostPosts`.
+- Instagram: `listInstagramStories`, `listInstagramTaggedMedia`; `uploadPhotos` with a single
+  video takes `instagramCoverUrl`, `instagramThumbOffset`, `instagramShareToFeed` and
+  `instagramAudioName`; `instagramUserTags` also on a video Story.
+- WhatsApp: `sendDm` `flow`, `carousel`, `locationRequest`, `callButton`; blocked users,
+  commands and ice breakers, number (display name, PIN, quality, limit), analytics and
+  templates (`editWhatsappTemplate`, `listWhatsappTemplateLibrary`).
+
+### Changed
+
+- `setYoutubeOauthClient` is deprecated: the API no longer documents it, but it still answers.
+
 ## 2.25.1
 
 ### Changed

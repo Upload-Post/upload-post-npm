@@ -432,6 +432,13 @@ export class UploadPost {
       if (options.instagramThumbOffset) form.append('thumb_offset', options.instagramThumbOffset);
     } else {
       this._appendField(form, 'instagram_alt_text', this._pick(options, 'instagramAltText', 'instagram_alt_text'));
+      // A single video posted through /upload_photos is published as a Reel and
+      // takes the Reel's cover (a URL), thumbnail offset, feed sharing and audio name.
+      const coverUrl = this._pick(options, 'instagramCoverUrl', 'cover_url');
+      if (typeof coverUrl === 'string' && /^https?:\/\//i.test(coverUrl)) form.append('cover_url', coverUrl);
+      this._appendField(form, 'thumb_offset', this._pick(options, 'instagramThumbOffset', 'thumb_offset'));
+      this._appendField(form, 'share_to_feed', this._pick(options, 'instagramShareToFeed', 'share_to_feed'));
+      this._appendField(form, 'audio_name', this._pick(options, 'instagramAudioName', 'audio_name'));
     }
   }
 
@@ -565,6 +572,10 @@ export class UploadPost {
       this._appendField(form, 'facebook_call_to_action', this._pick(options, 'facebookCallToAction', 'facebook_call_to_action'));
       this._appendField(form, 'facebook_child_attachments', this._pick(options, 'facebookChildAttachments', 'facebook_child_attachments'));
       this._appendField(form, 'facebook_multi_share_end_card', this._pick(options, 'facebookMultiShareEndCard', 'facebook_multi_share_end_card'));
+      // Backdate the Page post: a past Unix time or ISO 8601 date, with an
+      // optional granularity (year|month|day|hour|minute).
+      this._appendField(form, 'facebook_backdated_time', this._pick(options, 'facebookBackdatedTime', 'facebook_backdated_time'));
+      this._appendField(form, 'facebook_backdated_time_granularity', this._pick(options, 'facebookBackdatedTimeGranularity', 'facebook_backdated_time_granularity'));
     }
   }
 
@@ -663,6 +674,16 @@ export class UploadPost {
     this._appendField(form, 'threads_link_attachment', this._pick(options, 'threadsLinkAttachment', 'threads_link_attachment'));
     this._appendField(form, 'threads_poll_options', this._pick(options, 'threadsPollOptions', 'threads_poll_options'));
     this._appendField(form, 'threads_auto_publish_text', this._pick(options, 'threadsAutoPublishText', 'threads_auto_publish_text'));
+    // GIF (GIPHY id) and ghost posts are for text posts; spoiler media for
+    // image, video and carousel posts; text spoilers for any post.
+    for (const [field, key] of [
+      ['threads_gif_id', 'threadsGifId'],
+      ['threads_spoiler_media', 'threadsSpoilerMedia'],
+      ['threads_text_spoilers', 'threadsTextSpoilers'],
+      ['threads_ghost_post', 'threadsGhostPost'],
+    ]) {
+      this._appendField(form, field, this._pick(options, key, field));
+    }
   }
 
   /**
@@ -1082,6 +1103,8 @@ export class UploadPost {
    * @param {boolean} [options.threadsLongTextAsPost] - Post long text as single post (vs thread)
    * @param {string} [options.threadsThreadMediaLayout] - Comma-separated list of how many media items per Threads post (e.g. "5,5")
    * @param {string} [options.threadsTopicTag] - Topic tag for the Threads post (1-50 chars, no periods or ampersands)
+   * @param {boolean} [options.threadsSpoilerMedia] - Blur the images or videos of the post as a spoiler
+   * @param {Object[]|string} [options.threadsTextSpoilers] - [{offset, length}] ranges of the first post's text hidden as spoilers (max 10)
    *
    * @returns {Promise<Object>} API response with request_id for async uploads
    */
@@ -1167,8 +1190,14 @@ export class UploadPost {
    * Instagram options:
    * @param {string} [options.instagramMediaType] - IMAGE or STORIES
    * @param {string} [options.instagramCollaborators] - Comma-separated collaborator usernames
-   * @param {string} [options.instagramUserTags] - Comma-separated user tags
+   * @param {string} [options.instagramUserTags] - Comma-separated user tags (also on a video Story)
    * @param {string} [options.instagramLocationId] - Location ID
+   *
+   * Instagram, a single video in `photos` (published as a Reel):
+   * @param {string} [options.instagramCoverUrl] - URL of a custom cover
+   * @param {number|string} [options.instagramThumbOffset] - Thumbnail offset (ms)
+   * @param {boolean} [options.instagramShareToFeed] - Also share the Reel to the feed
+   * @param {string} [options.instagramAudioName] - Name of the audio track embedded in the video
    * 
    * LinkedIn options:
    * @param {string} [options.linkedinVisibility] - PUBLIC (only PUBLIC supported for photos)
@@ -1192,6 +1221,8 @@ export class UploadPost {
    * @param {boolean} [options.threadsLongTextAsPost] - Post long text as single post
    * @param {string} [options.threadsThreadMediaLayout] - Comma-separated list of how many media items per Threads post (e.g. "5,5")
    * @param {string} [options.threadsTopicTag] - Topic tag for the Threads post (1-50 chars, no periods or ampersands)
+   * @param {boolean} [options.threadsSpoilerMedia] - Blur the images or videos of the post as a spoiler
+   * @param {Object[]|string} [options.threadsTextSpoilers] - [{offset, length}] ranges of the first post's text hidden as spoilers (max 10)
    *
    * Reddit options (currently unavailable: HTTP 503, error_code=reddit_unavailable):
    * @param {string} [options.redditSubreddit] - Subreddit name (without r/)
@@ -1256,6 +1287,9 @@ export class UploadPost {
    * Facebook options:
    * @param {string} [options.facebookPageId] - Facebook Page ID
    * @param {string} [options.facebookLinkUrl] - URL to attach as link preview on Facebook
+   * @param {string} [options.facebookPlaceId] - Page id of a place to tag on the post
+   * @param {string|number} [options.facebookBackdatedTime] - Backdate the Page post: a past Unix time or ISO 8601 date
+   * @param {('year'|'month'|'day'|'hour'|'minute')} [options.facebookBackdatedTimeGranularity] - How precisely facebookBackdatedTime is shown
    * 
    * X (Twitter) options:
    * @param {string} [options.xReplySettings] - Who can reply
@@ -1271,6 +1305,9 @@ export class UploadPost {
    * @param {boolean} [options.threadsLongTextAsPost] - Post long text as single post
    * @param {string} [options.threadsThreadMediaLayout] - Comma-separated list of how many media items per Threads post (e.g. "5,5")
    * @param {string} [options.threadsTopicTag] - Topic tag for the Threads post (1-50 chars, no periods or ampersands)
+   * @param {string} [options.threadsGifId] - Attach a GIF: the id of a GIPHY GIF
+   * @param {Object[]|string} [options.threadsTextSpoilers] - [{offset, length}] ranges of the first post's text hidden as spoilers (max 10)
+   * @param {boolean} [options.threadsGhostPost] - Ghost post: a temporary text post of up to 500 characters (listThreadsGhostPosts shows when it expires; only text spoilers can go with it)
    *
    * Reddit options (currently unavailable: HTTP 503, error_code=reddit_unavailable):
    * @param {string} [options.redditSubreddit] - Subreddit name (without r/)
@@ -1582,10 +1619,12 @@ export class UploadPost {
    * @param {Object} options - Query options
    * @param {string} options.user - Profile username
    * @param {string} options.platform - Platform to ask (tiktok)
-   * @param {('hashtags'|'keywords')} options.type - Which suggestions you want
+   * @param {('hashtags'|'keywords'|'trending')} options.type - Which suggestions you want
+   *   (`trending`: the 20 searches trending on TikTok right now, no `q`; needs `trend_search`)
    * @param {string} [options.q] - Keyword to get suggestions around
    * @param {string} [options.countryCode] - ISO country code to bias the suggestions
    * @param {string} [options.language] - Language code to bias the suggestions
+   * @param {boolean} [options.personalized] - `trending`/`keywords`: searches personalized for this TikTok account
    * @returns {Promise<Object>} `{ success, platform, type, hashtags }` or
    *   `{ success, platform, type, keywords }`
    */
@@ -1594,6 +1633,7 @@ export class UploadPost {
     if (options.q) params.q = options.q;
     if (options.countryCode) params.country_code = options.countryCode;
     if (options.language) params.language = options.language;
+    if (options.personalized !== undefined) params.personalized = String(options.personalized);
     return this._request('/uploadposts/suggestions', 'GET', params);
   }
 
@@ -2115,6 +2155,7 @@ export class UploadPost {
    * @param {string} [options.postId] - Native post/media ID to comment on
    * @param {string} [options.postUrl] - Full post URL to comment on
    * @param {string} [options.commentId] - Existing comment ID to reply to
+   * @param {string} [options.imageUrl] - TikTok: public URL of an image to post as (or with) the comment
    * @returns {Promise<Object>} Created comment result
    */
   async createComment(options) {
@@ -2126,6 +2167,8 @@ export class UploadPost {
     if (options.commentId) body.comment_id = options.commentId;
     if (options.postId) body.post_id = options.postId;
     if (options.postUrl) body.post_url = options.postUrl;
+    const imageUrl = this._pick(options, 'imageUrl', 'image_url');
+    if (imageUrl) body.image_url = imageUrl;
     return this._request('/uploadposts/comments/create', 'POST', body);
   }
 
@@ -2426,6 +2469,14 @@ export class UploadPost {
    *   `buttons` (up to 3 reply buttons, `{ title (<= 20), id? }` or strings),
    *   `list` (`{ button, sections: [{ title?, rows: [{ id?, title, description? }] }] }`,
    *   10 rows max), `ctaUrl` (`{ display_text, url }`), `header`/`footer` (text, <= 60).
+   * - More interactive messages (`message` is the body): `flow` (a WhatsApp Flow,
+   *   `{ flow_id | flow_name, cta (<= 30), flow_token?, mode?: 'published'|'draft',
+   *   flow_action?: 'navigate'|'data_exchange', screen?, data? }`), `locationRequest: true`
+   *   (ask the person to share their location; the reply comes as a location
+   *   message), `carousel` (media cards `{ media_url (https), media_type: 'image'|'video',
+   *   body? (<= 160), cta_url: { display_text, url } | buttons }`, all cards with the
+   *   same kind and number of buttons) and `callButton` (`{ display_text (<= 20),
+   *   ttl_minutes? (1-43200), payload? (<= 512) }`, needs the Calling API on the number).
    * - `reaction` (emoji, with `messageId`, or `{ message_id, emoji }`; `''` removes it)
    *   and `senderAction: 'mark_read'|'typing_on'` (on the inbound `messageId`;
    *   `typing: true` with `mark_read` also shows typing) are not messages and do
@@ -2460,6 +2511,10 @@ export class UploadPost {
    * @param {Object|string} [options.header] - WhatsApp interactive header (text, max 60)
    * @param {string} [options.footer] - WhatsApp interactive footer (max 60)
    * @param {boolean} [options.typing] - WhatsApp: with `senderAction: 'mark_read'`, also show typing
+   * @param {Object} [options.flow] - WhatsApp Flow `{ flow_id | flow_name, cta, flow_token?, mode?, flow_action?, screen?, data? }`
+   * @param {boolean} [options.locationRequest] - WhatsApp: ask the person to share their location
+   * @param {Object[]} [options.carousel] - WhatsApp media carousel cards
+   * @param {Object} [options.callButton] - WhatsApp call button `{ display_text, ttl_minutes?, payload? }`
    * @returns {Promise<Object>} Send result (Bluesky: `conversation_id`, `message_id`)
    */
   async sendDm(options) {
@@ -2474,6 +2529,8 @@ export class UploadPost {
       pageId: 'page_id',
       facebookPageId: 'facebook_page_id',
       ctaUrl: 'cta_url',
+      locationRequest: 'location_request',
+      callButton: 'call_button',
     });
     return this._request('/uploadposts/dms/send', 'POST', body);
   }
@@ -2926,6 +2983,20 @@ export class UploadPost {
       return this._request(endpoint, method, form, true, headers, config);
     }
     return this._request(endpoint, method, body, false, headers, config);
+  }
+
+  /**
+   * Use your own Google OAuth client for a profile's YouTube.
+   *
+   * @deprecated Legacy: the API no longer documents this endpoint (profiles
+   * already set up keep working). Kept so code that calls it does not break.
+   *
+   * `POST /api/uploadposts/users/youtube/credentials`
+   * @param {Object} options - `profileUsername`, `clientId`, `clientSecret`
+   * @returns {Promise<Object>}
+   */
+  async setYoutubeOauthClient(options = {}) {
+    return this._call('POST', '/uploadposts/users/youtube/credentials', options);
   }
 
   // ---- Posts: edit, repost, actions ----
@@ -5943,6 +6014,71 @@ export class UploadPost {
   }
 
   /**
+   * Read Facebook Page, post or video Insights on demand.
+   *
+   * GET /{object-id}/insights with the Page token (`read_insights`, `pages_read_engagement`). Without `object_id` it reads the Page; with a Page post id (`PAGEID_POSTID`) or a video id of the Page it reads that object. Only metrics Meta's Insights reference lists as live are accepted (e.g. `page_daily_follows_unique`, `page_daily_unfollows_unique`, `page_actions_post_reactions_*`, `post_reactions_by_type_total`, `post_clicks_by_type`, `post_video_retention_graph`, `post_video_view_time`, `monetization_approximate_earnings`); anything else is 400 `invalid_metric` with `allowed_metrics`. Graph's `data` is returned as is. Cached briefly per account.
+   *
+   * `GET /api/uploadposts/facebook/insights`
+   * @param {GetFacebookInsightsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getFacebookInsights(options = {}) {
+    return this._op('getFacebookInsights', options);
+  }
+
+  /**
+   * List the captions of a Facebook Page video.
+   *
+   * GET /{video-id}/captions with the Page token.
+   *
+   * `GET /api/uploadposts/facebook/videos/{video_id}/captions`
+   * @param {ListFacebookVideoCaptionsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listFacebookVideoCaptions(options = {}) {
+    return this._op('listFacebookVideoCaptions', options);
+  }
+
+  /**
+   * Upload, set default or delete captions of a Facebook Page video.
+   *
+   * POST /{video-id}/captions with the Page token. Upload an SRT (`captions_file`, UTF-8, max 200 KB) for one `locale` (sent to Meta as `captions.<locale>.srt`), set `default_locale` (a locale or `none`) and/or delete locales (`delete_locales` + `confirm=true`). The video must belong to the profile's Page (403 `facebook_video_not_owned`). Meta refuses a locale the video already has (delete it first).
+   *
+   * `POST /api/uploadposts/facebook/videos/{video_id}/captions`
+   * @param {UpdateFacebookVideoCaptionsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateFacebookVideoCaptions(options = {}) {
+    return this._op('updateFacebookVideoCaptions', options);
+  }
+
+  /**
+   * List a Facebook Page's reviews and recommendations.
+   *
+   * GET /{page-id}/ratings with the Page token (`pages_read_user_content`): created_time, recommendation_type, review_text, rating, has_rating, has_review, reviewer. The first page adds `summary` (overall_star_rating, rating_count). Read-only: the API cannot create, edit or delete reviews. Meta documents that recommendations may be unavailable from Graph v22.0: then 410 `facebook_endpoint_deprecated`.
+   *
+   * `GET /api/uploadposts/facebook/ratings`
+   * @param {ListFacebookPageRatingsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listFacebookPageRatings(options = {}) {
+    return this._op('listFacebookPageRatings', options);
+  }
+
+  /**
+   * List posts that tag a Facebook Page.
+   *
+   * GET /{page-id}/tagged with the Page token (`pages_read_user_content`): id, message, created_time, permalink_url, full_picture, from, tagged_time.
+   *
+   * `GET /api/uploadposts/facebook/tagged`
+   * @param {ListFacebookPageTaggedPostsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listFacebookPageTaggedPosts(options = {}) {
+    return this._op('listFacebookPageTaggedPosts', options);
+  }
+
+  /**
    * Subreddits the Reddit account belongs to.
    *
    * `GET /api/uploadposts/reddit/subreddits`
@@ -5975,6 +6111,45 @@ export class UploadPost {
    */
   async listRedditFlairs(options = {}) {
     return this._op('listRedditFlairs', options);
+  }
+
+  /**
+   * List the account's Threads ghost posts.
+   *
+   * GET /{threads-user-id}/ghost_posts (`threads_basic`): ghost_post_status (ACTIVE / ARCHIVED) and ghost_post_expiration_timestamp. Create one with `threads_ghost_post=true` on /upload_text (text only; archived after 24 h).
+   *
+   * `GET /api/uploadposts/threads/ghost-posts`
+   * @param {ListThreadsGhostPostsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listThreadsGhostPosts(options = {}) {
+    return this._op('listThreadsGhostPosts', options);
+  }
+
+  /**
+   * Instagram stories live now.
+   *
+   * The account's stories of the last 24 hours (not live videos or reshared stories). Cached 2 minutes.
+   *
+   * `GET /api/uploadposts/instagram/stories`
+   * @param {ListInstagramStoriesOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listInstagramStories(options = {}) {
+    return this._op('listInstagramStories', options);
+  }
+
+  /**
+   * Instagram posts where the account is tagged.
+   *
+   * Public media in which other accounts tagged this one. Cached 5 minutes.
+   *
+   * `GET /api/uploadposts/instagram/tagged`
+   * @param {ListInstagramTaggedMediaOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listInstagramTaggedMedia(options = {}) {
+    return this._op('listInstagramTaggedMedia', options);
   }
 
   // ---- User Management ----
@@ -6245,19 +6420,6 @@ export class UploadPost {
    */
   async connectBlueskyCredentials(options = {}) {
     return this._op('connectBlueskyCredentials', options);
-  }
-
-  /**
-   * Use your own Google OAuth client for a profile's YouTube.
-   *
-   * Stores (encrypted) the client_id and client_secret of your own Google Cloud OAuth client; that profile then authorizes YouTube against it (its own API quota).
-   *
-   * `POST /api/uploadposts/users/youtube/credentials`
-   * @param {SetYoutubeOauthClientOptions} options
-   * @returns {Promise<Object>}
-   */
-  async setYoutubeOauthClient(options = {}) {
-    return this._op('setYoutubeOauthClient', options);
   }
 
   // ---- Authentication ----
@@ -6619,6 +6781,149 @@ export class UploadPost {
    */
   async downloadDmMedia(options = {}) {
     return this._op('downloadDmMedia', options);
+  }
+
+  /**
+   * Edit a WhatsApp template.
+   *
+   * Changes category, components (they replace all of them) or message_send_ttl_seconds (UTILITY 30-43200, AUTHENTICATION 30-900, -1 = 30 days) of an APPROVED, REJECTED or PAUSED template. Meta allows 10 edits per 30 days and 1 per 24 hours for approved ones.
+   *
+   * `PATCH /api/uploadposts/dms/templates`
+   * @param {EditWhatsappTemplateOptions} options
+   * @returns {Promise<Object>}
+   */
+  async editWhatsappTemplate(options = {}) {
+    return this._op('editWhatsappTemplate', options);
+  }
+
+  /**
+   * List blocked WhatsApp users.
+   *
+   * Users blocked on the number (wa_id or user_id), paged with after/before.
+   *
+   * `GET /api/uploadposts/dms/whatsapp/blocked`
+   * @param {ListWhatsappBlockedUsersOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listWhatsappBlockedUsers(options = {}) {
+    return this._op('listWhatsappBlockedUsers', options);
+  }
+
+  /**
+   * Block WhatsApp users.
+   *
+   * Blocks up to 1,000 users that messaged the number in the last 24 hours. A blocked user cannot write to the number and the number cannot write to them. Per-user failures come in failed[].
+   *
+   * `POST /api/uploadposts/dms/whatsapp/blocked`
+   * @param {BlockWhatsappUsersOptions} options
+   * @returns {Promise<Object>}
+   */
+  async blockWhatsappUsers(options = {}) {
+    return this._op('blockWhatsappUsers', options);
+  }
+
+  /**
+   * Unblock WhatsApp users.
+   *
+   * Unblocks up to 1,000 users.
+   *
+   * `DELETE /api/uploadposts/dms/whatsapp/blocked`
+   * @param {UnblockWhatsappUsersOptions} options
+   * @returns {Promise<Object>}
+   */
+  async unblockWhatsappUsers(options = {}) {
+    return this._op('unblockWhatsappUsers', options);
+  }
+
+  /**
+   * WhatsApp commands and ice breakers.
+   *
+   * The /commands and ice breakers (prompts) shown to users when they open the chat.
+   *
+   * `GET /api/uploadposts/dms/whatsapp/automation`
+   * @param {GetWhatsappAutomationOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getWhatsappAutomation(options = {}) {
+    return this._op('getWhatsappAutomation', options);
+  }
+
+  /**
+   * Set WhatsApp commands and ice breakers.
+   *
+   * Replaces the commands (up to 30, name up to 32 characters, hint up to 256) and/or ice breakers (up to 4). An empty list clears them. A command arrives as a normal text message.
+   *
+   * `POST /api/uploadposts/dms/whatsapp/automation`
+   * @param {SetWhatsappAutomationOptions} options
+   * @returns {Promise<Object>}
+   */
+  async setWhatsappAutomation(options = {}) {
+    return this._op('setWhatsappAutomation', options);
+  }
+
+  /**
+   * WhatsApp number status.
+   *
+   * Quality rating, throughput, display name and its review status (name_status, new_display_name, new_name_status), messaging limit, verification status.
+   *
+   * `GET /api/uploadposts/dms/whatsapp/number`
+   * @param {GetWhatsappNumberOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getWhatsappNumber(options = {}) {
+    return this._op('getWhatsappNumber', options);
+  }
+
+  /**
+   * Change WhatsApp display name or PIN.
+   *
+   * action=request_display_name (display_name; Meta reviews it), apply_display_name (once approved: registers the number again with its PIN) or change_pin (pin, 6 digits, confirm=true; two-step verification cannot be turned off by API).
+   *
+   * `POST /api/uploadposts/dms/whatsapp/number`
+   * @param {UpdateWhatsappNumberOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateWhatsappNumber(options = {}) {
+    return this._op('updateWhatsappNumber', options);
+  }
+
+  /**
+   * WhatsApp analytics.
+   *
+   * type=messaging (sent/delivered per period, granularity HALF_HOUR|DAY|MONTH), pricing (volume and cost per category, granularity HALF_HOUR|DAILY|MONTHLY, dimensions, metric_types COST|VOLUME) or templates (template_ids up to 10, daily, last 90 days; needs template insights enabled). Read live from Meta for the profile's WhatsApp Business Account.
+   *
+   * `GET /api/uploadposts/dms/whatsapp/analytics`
+   * @param {GetWhatsappAnalyticsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getWhatsappAnalytics(options = {}) {
+    return this._op('getWhatsappAnalytics', options);
+  }
+
+  /**
+   * Enable WhatsApp template analytics.
+   *
+   * action=enable_template_insights with confirm=true. Meta does not let it be turned off again.
+   *
+   * `POST /api/uploadposts/dms/whatsapp/analytics`
+   * @param {EnableWhatsappTemplateInsightsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async enableWhatsappTemplateInsights(options = {}) {
+    return this._op('enableWhatsappTemplateInsights', options);
+  }
+
+  /**
+   * WhatsApp template library.
+   *
+   * Meta's pre-written utility templates. Create one with POST /uploadposts/dms/templates and library_template_name.
+   *
+   * `GET /api/uploadposts/dms/whatsapp/templates/library`
+   * @param {ListWhatsappTemplateLibraryOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listWhatsappTemplateLibrary(options = {}) {
+    return this._op('listWhatsappTemplateLibrary', options);
   }
 
   // ---- Bluesky ----
@@ -7718,6 +8023,59 @@ export class UploadPost {
     return this._op('promoteChatgptAds', options);
   }
 
+  // ---- Pinterest ----
+  /**
+   * Read Pinterest API v5 (boards, board sections, Pins).
+   *
+   * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+   *
+   * `GET /api/uploadposts/pinterest/api/{endpoint}`
+   * @param {ReadPinterestApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async readPinterestApi(options = {}) {
+    return this._op('readPinterestApi', options);
+  }
+
+  /**
+   * Pinterest API v5 POST (create a board or a board section).
+   *
+   * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+   *
+   * `POST /api/uploadposts/pinterest/api/{endpoint}`
+   * @param {PostPinterestApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async postPinterestApi(options = {}) {
+    return this._op('postPinterestApi', options);
+  }
+
+  /**
+   * Pinterest API v5 PATCH (update a board or a board section).
+   *
+   * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+   *
+   * `PATCH /api/uploadposts/pinterest/api/{endpoint}`
+   * @param {PatchPinterestApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async patchPinterestApi(options = {}) {
+    return this._op('patchPinterestApi', options);
+  }
+
+  /**
+   * Pinterest API v5 DELETE (delete a board or a board section).
+   *
+   * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+   *
+   * `DELETE /api/uploadposts/pinterest/api/{endpoint}`
+   * @param {DeletePinterestApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deletePinterestApi(options = {}) {
+    return this._op('deletePinterestApi', options);
+  }
+
   // </openapi:methods>
 }
 
@@ -7790,9 +8148,17 @@ UploadPost.OPENAPI_OPERATIONS = {
   createPinterestBoardSection: ["POST", "/uploadposts/pinterest/boards/{board_id}/sections", {"q": ["profile", "user"], "b": ["user", "name", "profile"]}],
   getFacebookPageInfo: ["GET", "/uploadposts/facebook/page-info", {"q": ["user", "page_id"]}],
   updateFacebookPageInfo: ["PATCH", "/uploadposts/facebook/page-info", {"b": ["user", "page_id", "validate_only", "about", "description", "website", "phone", "emails", "hours", "picture_url", "cover_url"]}],
+  getFacebookInsights: ["GET", "/uploadposts/facebook/insights", {"q": ["user", "page_id", "metric", "object_id", "period", "since", "until", "breakdown"]}],
+  listFacebookVideoCaptions: ["GET", "/uploadposts/facebook/videos/{video_id}/captions", {"q": ["user", "page_id"]}],
+  updateFacebookVideoCaptions: ["POST", "/uploadposts/facebook/videos/{video_id}/captions", {"b": ["user", "page_id", "captions_file", "locale", "default_locale", "delete_locales", "confirm"], "f": ["captions_file"], "mp": 1}],
+  listFacebookPageRatings: ["GET", "/uploadposts/facebook/ratings", {"q": ["user", "page_id", "limit", "after"]}],
+  listFacebookPageTaggedPosts: ["GET", "/uploadposts/facebook/tagged", {"q": ["user", "page_id", "limit", "after"]}],
   listRedditSubreddits: ["GET", "/uploadposts/reddit/subreddits", {"q": ["profile"]}],
   getRedditPostTypes: ["GET", "/uploadposts/reddit/post-types", {"q": ["profile", "subreddit"]}],
   listRedditFlairs: ["GET", "/uploadposts/reddit/flairs", {"q": ["profile", "subreddit"]}],
+  listThreadsGhostPosts: ["GET", "/uploadposts/threads/ghost-posts", {"q": ["user", "limit", "after", "before", "since", "until"]}],
+  listInstagramStories: ["GET", "/uploadposts/instagram/stories", {"q": ["profile"]}],
+  listInstagramTaggedMedia: ["GET", "/uploadposts/instagram/tagged", {"q": ["profile", "limit", "after"]}],
   getUserProfile: ["GET", "/uploadposts/users/{username}", {}],
   renameUserProfile: ["PATCH", "/uploadposts/users/{username}", {"b": ["display_name"]}],
   disconnectSocialAccount: ["DELETE", "/uploadposts/users/social", {"b": ["profile_username", "social_platform"]}],
@@ -7814,7 +8180,6 @@ UploadPost.OPENAPI_OPERATIONS = {
   setLinkedinPage: ["POST", "/uploadposts/users/linkedin-page", {"b": ["profile_username", "linkedin_page_id"]}],
   clearLinkedinPage: ["DELETE", "/uploadposts/users/linkedin-page", {"b": ["profile_username"]}],
   connectBlueskyCredentials: ["POST", "/uploadposts/users/bluesky/credentials", {"b": ["profile_username", "handle", "password"]}],
-  setYoutubeOauthClient: ["POST", "/uploadposts/users/youtube/credentials", {"b": ["profile_username", "client_id", "client_secret"]}],
   getCurrentUser: ["GET", "/uploadposts/me", {}],
   startOauthConnection: ["POST", "/uploadposts/oauth/{platform}/start", {"b": ["profile", "redirect_url"]}],
   createFfmpegJob: ["POST", "/uploadposts/ffmpeg/jobs/upload", {"b": ["files", "full_command", "output_extension", "publish", "file", "file1", "file2"], "f": ["file", "file1", "file2"]}],
@@ -7840,6 +8205,17 @@ UploadPost.OPENAPI_OPERATIONS = {
   previewBlueskyJoinLinks: ["GET", "/uploadposts/dms/bluesky/join-links", {"q": ["user", "codes"], "na": 1}],
   joinBlueskyGroup: ["POST", "/uploadposts/dms/bluesky/join-links", {"b": ["user", "code"], "na": 1}],
   downloadDmMedia: ["GET", "/uploadposts/dms/media", {"q": ["platform", "user", "media_id"], "raw": "binary"}],
+  editWhatsappTemplate: ["PATCH", "/uploadposts/dms/templates", {"b": ["user", "platform", "template_id", "category", "components", "message_send_ttl_seconds", "current_category"]}],
+  listWhatsappBlockedUsers: ["GET", "/uploadposts/dms/whatsapp/blocked", {"q": ["user", "limit", "after", "before"]}],
+  blockWhatsappUsers: ["POST", "/uploadposts/dms/whatsapp/blocked", {"b": ["user", "users"]}],
+  unblockWhatsappUsers: ["DELETE", "/uploadposts/dms/whatsapp/blocked", {"b": ["user", "users"]}],
+  getWhatsappAutomation: ["GET", "/uploadposts/dms/whatsapp/automation", {"q": ["user"]}],
+  setWhatsappAutomation: ["POST", "/uploadposts/dms/whatsapp/automation", {"b": ["user", "commands", "prompts"]}],
+  getWhatsappNumber: ["GET", "/uploadposts/dms/whatsapp/number", {"q": ["user"]}],
+  updateWhatsappNumber: ["POST", "/uploadposts/dms/whatsapp/number", {"b": ["user", "action", "display_name", "pin", "confirm"]}],
+  getWhatsappAnalytics: ["GET", "/uploadposts/dms/whatsapp/analytics", {"q": ["user", "type", "start", "end", "granularity", "country_codes", "dimensions", "metric_types", "template_ids", "this_number_only"]}],
+  enableWhatsappTemplateInsights: ["POST", "/uploadposts/dms/whatsapp/analytics", {"b": ["user", "action", "confirm"]}],
+  listWhatsappTemplateLibrary: ["GET", "/uploadposts/dms/whatsapp/templates/library", {"q": ["user", "search", "topic", "usecase", "industry", "language", "after"]}],
   blueskyGraphAction: ["POST", "/uploadposts/bluesky/graph", {"b": ["user", "action", "actor", "list", "post_id", "only_reposts", "only_quoteposts"], "na": 1}],
   listBlueskyLists: ["GET", "/uploadposts/bluesky/lists", {"q": ["user", "purposes", "cursor"], "na": 1}],
   createBlueskyList: ["POST", "/uploadposts/bluesky/lists", {"b": ["user", "name", "purpose", "description", "avatar", "avatar_url", "remove_avatar"], "f": ["avatar"], "na": 1}],
@@ -7919,6 +8295,10 @@ UploadPost.OPENAPI_OPERATIONS = {
   uploadChatgptAdsCreative: ["POST", "/uploadposts/ads/chatgpt/creatives", {"q": ["ad_account_id", "profile_username"], "b": ["image_url", "ad_account_id", "profile_username", "file"], "f": ["file"]}],
   getChatgptAdsAccountInsights: ["GET", "/uploadposts/ads/chatgpt/insights", {"q": ["since", "until", "time_granularity", "aggregation_level", "fields", "segments", "filters", "sort", "time_ranges", "limit", "after", "before", "ad_account_id", "profile_username"]}],
   promoteChatgptAds: ["POST", "/uploadposts/ads/chatgpt/promote", {"q": ["ad_account_id", "profile_username"], "b": ["title", "body", "target_url", "image_url", "file_id", "budget", "budget_micros", "max_bid", "max_bid_micros", "name", "status", "bidding_type", "billing_event_type", "start_time", "end_time", "description", "conversion_event_setting_ids", "locations", "custom_audience_ids", "excluded_custom_audience_ids", "targeting", "context_hints", "price", "ad_group_name", "ad_name", "ad_account_id", "profile_username"]}],
+  readPinterestApi: ["GET", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "refresh"]}],
+  postPinterestApi: ["POST", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],
+  patchPinterestApi: ["PATCH", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],
+  deletePinterestApi: ["DELETE", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],
 };
 // </openapi:operations>
 

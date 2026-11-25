@@ -1,0 +1,130 @@
+// The SDK offers only what is switched on in production. Features that are
+// built but off there (codegen/sdk-map.json "excluded", upload-fields NOT_SENT)
+// must not reach the client: customers ask for them and they cannot be turned
+// on for them. The ones switched on on 2026-11-25 are sent here.
+
+import { test, describe, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import axios from 'axios';
+import { UploadPost } from '../index.js';
+
+const map = JSON.parse(fs.readFileSync(new URL('../codegen/sdk-map.json', import.meta.url)));
+const shipped = ['index.js', 'index.d.ts', 'README.md']
+  .map((f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
+
+let sent;
+beforeEach(() => {
+  axios.defaults.adapter = async (config) => {
+    sent = config;
+    return { data: { success: true }, status: 200, statusText: 'OK', headers: {}, config };
+  };
+});
+
+function formFields() {
+  const body = sent.data.getBuffer().toString('utf8');
+  const fields = {};
+  for (const m of body.matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)) (fields[m[1]] ||= []).push(m[2]);
+  return fields;
+}
+const json = () => (typeof sent.data === 'string' ? JSON.parse(sent.data) : sent.data);
+const client = () => new UploadPost('k');
+const base = { user: 'u', title: 't' };
+
+describe('what is off in production is not in the SDK', () => {
+  test('no method for an excluded operation', () => {
+    for (const id of Object.keys(map.excluded)) {
+      assert.ok(!(id in UploadPost.OPENAPI_OPERATIONS), `${id} is in the operation table`);
+      assert.ok(!(id in UploadPost.prototype), `${id} has a method`);
+    }
+  });
+
+  for (const marker of [
+    '/ads/meta', '/ads/tiktok', 'reposts_of_me', 'instagram_connection', 'instagram/audio', 'business-discovery',
+    'collaboration-invites', 'threads/locations', 'threads/mentions', 'threads/search', 'threads/profiles',
+    'pending-replies', 'geo-gating', 'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
+    'visitor-posts', 'whatsapp/flows', '/x/read', '/x/mentions', '/x/lists', 'xVideoCta', 'xClipPostId', 'participant_ids', 'include_users', 'instagramPaidPartnership',
+    'threadsLocationId', 'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
+  ]) {
+    test(`index.js, index.d.ts and README.md do not mention ${marker}`, () => {
+      assert.ok(!shipped.includes(marker), marker);
+    });
+  }
+});
+
+describe('switched on in production on 2026-11-25', () => {
+  test('Threads GIF, spoilers and ghost posts on a text post', async () => {
+    await client().uploadText({
+      ...base, platforms: ['threads'], threadsGifId: 'g1', threadsTextSpoilers: [{ offset: 0, length: 4 }], threadsGhostPost: true,
+    });
+    const f = formFields();
+    assert.deepEqual(f.threads_gif_id, ['g1']);
+    assert.deepEqual(f.threads_text_spoilers, ['[{"offset":0,"length":4}]']);
+    assert.deepEqual(f.threads_ghost_post, ['true']);
+  });
+
+  test('Threads spoiler media on photos', async () => {
+    await client().uploadPhotos(['https://example.com/a.jpg'], { ...base, platforms: ['threads'], threadsSpoilerMedia: true });
+    assert.deepEqual(formFields().threads_spoiler_media, ['true']);
+  });
+
+  test('Facebook text post: place and backdating', async () => {
+    await client().uploadText({
+      ...base, platforms: ['facebook'], facebookPlaceId: 'p1', facebookBackdatedTime: '2024-01-02', facebookBackdatedTimeGranularity: 'day',
+    });
+    const f = formFields();
+    assert.deepEqual(f.facebook_place_id, ['p1']);
+    assert.deepEqual(f.facebook_backdated_time, ['2024-01-02']);
+    assert.deepEqual(f.facebook_backdated_time_granularity, ['day']);
+  });
+
+  test('Instagram: a video through uploadPhotos takes the Reel fields', async () => {
+    await client().uploadPhotos(['https://example.com/v.mp4'], {
+      ...base, platforms: ['instagram'], instagramCoverUrl: 'https://example.com/c.jpg', instagramThumbOffset: 1500,
+      instagramShareToFeed: false, instagramAudioName: 'Song',
+    });
+    const f = formFields();
+    assert.deepEqual(f.cover_url, ['https://example.com/c.jpg']);
+    assert.deepEqual(f.thumb_offset, ['1500']);
+    assert.deepEqual(f.share_to_feed, ['false']);
+    assert.deepEqual(f.audio_name, ['Song']);
+  });
+
+  test('createComment sends imageUrl', async () => {
+    await client().createComment({ user: 'u', platform: 'tiktok', message: 'hi', postId: '1', imageUrl: 'https://example.com/a.jpg' });
+    assert.equal(json().image_url, 'https://example.com/a.jpg');
+  });
+
+  test('getSuggestions trending with personalized', async () => {
+    await client().getSuggestions({ user: 'u', platform: 'tiktok', type: 'trending', personalized: true });
+    assert.equal(sent.params.type, 'trending');
+    assert.equal(sent.params.personalized, 'true');
+  });
+
+  test('sendDm WhatsApp flow, carousel, location request and call button', async () => {
+    await client().sendDm({
+      platform: 'whatsapp', user: 'u', recipientId: '34600000000', message: 'Hi',
+      flow: { flow_id: 'f1', cta: 'Open' }, locationRequest: true, carousel: [{ media_url: 'https://example.com/a.jpg', media_type: 'image' }],
+      callButton: { display_text: 'Call' },
+    });
+    const body = json();
+    assert.deepEqual(body.flow, { flow_id: 'f1', cta: 'Open' });
+    assert.equal(body.location_request, true);
+    assert.equal(body.carousel.length, 1);
+    assert.deepEqual(body.call_button, { display_text: 'Call' });
+  });
+
+  test('generated methods for the switched-on operations', () => {
+    for (const name of [
+      'getFacebookInsights', 'listFacebookPageRatings', 'listFacebookPageTaggedPosts', 'listFacebookVideoCaptions',
+      'updateFacebookVideoCaptions', 'readPinterestApi', 'postPinterestApi', 'patchPinterestApi', 'deletePinterestApi',
+      'listThreadsGhostPosts', 'listInstagramStories', 'listInstagramTaggedMedia', 'editWhatsappTemplate',
+      'listWhatsappBlockedUsers', 'blockWhatsappUsers', 'unblockWhatsappUsers', 'getWhatsappAutomation',
+      'setWhatsappAutomation', 'getWhatsappNumber', 'updateWhatsappNumber', 'getWhatsappAnalytics',
+      'enableWhatsappTemplateInsights', 'listWhatsappTemplateLibrary',
+    ]) {
+      assert.equal(typeof UploadPost.prototype[name], 'function', name);
+      assert.ok(!UploadPost.OPENAPI_OPERATIONS[name][2].na, `${name} is marked not generally available`);
+    }
+  });
+});

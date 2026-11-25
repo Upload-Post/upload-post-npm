@@ -333,6 +333,14 @@ declare module 'upload-post' {
     instagramAltText?: string | string[];
     /** AI-generated content label. Sent as the generic is_ai_generated field */
     instagramIsAiGenerated?: boolean;
+    /** A single video in `photos` (published as a Reel): URL of a custom cover */
+    instagramCoverUrl?: string;
+    /** A single video in `photos`: thumbnail offset (ms) */
+    instagramThumbOffset?: string | number;
+    /** A single video in `photos`: also share the Reel to the feed */
+    instagramShareToFeed?: boolean;
+    /** A single video in `photos`: name of the audio track embedded in the video */
+    instagramAudioName?: string;
   }
 
   // ==================== YouTube Options ====================
@@ -499,6 +507,10 @@ declare module 'upload-post' {
     facebookChildAttachments?: Array<Record<string, unknown>> | string;
     /** Show the multi-share end card (requires child attachments) */
     facebookMultiShareEndCard?: boolean;
+    /** Backdate the Page post: a past Unix time or ISO 8601 date */
+    facebookBackdatedTime?: string | number;
+    /** How precisely facebookBackdatedTime is shown */
+    facebookBackdatedTimeGranularity?: 'year' | 'month' | 'day' | 'hour' | 'minute';
   }
 
   // ==================== Pinterest Options ====================
@@ -647,6 +659,14 @@ declare module 'upload-post' {
     threadsPollOptions?: string | string[];
     /** Publish a text container without the second threads_publish call */
     threadsAutoPublishText?: boolean;
+    /** Text posts: attach a GIF (the id of a GIPHY GIF) */
+    threadsGifId?: string;
+    /** Image, video and carousel posts: blur the media as a spoiler */
+    threadsSpoilerMedia?: boolean;
+    /** Ranges of the first post's text hidden as spoilers (max 10) */
+    threadsTextSpoilers?: Array<{ offset: number; length: number }> | string;
+    /** Text posts: ghost post, a temporary post of up to 500 characters (only text spoilers can go with it) */
+    threadsGhostPost?: boolean;
   }
 
   // ==================== Reddit Options ====================
@@ -1343,7 +1363,7 @@ declare module 'upload-post' {
   }
 
   /** Which kind of suggestion `getSuggestions` asks for. */
-  export type SuggestionType = 'hashtags' | 'keywords';
+  export type SuggestionType = 'hashtags' | 'keywords' | 'trending';
 
   export interface SuggestionsResponse {
     success: boolean;
@@ -1734,6 +1754,14 @@ declare module 'upload-post' {
     footer?: string;
     /** WhatsApp: with `senderAction: 'mark_read'`, also show the typing indicator */
     typing?: boolean;
+    /** WhatsApp Flow (`message` is the body) */
+    flow?: { flow_id?: string; flow_name?: string; cta: string; flow_token?: string; mode?: 'published' | 'draft'; flow_action?: 'navigate' | 'data_exchange'; screen?: string; data?: Record<string, any>; [key: string]: any };
+    /** WhatsApp: ask the person to share their location (`message` is the body) */
+    locationRequest?: boolean;
+    /** WhatsApp media carousel cards `{ media_url, media_type, body?, cta_url | buttons }` */
+    carousel?: Array<Record<string, any>>;
+    /** WhatsApp call button (needs the Calling API on the number) */
+    callButton?: { display_text: string; ttl_minutes?: number; payload?: string; [key: string]: any };
     /** Any other API field, sent as given */
     [key: string]: any;
   }
@@ -2377,7 +2405,7 @@ declare module 'upload-post' {
     user?: string;
     name: string;
     description?: string;
-    /** SECRET is rejected (400). */
+    /** SECRET is rejected (400) unless Upload-Post asks Pinterest for `boards:write_secret`; then a connection that did not grant it answers 403 `pinterest_reconnect_required`. */
     privacy?: "PUBLIC" | "PROTECTED" | (string & {});
   }
 
@@ -2676,6 +2704,132 @@ declare module 'upload-post' {
     would_update?: Record<string, any>;
   }
 
+  /** Options of `getFacebookInsights` (`GET /api/uploadposts/facebook/insights`). Any other API field is sent as well. */
+  export interface GetFacebookInsightsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Facebook Page id (needed when the account manages several Pages and none is pinned to the profile). */
+    pageId?: string;
+    /** Comma-separated metric names. */
+    metric: string;
+    /** Page post id (PAGEID_POSTID) or video id; default the Page. A video id is read through its post, with the `post_video_*` metrics. */
+    objectId?: string;
+    /** day, week, days_28, month, lifetime or total_over_range. */
+    period?: string;
+    /** Unix timestamp or YYYY-MM-DD. */
+    since?: string;
+    /** Unix timestamp or YYYY-MM-DD. */
+    until?: string;
+    /** `earning_source` or `monetization_tool` (monetization metrics); `is_from_ads` or `is_from_followers` (`page_media_view`, `post_media_view`). */
+    breakdown?: string;
+  }
+
+  /** Answer of `getFacebookInsights`. */
+  export interface GetFacebookInsightsResponse extends ApiResponse {
+    success?: boolean;
+    page_id?: string;
+    object_id?: string;
+    data?: (Record<string, any>)[];
+    /** Present (true) only when the answer was served from Upload-Post's short cache; absent on a fresh read. */
+    cached?: boolean;
+  }
+
+  /** Options of `listFacebookVideoCaptions` (`GET /api/uploadposts/facebook/videos/{video_id}/captions`). Any other API field is sent as well. */
+  export interface ListFacebookVideoCaptionsOptions extends ApiParams {
+    /** Numeric id of a video of the profile's Facebook Page. */
+    videoId: string;
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Facebook Page id (needed when the account manages several Pages and none is pinned to the profile). */
+    pageId?: string;
+  }
+
+  /** Answer of `listFacebookVideoCaptions`. */
+  export interface ListFacebookVideoCaptionsResponse extends ApiResponse {
+    success?: boolean;
+    page_id?: string;
+    video_id?: string;
+    captions?: (Record<string, any>)[];
+    next_cursor?: string;
+    has_more?: boolean;
+  }
+
+  /** Options of `updateFacebookVideoCaptions` (`POST /api/uploadposts/facebook/videos/{video_id}/captions`). Any other API field is sent as well. */
+  export interface UpdateFacebookVideoCaptionsOptions extends ApiParams {
+    /** Numeric id of a video of the profile's Facebook Page. */
+    videoId: string;
+    /** Profile username. */
+    user: string;
+    /** Facebook Page id (optional). */
+    pageId?: string;
+    /** SRT file. */
+    captionsFile?: string | Buffer | NodeJS.ReadableStream;
+    /** Locale of captions_file (required with it). */
+    locale?: string;
+    defaultLocale?: string;
+    /** Comma-separated or JSON array. */
+    deleteLocales?: string;
+    /** Required with delete_locales. */
+    confirm?: boolean;
+  }
+
+  /** Answer of `updateFacebookVideoCaptions`. */
+  export interface UpdateFacebookVideoCaptionsResponse extends ApiResponse {
+    success?: boolean;
+    page_id?: string;
+    video_id?: string;
+    uploaded_locale?: string;
+    default_locale?: string;
+    deleted_locales?: string[];
+  }
+
+  /** Options of `listFacebookPageRatings` (`GET /api/uploadposts/facebook/ratings`). Any other API field is sent as well. */
+  export interface ListFacebookPageRatingsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Facebook Page id (needed when the account manages several Pages and none is pinned to the profile). */
+    pageId?: string;
+    /** Page size, 1-100 (default 25). */
+    limit?: number;
+    /** next_cursor of the previous page. */
+    after?: string;
+  }
+
+  /** Answer of `listFacebookPageRatings`. */
+  export interface ListFacebookPageRatingsResponse extends ApiResponse {
+    success?: boolean;
+    page_id?: string;
+    items?: (Record<string, any>)[];
+    next_cursor?: string;
+    has_more?: boolean;
+    /** Present (true) only when the answer was served from Upload-Post's short cache; absent on a fresh read. */
+    cached?: boolean;
+    summary?: { overall_star_rating?: number; rating_count?: number; [key: string]: any };
+  }
+
+  /** Options of `listFacebookPageTaggedPosts` (`GET /api/uploadposts/facebook/tagged`). Any other API field is sent as well. */
+  export interface ListFacebookPageTaggedPostsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Facebook Page id (needed when the account manages several Pages and none is pinned to the profile). */
+    pageId?: string;
+    /** Page size, 1-100 (default 25). */
+    limit?: number;
+    /** next_cursor of the previous page. */
+    after?: string;
+  }
+
+  /** Answer of `listFacebookPageTaggedPosts`. */
+  export interface ListFacebookPageTaggedPostsResponse extends ApiResponse {
+    success?: boolean;
+    page_id?: string;
+    items?: (Record<string, any>)[];
+    next_cursor?: string;
+    has_more?: boolean;
+    /** Present (true) only when the answer was served from Upload-Post's short cache; absent on a fresh read. */
+    cached?: boolean;
+  }
+
   /** Options of `listRedditSubreddits` (`GET /api/uploadposts/reddit/subreddits`). Any other API field is sent as well. */
   export interface ListRedditSubredditsOptions extends ApiParams {
     /** Profile username. */
@@ -2714,6 +2868,65 @@ declare module 'upload-post' {
   export interface ListRedditFlairsResponse extends ApiResponse {
     success?: boolean;
     flairs?: ({ id?: string; text?: string; css_class?: string; text_color?: string; mod_only?: boolean; text_editable?: boolean; background_color?: string; type?: string; [key: string]: any })[];
+  }
+
+  /** Options of `listThreadsGhostPosts` (`GET /api/uploadposts/threads/ghost-posts`). Any other API field is sent as well. */
+  export interface ListThreadsGhostPostsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Page size, 1-100 (default 25). */
+    limit?: number;
+    /** next_cursor of the previous page. */
+    after?: string;
+    /** previous_cursor of the previous page (not together with after). */
+    before?: string;
+    /** Start: Unix timestamp or YYYY-MM-DD (on or after 1688540400). */
+    since?: string;
+    /** End: Unix timestamp or YYYY-MM-DD, after since and not in the future. */
+    until?: string;
+  }
+
+  /** Answer of `listThreadsGhostPosts`. */
+  export interface ListThreadsGhostPostsResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    items?: ({ id?: string; media_product_type?: string; media_type?: string; permalink?: string; username?: string; text?: string; timestamp?: string; shortcode?: string; ghost_post_status?: string; ghost_post_expiration_timestamp?: string; text_entities?: Record<string, any>; [key: string]: any })[];
+    next_cursor?: string;
+    previous_cursor?: string;
+    has_more?: boolean;
+    cached?: boolean;
+  }
+
+  /** Options of `listInstagramStories` (`GET /api/uploadposts/instagram/stories`). Any other API field is sent as well. */
+  export interface ListInstagramStoriesOptions extends ApiParams {
+    /** Profile username (alias user). */
+    profile: string;
+  }
+
+  /** Answer of `listInstagramStories`. */
+  export interface ListInstagramStoriesResponse extends ApiResponse {
+    success?: boolean;
+    items?: ({ id?: string; media_type?: string; media_product_type?: string; media_url?: string; thumbnail_url?: string; permalink?: string; timestamp?: string; caption?: string; [key: string]: any })[];
+    next_cursor?: string;
+    cached?: boolean;
+  }
+
+  /** Options of `listInstagramTaggedMedia` (`GET /api/uploadposts/instagram/tagged`). Any other API field is sent as well. */
+  export interface ListInstagramTaggedMediaOptions extends ApiParams {
+    /** Profile username (alias user). */
+    profile: string;
+    /** Page size (1-50). */
+    limit?: number;
+    /** `next_cursor` of the previous page. */
+    after?: string;
+  }
+
+  /** Answer of `listInstagramTaggedMedia`. */
+  export interface ListInstagramTaggedMediaResponse extends ApiResponse {
+    success?: boolean;
+    items?: ({ id?: string; caption?: string; media_type?: string; media_url?: string; permalink?: string; timestamp?: string; username?: string; like_count?: number; comments_count?: number; [key: string]: any })[];
+    next_cursor?: string;
+    cached?: boolean;
   }
 
   /** Options of `getUserProfile` (`GET /api/uploadposts/users/{username}`). Any other API field is sent as well. */
@@ -3022,19 +3235,6 @@ declare module 'upload-post' {
     message?: string;
   }
 
-  /** Options of `setYoutubeOauthClient` (`POST /api/uploadposts/users/youtube/credentials`). Any other API field is sent as well. */
-  export interface SetYoutubeOauthClientOptions extends ApiParams {
-    profileUsername: string;
-    clientId: string;
-    clientSecret: string;
-  }
-
-  /** Answer of `setYoutubeOauthClient`. */
-  export interface SetYoutubeOauthClientResponse extends ApiResponse {
-    success?: boolean;
-    message?: string;
-  }
-
   /** Options of `getCurrentUser` (`GET /api/uploadposts/me`). Any other API field is sent as well. */
   export interface GetCurrentUserOptions extends ApiParams {
   }
@@ -3147,7 +3347,7 @@ declare module 'upload-post' {
     /** Public https URL. */
     url: string;
     /** Event names. youtube_video_* only while YouTube push is on and post_approval_* only while post approvals are on; otherwise 400 invalid_events with allowed_events. */
-    events: ("upload_completed" | "social_account_connected" | "social_account_disconnected" | "social_account_reauth_required" | "dm_received" | "comment_received" | "review_received" | "review_updated" | "customer_media_received" | "listing_google_update" | "listing_duplicate" | "listing_control_changed" | "telegram_update" | "post_analytics_updated" | "youtube_video_published" | "youtube_video_updated" | "post_approval_requested" | "post_approved" | "post_rejected" | "post_approval_expired" | (string & {}))[];
+    events: ("upload_completed" | "social_account_connected" | "social_account_disconnected" | "social_account_reauth_required" | "dm_received" | "comment_received" | "review_received" | "review_updated" | "customer_media_received" | "listing_google_update" | "listing_duplicate" | "listing_control_changed" | "telegram_update" | "post_analytics_updated" | "youtube_video_published" | "youtube_video_updated" | "post_approval_requested" | "post_approved" | "post_rejected" | "post_approval_expired" | "linkedin_page_activity" | (string & {}))[];
     /** Only events of this profile. */
     profileUsername?: string;
     source?: string;
@@ -3323,6 +3523,127 @@ declare module 'upload-post' {
     user: string;
     /** media_id of the attachment (Telegram file_id). */
     mediaId: string;
+  }
+
+  /** Options of `editWhatsappTemplate` (`PATCH /api/uploadposts/dms/templates`). Any other API field is sent as well. */
+  export interface EditWhatsappTemplateOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    platform?: "whatsapp" | (string & {});
+    templateId: string;
+    category?: string;
+    components?: (Record<string, any>)[];
+    messageSendTtlSeconds?: number;
+    /** Category of the template when only the TTL changes. */
+    currentCategory?: string;
+  }
+
+  /** Options of `listWhatsappBlockedUsers` (`GET /api/uploadposts/dms/whatsapp/blocked`). Any other API field is sent as well. */
+  export interface ListWhatsappBlockedUsersOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Page size. */
+    limit?: number;
+    /** Cursor. */
+    after?: string;
+    /** Cursor. */
+    before?: string;
+  }
+
+  /** Options of `blockWhatsappUsers` (`POST /api/uploadposts/dms/whatsapp/blocked`). Any other API field is sent as well. */
+  export interface BlockWhatsappUsersOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    /** Phone numbers in international format or WhatsApp user ids (BSUID). */
+    users: string[];
+  }
+
+  /** Options of `unblockWhatsappUsers` (`DELETE /api/uploadposts/dms/whatsapp/blocked`). Any other API field is sent as well. */
+  export interface UnblockWhatsappUsersOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    /** Phone numbers in international format or WhatsApp user ids (BSUID). */
+    users: string[];
+  }
+
+  /** Options of `getWhatsappAutomation` (`GET /api/uploadposts/dms/whatsapp/automation`). Any other API field is sent as well. */
+  export interface GetWhatsappAutomationOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+  }
+
+  /** Options of `setWhatsappAutomation` (`POST /api/uploadposts/dms/whatsapp/automation`). Any other API field is sent as well. */
+  export interface SetWhatsappAutomationOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    commands?: ({ command_name?: string; command_description?: string; [key: string]: any })[];
+    prompts?: string[];
+  }
+
+  /** Options of `getWhatsappNumber` (`GET /api/uploadposts/dms/whatsapp/number`). Any other API field is sent as well. */
+  export interface GetWhatsappNumberOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+  }
+
+  /** Options of `updateWhatsappNumber` (`POST /api/uploadposts/dms/whatsapp/number`). Any other API field is sent as well. */
+  export interface UpdateWhatsappNumberOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    action: "request_display_name" | "apply_display_name" | "change_pin" | (string & {});
+    displayName?: string;
+    pin?: string;
+    confirm?: boolean;
+  }
+
+  /** Options of `getWhatsappAnalytics` (`GET /api/uploadposts/dms/whatsapp/analytics`). Any other API field is sent as well. */
+  export interface GetWhatsappAnalyticsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** messaging, pricing or templates. */
+    type?: string;
+    /** Unix seconds. */
+    start: number;
+    /** Unix seconds. */
+    end: number;
+    /** See description. */
+    granularity?: string;
+    /** Comma-separated ISO codes. */
+    countryCodes?: string;
+    /** Pricing dimensions, comma-separated. */
+    dimensions?: string;
+    /** Comma-separated. */
+    metricTypes?: string;
+    /** type=templates: comma-separated ids. */
+    templateIds?: string;
+    /** true: only the profile's number. */
+    thisNumberOnly?: string;
+  }
+
+  /** Options of `enableWhatsappTemplateInsights` (`POST /api/uploadposts/dms/whatsapp/analytics`). Any other API field is sent as well. */
+  export interface EnableWhatsappTemplateInsightsOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    action: "enable_template_insights" | (string & {});
+    confirm: boolean;
+  }
+
+  /** Options of `listWhatsappTemplateLibrary` (`GET /api/uploadposts/dms/whatsapp/templates/library`). Any other API field is sent as well. */
+  export interface ListWhatsappTemplateLibraryOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Text search. */
+    search?: string;
+    /** Topic. */
+    topic?: string;
+    /** Use case. */
+    usecase?: string;
+    /** Industry. */
+    industry?: string;
+    /** Locale, e.g. en_US. */
+    language?: string;
+    /** Cursor. */
+    after?: string;
   }
 
   /** Options of `blueskyGraphAction` (`POST /api/uploadposts/bluesky/graph`). Any other API field is sent as well. */
@@ -5149,6 +5470,90 @@ declare module 'upload-post' {
     message?: string;
   }
 
+  /** Options of `readPinterestApi` (`GET /api/uploadposts/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface ReadPinterestApiOptions extends ApiParams {
+    /** Pinterest API v5 path without the leading slash, e.g. `boards`, `boards/123/pins`, `boards/123/sections`, `pins/456`. */
+    endpoint: string;
+    /** Profile username whose Pinterest connection is used. */
+    user: string;
+    /** Skip the cache. */
+    refresh?: boolean;
+  }
+
+  /** Answer of `readPinterestApi`. */
+  export interface ReadPinterestApiResponse extends ApiResponse {
+    success?: boolean;
+    /** Pinterest path template of the operation, e.g. `/boards/{board_id}`. */
+    endpoint?: string;
+    /** Reads only: served from the cache. */
+    cached?: boolean;
+    /** Pinterest's JSON answer (`null` for an empty 204). */
+    data?: any;
+  }
+
+  /** Options of `postPinterestApi` (`POST /api/uploadposts/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface PostPinterestApiOptions extends ApiParams {
+    /** Pinterest API v5 path without the leading slash, e.g. `boards`, `boards/123/pins`, `boards/123/sections`, `pins/456`. */
+    endpoint: string;
+    /** Profile username whose Pinterest connection is used. */
+    user: string;
+    /** Required (`true`) for deletes. */
+    confirm?: boolean;
+  }
+
+  /** Answer of `postPinterestApi`. */
+  export interface PostPinterestApiResponse extends ApiResponse {
+    success?: boolean;
+    /** Pinterest path template of the operation, e.g. `/boards/{board_id}`. */
+    endpoint?: string;
+    /** Reads only: served from the cache. */
+    cached?: boolean;
+    /** Pinterest's JSON answer (`null` for an empty 204). */
+    data?: any;
+  }
+
+  /** Options of `patchPinterestApi` (`PATCH /api/uploadposts/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface PatchPinterestApiOptions extends ApiParams {
+    /** Pinterest API v5 path without the leading slash, e.g. `boards`, `boards/123/pins`, `boards/123/sections`, `pins/456`. */
+    endpoint: string;
+    /** Profile username whose Pinterest connection is used. */
+    user: string;
+    /** Required (`true`) for deletes. */
+    confirm?: boolean;
+  }
+
+  /** Answer of `patchPinterestApi`. */
+  export interface PatchPinterestApiResponse extends ApiResponse {
+    success?: boolean;
+    /** Pinterest path template of the operation, e.g. `/boards/{board_id}`. */
+    endpoint?: string;
+    /** Reads only: served from the cache. */
+    cached?: boolean;
+    /** Pinterest's JSON answer (`null` for an empty 204). */
+    data?: any;
+  }
+
+  /** Options of `deletePinterestApi` (`DELETE /api/uploadposts/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface DeletePinterestApiOptions extends ApiParams {
+    /** Pinterest API v5 path without the leading slash, e.g. `boards`, `boards/123/pins`, `boards/123/sections`, `pins/456`. */
+    endpoint: string;
+    /** Profile username whose Pinterest connection is used. */
+    user: string;
+    /** Required (`true`) for deletes. */
+    confirm?: boolean;
+  }
+
+  /** Answer of `deletePinterestApi`. */
+  export interface DeletePinterestApiResponse extends ApiResponse {
+    success?: boolean;
+    /** Pinterest path template of the operation, e.g. `/boards/{board_id}`. */
+    endpoint?: string;
+    /** Reads only: served from the cache. */
+    cached?: boolean;
+    /** Pinterest's JSON answer (`null` for an empty 204). */
+    data?: any;
+  }
+
   // </openapi:types>
 
   export class UploadPost {
@@ -5354,6 +5759,8 @@ declare module 'upload-post' {
       q?: string;
       countryCode?: string;
       language?: string;
+      /** `trending`/`keywords`: searches personalized for this TikTok account. */
+      personalized?: boolean;
     }): Promise<SuggestionsResponse>;
 
     /**
@@ -5672,6 +6079,8 @@ declare module 'upload-post' {
       postId?: string;
       postUrl?: string;
       commentId?: string;
+      /** TikTok: public URL of an image to post as (or with) the comment. */
+      imageUrl?: string;
     }): Promise<{
       success: boolean;
       id?: string;
@@ -5817,6 +6226,9 @@ declare module 'upload-post' {
     }>;
 
     // ==================== Resource endpoints ====================
+    /** @deprecated Legacy, no longer documented by the API (configured profiles keep working). */
+    setYoutubeOauthClient(options: { profileUsername: string; clientId: string; clientSecret: string } & ApiParams): Promise<ApiResponse & { message?: string }>;
+
     // Posts: edit, repost, actions
     /**
      * Edit a published post (Facebook, LinkedIn, X, Google Business, Telegram: text, buttons, pin/unpin, stop a poll, live location, replace the media).
@@ -7712,6 +8124,51 @@ declare module 'upload-post' {
     updateFacebookPageInfo(options: UpdateFacebookPageInfoOptions): Promise<UpdateFacebookPageInfoResponse>;
 
     /**
+     * Read Facebook Page, post or video Insights on demand.
+     *
+     * GET /{object-id}/insights with the Page token (`read_insights`, `pages_read_engagement`). Without `object_id` it reads the Page; with a Page post id (`PAGEID_POSTID`) or a video id of the Page it reads that object. Only metrics Meta's Insights reference lists as live are accepted (e.g. `page_daily_follows_unique`, `page_daily_unfollows_unique`, `page_actions_post_reactions_*`, `post_reactions_by_type_total`, `post_clicks_by_type`, `post_video_retention_graph`, `post_video_view_time`, `monetization_approximate_earnings`); anything else is 400 `invalid_metric` with `allowed_metrics`. Graph's `data` is returned as is. Cached briefly per account.
+     *
+     * `GET /api/uploadposts/facebook/insights`
+     */
+    getFacebookInsights(options: GetFacebookInsightsOptions): Promise<GetFacebookInsightsResponse>;
+
+    /**
+     * List the captions of a Facebook Page video.
+     *
+     * GET /{video-id}/captions with the Page token.
+     *
+     * `GET /api/uploadposts/facebook/videos/{video_id}/captions`
+     */
+    listFacebookVideoCaptions(options: ListFacebookVideoCaptionsOptions): Promise<ListFacebookVideoCaptionsResponse>;
+
+    /**
+     * Upload, set default or delete captions of a Facebook Page video.
+     *
+     * POST /{video-id}/captions with the Page token. Upload an SRT (`captions_file`, UTF-8, max 200 KB) for one `locale` (sent to Meta as `captions.<locale>.srt`), set `default_locale` (a locale or `none`) and/or delete locales (`delete_locales` + `confirm=true`). The video must belong to the profile's Page (403 `facebook_video_not_owned`). Meta refuses a locale the video already has (delete it first).
+     *
+     * `POST /api/uploadposts/facebook/videos/{video_id}/captions`
+     */
+    updateFacebookVideoCaptions(options: UpdateFacebookVideoCaptionsOptions): Promise<UpdateFacebookVideoCaptionsResponse>;
+
+    /**
+     * List a Facebook Page's reviews and recommendations.
+     *
+     * GET /{page-id}/ratings with the Page token (`pages_read_user_content`): created_time, recommendation_type, review_text, rating, has_rating, has_review, reviewer. The first page adds `summary` (overall_star_rating, rating_count). Read-only: the API cannot create, edit or delete reviews. Meta documents that recommendations may be unavailable from Graph v22.0: then 410 `facebook_endpoint_deprecated`.
+     *
+     * `GET /api/uploadposts/facebook/ratings`
+     */
+    listFacebookPageRatings(options: ListFacebookPageRatingsOptions): Promise<ListFacebookPageRatingsResponse>;
+
+    /**
+     * List posts that tag a Facebook Page.
+     *
+     * GET /{page-id}/tagged with the Page token (`pages_read_user_content`): id, message, created_time, permalink_url, full_picture, from, tagged_time.
+     *
+     * `GET /api/uploadposts/facebook/tagged`
+     */
+    listFacebookPageTaggedPosts(options: ListFacebookPageTaggedPostsOptions): Promise<ListFacebookPageTaggedPostsResponse>;
+
+    /**
      * Subreddits the Reddit account belongs to.
      *
      * `GET /api/uploadposts/reddit/subreddits`
@@ -7733,6 +8190,33 @@ declare module 'upload-post' {
      * `GET /api/uploadposts/reddit/flairs`
      */
     listRedditFlairs(options: ListRedditFlairsOptions): Promise<ListRedditFlairsResponse>;
+
+    /**
+     * List the account's Threads ghost posts.
+     *
+     * GET /{threads-user-id}/ghost_posts (`threads_basic`): ghost_post_status (ACTIVE / ARCHIVED) and ghost_post_expiration_timestamp. Create one with `threads_ghost_post=true` on /upload_text (text only; archived after 24 h).
+     *
+     * `GET /api/uploadposts/threads/ghost-posts`
+     */
+    listThreadsGhostPosts(options: ListThreadsGhostPostsOptions): Promise<ListThreadsGhostPostsResponse>;
+
+    /**
+     * Instagram stories live now.
+     *
+     * The account's stories of the last 24 hours (not live videos or reshared stories). Cached 2 minutes.
+     *
+     * `GET /api/uploadposts/instagram/stories`
+     */
+    listInstagramStories(options: ListInstagramStoriesOptions): Promise<ListInstagramStoriesResponse>;
+
+    /**
+     * Instagram posts where the account is tagged.
+     *
+     * Public media in which other accounts tagged this one. Cached 5 minutes.
+     *
+     * `GET /api/uploadposts/instagram/tagged`
+     */
+    listInstagramTaggedMedia(options: ListInstagramTaggedMediaOptions): Promise<ListInstagramTaggedMediaResponse>;
 
     // ---- User Management ----
 
@@ -7920,15 +8404,6 @@ declare module 'upload-post' {
      * `POST /api/uploadposts/users/bluesky/credentials`
      */
     connectBlueskyCredentials(options: ConnectBlueskyCredentialsOptions): Promise<ConnectBlueskyCredentialsResponse>;
-
-    /**
-     * Use your own Google OAuth client for a profile's YouTube.
-     *
-     * Stores (encrypted) the client_id and client_secret of your own Google Cloud OAuth client; that profile then authorizes YouTube against it (its own API quota).
-     *
-     * `POST /api/uploadposts/users/youtube/credentials`
-     */
-    setYoutubeOauthClient(options: SetYoutubeOauthClientOptions): Promise<SetYoutubeOauthClientResponse>;
 
     // ---- Authentication ----
 
@@ -8194,6 +8669,105 @@ declare module 'upload-post' {
      * `GET /api/uploadposts/dms/media`
      */
     downloadDmMedia(options: DownloadDmMediaOptions): Promise<Buffer>;
+
+    /**
+     * Edit a WhatsApp template.
+     *
+     * Changes category, components (they replace all of them) or message_send_ttl_seconds (UTILITY 30-43200, AUTHENTICATION 30-900, -1 = 30 days) of an APPROVED, REJECTED or PAUSED template. Meta allows 10 edits per 30 days and 1 per 24 hours for approved ones.
+     *
+     * `PATCH /api/uploadposts/dms/templates`
+     */
+    editWhatsappTemplate(options: EditWhatsappTemplateOptions): Promise<ApiResponse>;
+
+    /**
+     * List blocked WhatsApp users.
+     *
+     * Users blocked on the number (wa_id or user_id), paged with after/before.
+     *
+     * `GET /api/uploadposts/dms/whatsapp/blocked`
+     */
+    listWhatsappBlockedUsers(options: ListWhatsappBlockedUsersOptions): Promise<ApiResponse>;
+
+    /**
+     * Block WhatsApp users.
+     *
+     * Blocks up to 1,000 users that messaged the number in the last 24 hours. A blocked user cannot write to the number and the number cannot write to them. Per-user failures come in failed[].
+     *
+     * `POST /api/uploadposts/dms/whatsapp/blocked`
+     */
+    blockWhatsappUsers(options: BlockWhatsappUsersOptions): Promise<ApiResponse>;
+
+    /**
+     * Unblock WhatsApp users.
+     *
+     * Unblocks up to 1,000 users.
+     *
+     * `DELETE /api/uploadposts/dms/whatsapp/blocked`
+     */
+    unblockWhatsappUsers(options: UnblockWhatsappUsersOptions): Promise<ApiResponse>;
+
+    /**
+     * WhatsApp commands and ice breakers.
+     *
+     * The /commands and ice breakers (prompts) shown to users when they open the chat.
+     *
+     * `GET /api/uploadposts/dms/whatsapp/automation`
+     */
+    getWhatsappAutomation(options: GetWhatsappAutomationOptions): Promise<ApiResponse>;
+
+    /**
+     * Set WhatsApp commands and ice breakers.
+     *
+     * Replaces the commands (up to 30, name up to 32 characters, hint up to 256) and/or ice breakers (up to 4). An empty list clears them. A command arrives as a normal text message.
+     *
+     * `POST /api/uploadposts/dms/whatsapp/automation`
+     */
+    setWhatsappAutomation(options: SetWhatsappAutomationOptions): Promise<ApiResponse>;
+
+    /**
+     * WhatsApp number status.
+     *
+     * Quality rating, throughput, display name and its review status (name_status, new_display_name, new_name_status), messaging limit, verification status.
+     *
+     * `GET /api/uploadposts/dms/whatsapp/number`
+     */
+    getWhatsappNumber(options: GetWhatsappNumberOptions): Promise<ApiResponse>;
+
+    /**
+     * Change WhatsApp display name or PIN.
+     *
+     * action=request_display_name (display_name; Meta reviews it), apply_display_name (once approved: registers the number again with its PIN) or change_pin (pin, 6 digits, confirm=true; two-step verification cannot be turned off by API).
+     *
+     * `POST /api/uploadposts/dms/whatsapp/number`
+     */
+    updateWhatsappNumber(options: UpdateWhatsappNumberOptions): Promise<ApiResponse>;
+
+    /**
+     * WhatsApp analytics.
+     *
+     * type=messaging (sent/delivered per period, granularity HALF_HOUR|DAY|MONTH), pricing (volume and cost per category, granularity HALF_HOUR|DAILY|MONTHLY, dimensions, metric_types COST|VOLUME) or templates (template_ids up to 10, daily, last 90 days; needs template insights enabled). Read live from Meta for the profile's WhatsApp Business Account.
+     *
+     * `GET /api/uploadposts/dms/whatsapp/analytics`
+     */
+    getWhatsappAnalytics(options: GetWhatsappAnalyticsOptions): Promise<ApiResponse>;
+
+    /**
+     * Enable WhatsApp template analytics.
+     *
+     * action=enable_template_insights with confirm=true. Meta does not let it be turned off again.
+     *
+     * `POST /api/uploadposts/dms/whatsapp/analytics`
+     */
+    enableWhatsappTemplateInsights(options: EnableWhatsappTemplateInsightsOptions): Promise<ApiResponse>;
+
+    /**
+     * WhatsApp template library.
+     *
+     * Meta's pre-written utility templates. Create one with POST /uploadposts/dms/templates and library_template_name.
+     *
+     * `GET /api/uploadposts/dms/whatsapp/templates/library`
+     */
+    listWhatsappTemplateLibrary(options: ListWhatsappTemplateLibraryOptions): Promise<ApiResponse>;
 
     // ---- Bluesky ----
 
@@ -8980,6 +9554,44 @@ declare module 'upload-post' {
      * `POST /api/uploadposts/ads/chatgpt/promote`
      */
     promoteChatgptAds(options: PromoteChatgptAdsOptions): Promise<PromoteChatgptAdsResponse>;
+
+    // ---- Pinterest ----
+
+    /**
+     * Read Pinterest API v5 (boards, board sections, Pins).
+     *
+     * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+     *
+     * `GET /api/uploadposts/pinterest/api/{endpoint}`
+     */
+    readPinterestApi(options: ReadPinterestApiOptions): Promise<ReadPinterestApiResponse>;
+
+    /**
+     * Pinterest API v5 POST (create a board or a board section).
+     *
+     * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+     *
+     * `POST /api/uploadposts/pinterest/api/{endpoint}`
+     */
+    postPinterestApi(options: PostPinterestApiOptions): Promise<PostPinterestApiResponse>;
+
+    /**
+     * Pinterest API v5 PATCH (update a board or a board section).
+     *
+     * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+     *
+     * `PATCH /api/uploadposts/pinterest/api/{endpoint}`
+     */
+    patchPinterestApi(options: PatchPinterestApiOptions): Promise<PatchPinterestApiResponse>;
+
+    /**
+     * Pinterest API v5 DELETE (delete a board or a board section).
+     *
+     * Calls Pinterest API v5 with the connection of profile `user`: `{endpoint}` is the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash, with the same query parameters and JSON body. Boards, board sections and Pins: the operations below. Every parameter and body field is checked against Pinterest's description before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.
+     *
+     * `DELETE /api/uploadposts/pinterest/api/{endpoint}`
+     */
+    deletePinterestApi(options: DeletePinterestApiOptions): Promise<DeletePinterestApiResponse>;
 
     // </openapi:methods>
 
