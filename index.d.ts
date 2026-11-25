@@ -609,6 +609,20 @@ declare module 'upload-post' {
     xSubtitlesLanguage?: string;
     /** Subtitle track name shown on X (≤150 chars) */
     xSubtitlesName?: string;
+    /** Videos: title shown on the video card */
+    xVideoTitle?: string;
+    /** Videos: description shown on the video card */
+    xVideoDescription?: string;
+    /** Videos: call to action on the video */
+    xVideoCta?: 'visit_site' | 'watch_now' | 'app_install';
+    /** https URL of visit_site / watch_now */
+    xVideoCtaUrl?: string;
+    /** app_install: Apple App Store iPhone app id */
+    xVideoCtaAppStoreId?: string;
+    /** app_install: Apple App Store iPad app id */
+    xVideoCtaIpadAppStoreId?: string;
+    /** app_install: Google Play app id */
+    xVideoCtaPlayStoreId?: string;
   }
 
   export interface XTextOptions extends XBaseOptions {
@@ -634,6 +648,12 @@ declare module 'upload-post' {
     xArticleDraft?: boolean;
     /** Article cover: local file, public URL, or X media_id */
     xArticleCoverMedia?: string | Buffer | NodeJS.ReadableStream;
+    /** Post a clip of the video of this post (exactly one video, longer than 2 minutes) */
+    xClipPostId?: string;
+    /** Clip start in seconds (the clip is 5-60 s long and at most 30% of the video) */
+    xClipStartSeconds?: number;
+    /** Clip end in seconds */
+    xClipEndSeconds?: number;
   }
 
   // ==================== Threads Options ====================
@@ -5470,6 +5490,118 @@ declare module 'upload-post' {
     message?: string;
   }
 
+  /** Options of `getXMentions` (`GET /api/uploadposts/x/mentions`). Any other API field is sent as well. */
+  export interface GetXMentionsOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    /** Mentions scanned per page. */
+    limit?: number;
+    /** `next_cursor` of the previous page (`until_<id>`). */
+    cursor?: string;
+    /** Only authors with `verified: true`. */
+    verifiedOnly?: boolean;
+    /** Comma separated: blue, business, government. */
+    verifiedType?: string;
+    minFollowers?: number;
+    replies?: "include" | "exclude" | "only" | (string & {});
+  }
+
+  /** Answer of `getXMentions`. */
+  export interface GetXMentionsResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    account_id?: string;
+    mentions?: ({ id?: string; text?: string; created_at?: string; lang?: string; conversation_id?: string; in_reply_to_user_id?: string; is_reply?: boolean; referenced_posts?: ({ type?: string; id?: string; [key: string]: any })[]; public_metrics?: Record<string, any>; url?: string; author?: { id?: string; username?: string; name?: string; verified?: boolean; verified_type?: string; followers_count?: number; profile_image_url?: string; [key: string]: any }; [key: string]: any })[];
+    /** Mentions looked at before the filters. */
+    scanned?: number;
+    pagination?: { next_cursor?: string; has_next?: boolean; [key: string]: any };
+    source?: "x" | "cache";
+    /** What this call made X bill, at the official pay-per-use prices (estimate: X deduplicates a resource read twice in the same UTC day). */
+    billing?: { posts_read?: number; users_read?: number; dm_events_read?: number; follows_read?: number; lists_read?: number; likes_read?: number; trend_requests?: number; count_requests?: number; estimated_cost_usd?: number; [key: string]: any };
+  }
+
+  /** Options of `readX` (`GET /api/uploadposts/x/read/{kind}`). Any other API field is sent as well. */
+  export interface ReadXOptions extends ApiParams {
+    kind: "search_recent" | "counts_recent" | "liking_users" | "reposted_by" | "quote_posts" | "bookmarks" | "followers" | "following" | "owned_lists" | "followed_lists" | "pinned_lists" | "list" | "list_posts" | "list_members" | "list_followers" | "trends" | "trend_locations" | "personalized_trends" | "post_analytics" | "media_analytics" | (string & {});
+    /** Profile username. */
+    user: string;
+    /** Page size (X range per kind: 10-100 for search_recent and quote_posts, 1-100 otherwise; trends 1-50). */
+    limit?: number;
+    /** `next_cursor` of the previous page. */
+    cursor?: string;
+    /** search_recent / counts_recent: X search query (1-512 characters). */
+    query?: string;
+    /** liking_users / reposted_by / quote_posts. */
+    postId?: string;
+    /** list, list_posts, list_members, list_followers. */
+    listId?: string;
+    /** trends: Yahoo WOEID of the place (see trend_locations). */
+    woeid?: number;
+    /** post_analytics: post ids, comma separated (1-100). */
+    ids?: string;
+    /** media_analytics: media keys, comma separated (1-100). */
+    mediaKeys?: string;
+    /** ISO 8601 date-time (search, counts, analytics). */
+    startTime?: string;
+    /** ISO 8601 date-time. */
+    endTime?: string;
+    /** search_recent / counts_recent. */
+    sinceId?: string;
+    /** search_recent / counts_recent. */
+    untilId?: string;
+    /** search_recent: recency or relevancy. */
+    sortOrder?: "recency" | "relevancy" | (string & {});
+    /** counts_recent: minute, hour, day. post_analytics: hourly, daily, weekly, total. media_analytics: hourly, daily, total. */
+    granularity?: string;
+    /** quote_posts: replies, retweets or both (comma separated). */
+    exclude?: string;
+  }
+
+  /** Answer of `readX`. */
+  export interface ReadXResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    kind?: string;
+    /** X `data` (array, or one object for `list`). */
+    data?: any;
+    includes?: Record<string, any>;
+    meta?: Record<string, any>;
+    partial_errors?: (Record<string, any>)[];
+    pagination?: { next_cursor?: string; has_next?: boolean; [key: string]: any };
+    cached?: boolean;
+    /** What this call made X bill, at the official pay-per-use prices (estimate: X deduplicates a resource read twice in the same UTC day). */
+    billing?: { posts_read?: number; users_read?: number; dm_events_read?: number; follows_read?: number; lists_read?: number; likes_read?: number; trend_requests?: number; count_requests?: number; estimated_cost_usd?: number; [key: string]: any };
+  }
+
+  /** Options of `manageXLists` (`POST /api/uploadposts/x/lists`). Any other API field is sent as well. */
+  export interface ManageXListsOptions extends ApiParams {
+    /** Profile username. */
+    user: string;
+    action: "create" | "update" | "delete" | "add_member" | "remove_member" | (string & {});
+    /** Every action but create. */
+    listId?: string;
+    name?: string;
+    description?: string;
+    private?: boolean;
+    /** add_member / remove_member: numeric X user id. */
+    userId?: string;
+    /** delete: must be true. */
+    confirm?: boolean;
+  }
+
+  /** Answer of `manageXLists`. */
+  export interface ManageXListsResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    action?: string;
+    list?: Record<string, any>;
+    list_id?: string;
+    user_id?: string;
+    updated?: boolean;
+    deleted?: boolean;
+    is_member?: boolean;
+  }
+
   /** Options of `readPinterestApi` (`GET /api/uploadposts/pinterest/api/{endpoint}`). Any other API field is sent as well. */
   export interface ReadPinterestApiOptions extends ApiParams {
     /** Pinterest API v5 path without the leading slash, e.g. `boards`, `boards/123/pins`, `boards/123/sections`, `pins/456`. */
@@ -9554,6 +9686,35 @@ declare module 'upload-post' {
      * `POST /api/uploadposts/ads/chatgpt/promote`
      */
     promoteChatgptAds(options: PromoteChatgptAdsOptions): Promise<PromoteChatgptAdsResponse>;
+
+    // ---- X ----
+
+    /**
+     * Mentions of the whole X account.
+     *
+     * Posts that @mention the X account of the profile (not only replies to one post), newest first, with the author's `verified`, `verified_type` (blue, business, government, none) and `followers_count`. `verified: true` includes any paid X Premium account: use `verified_type` to tell organisations and governments apart.
+     *
+     * `GET /api/uploadposts/x/mentions`
+     */
+    getXMentions(options: GetXMentionsOptions): Promise<GetXMentionsResponse>;
+
+    /**
+     * Read X data (search, counts, likers, reposters, quotes, bookmarks, followers, lists, trends, analytics).
+     *
+     * One read-only X API call per request, with the fields fixed by Upload-Post. `data`, `includes` and `meta` are X's own objects. Answers are cached for a few minutes per account (trends 15 min, analytics 1 h): repeating the call within that time costs nothing (`cached: true`). Pagination: pass `pagination.next_cursor` back as `cursor`. Kinds that need a permission accounts did not grant before answer `403` `x_reconnect_required`.
+     *
+     * `GET /api/uploadposts/x/read/{kind}`
+     */
+    readX(options: ReadXOptions): Promise<ReadXResponse>;
+
+    /**
+     * Create, edit, delete X lists and add or remove members.
+     *
+     * Needs the X permission list.write (`403` `x_reconnect_required` for accounts connected before it was asked). Each call counts toward the daily X write limit shared with replies, edits, reposts and likes. X price: list create $0.010, list manage $0.005. X rate limit: 300 per 15 min per account. Read lists with `GET /uploadposts/x/read/owned_lists` and `list_members`.
+     *
+     * `POST /api/uploadposts/x/lists`
+     */
+    manageXLists(options: ManageXListsOptions): Promise<ManageXListsResponse>;
 
     // ---- Pinterest ----
 

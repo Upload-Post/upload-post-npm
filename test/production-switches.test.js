@@ -43,7 +43,7 @@ describe('what is off in production is not in the SDK', () => {
     '/ads/meta', '/ads/tiktok', 'reposts_of_me', 'instagram_connection', 'instagram/audio', 'business-discovery',
     'collaboration-invites', 'threads/locations', 'threads/mentions', 'threads/search', 'threads/profiles',
     'pending-replies', 'geo-gating', 'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
-    'visitor-posts', 'whatsapp/flows', '/x/read', '/x/mentions', '/x/lists', 'xVideoCta', 'xClipPostId', 'participant_ids', 'include_users', 'instagramPaidPartnership',
+    'visitor-posts', 'whatsapp/flows', 'participant_ids', 'include_users', 'instagramPaidPartnership',
     'threadsLocationId', 'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
   ]) {
     test(`index.js, index.d.ts and README.md do not mention ${marker}`, () => {
@@ -76,6 +76,21 @@ describe('switched on in production on 2026-11-25', () => {
     assert.deepEqual(f.facebook_place_id, ['p1']);
     assert.deepEqual(f.facebook_backdated_time, ['2024-01-02']);
     assert.deepEqual(f.facebook_backdated_time_granularity, ['day']);
+  });
+
+  test('X video card and clip', async () => {
+    await client().upload('https://example.com/v.mp4', {
+      ...base, platforms: ['x'], xVideoTitle: 'T', xVideoCta: 'visit_site', xVideoCtaUrl: 'https://example.com',
+    });
+    let f = formFields();
+    assert.deepEqual(f.x_video_title, ['T']);
+    assert.deepEqual(f.x_video_cta, ['visit_site']);
+    assert.deepEqual(f.x_video_cta_url, ['https://example.com']);
+    await client().uploadText({ ...base, platforms: ['x'], xClipPostId: '9', xClipStartSeconds: 10, xClipEndSeconds: 30 });
+    f = formFields();
+    assert.deepEqual(f.x_clip_post_id, ['9']);
+    assert.deepEqual(f.x_clip_start_seconds, ['10']);
+    assert.deepEqual(f.x_clip_end_seconds, ['30']);
   });
 
   test('Instagram: a video through uploadPhotos takes the Reel fields', async () => {
@@ -121,10 +136,16 @@ describe('switched on in production on 2026-11-25', () => {
       'listThreadsGhostPosts', 'listInstagramStories', 'listInstagramTaggedMedia', 'editWhatsappTemplate',
       'listWhatsappBlockedUsers', 'blockWhatsappUsers', 'unblockWhatsappUsers', 'getWhatsappAutomation',
       'setWhatsappAutomation', 'getWhatsappNumber', 'updateWhatsappNumber', 'getWhatsappAnalytics',
-      'enableWhatsappTemplateInsights', 'listWhatsappTemplateLibrary',
+      'enableWhatsappTemplateInsights', 'listWhatsappTemplateLibrary', 'getXMentions', 'readX', 'manageXLists',
     ]) {
       assert.equal(typeof UploadPost.prototype[name], 'function', name);
       assert.ok(!UploadPost.OPENAPI_OPERATIONS[name][2].na, `${name} is marked not generally available`);
     }
+  });
+
+  test('readX sends the kind in the path', async () => {
+    await client().readX({ user: 'u', kind: 'search_recent', query: 'upload' });
+    assert.match(sent.url, /\/uploadposts\/x\/read\/search_recent$/);
+    assert.equal(sent.params.query, 'upload');
   });
 });

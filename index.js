@@ -610,7 +610,7 @@ export class UploadPost {
    * Add X (Twitter) specific parameters
    * @private
    */
-  _addXParams(form, options, isText = false) {
+  _addXParams(form, options, isText = false, isVideo = false) {
     if (options.xReplySettings && options.xReplySettings !== 'everyone') form.append('reply_settings', options.xReplySettings);
     if (options.xNullcast !== undefined) form.append('nullcast', String(options.xNullcast));
     if (options.xQuoteTweetId) form.append('quote_tweet_id', options.xQuoteTweetId);
@@ -640,6 +640,20 @@ export class UploadPost {
       this._appendField(form, 'x_subtitles_name', this._pick(options, 'xSubtitlesName', 'x_subtitles_name'));
       // AI-media disclosure (X "made_with_ai"); is_ai_generated is the cross-platform alias.
       this._appendField(form, 'made_with_ai', this._pick(options, 'xMadeWithAi', 'madeWithAi', 'made_with_ai', 'isAiGenerated', 'is_ai_generated'));
+      if (isVideo) {
+        // Video card title/description and call to action.
+        for (const [field, key] of [
+          ['x_video_title', 'xVideoTitle'],
+          ['x_video_description', 'xVideoDescription'],
+          ['x_video_cta', 'xVideoCta'],
+          ['x_video_cta_url', 'xVideoCtaUrl'],
+          ['x_video_cta_app_store_id', 'xVideoCtaAppStoreId'],
+          ['x_video_cta_ipad_app_store_id', 'xVideoCtaIpadAppStoreId'],
+          ['x_video_cta_play_store_id', 'xVideoCtaPlayStoreId'],
+        ]) {
+          this._appendField(form, field, this._pick(options, key, field));
+        }
+      }
     } else {
       if (options.xPostUrl) form.append('post_url', options.xPostUrl);
       if (options.xCardUri) form.append('card_uri', options.xCardUri);
@@ -656,6 +670,10 @@ export class UploadPost {
       this._appendField(form, 'x_article_content_state', this._pick(options, 'xArticleContentState', 'x_article_content_state'));
       this._appendField(form, 'x_article_draft', this._pick(options, 'xArticleDraft', 'x_article_draft'));
       this._appendFileField(form, 'x_article_cover_media', this._pick(options, 'xArticleCoverMedia', 'x_article_cover_media'));
+      // Clip of the video of another post of the account.
+      this._appendField(form, 'x_clip_post_id', this._pick(options, 'xClipPostId', 'x_clip_post_id'));
+      this._appendField(form, 'x_clip_start_seconds', this._pick(options, 'xClipStartSeconds', 'x_clip_start_seconds'));
+      this._appendField(form, 'x_clip_end_seconds', this._pick(options, 'xClipEndSeconds', 'x_clip_end_seconds'));
     }
   }
 
@@ -1098,6 +1116,13 @@ export class UploadPost {
    * @param {string} [options.xCommunityId] - Community ID
    * @param {boolean} [options.xShareWithFollowers] - Share community post with followers
    * @param {boolean} [options.xLongTextAsPost] - Post long text as single post
+   * @param {string} [options.xVideoTitle] - Title shown on the video card
+   * @param {string} [options.xVideoDescription] - Description shown on the video card
+   * @param {('visit_site'|'watch_now'|'app_install')} [options.xVideoCta] - Call to action on the video
+   * @param {string} [options.xVideoCtaUrl] - https URL of visit_site / watch_now
+   * @param {string} [options.xVideoCtaAppStoreId] - app_install: Apple App Store iPhone app id
+   * @param {string} [options.xVideoCtaIpadAppStoreId] - app_install: Apple App Store iPad app id
+   * @param {string} [options.xVideoCtaPlayStoreId] - app_install: Google Play app id
    * 
    * Threads options:
    * @param {boolean} [options.threadsLongTextAsPost] - Post long text as single post (vs thread)
@@ -1131,7 +1156,7 @@ export class UploadPost {
     if (platforms.includes('linkedin')) this._addLinkedinParams(form, options);
     if (platforms.includes('facebook')) this._addFacebookParams(form, options, true);
     if (platforms.includes('pinterest')) this._addPinterestParams(form, options, true);
-    if (platforms.includes('x')) this._addXParams(form, options, false);
+    if (platforms.includes('x')) this._addXParams(form, options, false, true);
     if (platforms.includes('threads')) this._addThreadsParams(form, options);
     if (platforms.includes('reddit')) this._addRedditParams(form, options);
     if (platforms.includes('google_business')) this._addGoogleBusinessParams(form, options);
@@ -1299,6 +1324,9 @@ export class UploadPost {
    * @param {number} [options.xPollDuration] - Poll duration in minutes (5-10080)
    * @param {string} [options.xPollReplySettings] - Who can reply to poll
    * @param {string} [options.xCardUri] - Card URI for Twitter Cards
+   * @param {string} [options.xClipPostId] - Post a clip of the video of this post (exactly one video, longer than 2 minutes)
+   * @param {number} [options.xClipStartSeconds] - Clip start (the clip is 5-60 s long and at most 30% of the video)
+   * @param {number} [options.xClipEndSeconds] - Clip end
    * @param {boolean} [options.xLongTextAsPost] - Post long text as single post
    *
    * Threads options:
@@ -2218,6 +2246,11 @@ export class UploadPost {
    * @param {('hide'|'unhide'|'like'|'unlike'|'pin'|'unpin')} options.action - What to do
    * @param {string} [options.postId] - Native post ID. Required for hide/unhide and
    *   pin/unpin; never sent for like/unlike.
+   *
+   * X (`platform: 'x'`, `commentId` = the reply's post id): `like`/`unlike` and
+   * `hide`/`unhide` of a reply in the account's own conversations. Each call counts
+   * toward the daily X write limit; hiding needs the X permission
+   * tweet.moderate.write (`403` `x_reconnect_required` until the account reconnects).
    * @returns {Promise<Object>} `{ success, platform, action, comment_id, result }`
    */
   async commentAction(options) {
@@ -3026,6 +3059,9 @@ export class UploadPost {
 
   /**
    * Act on a published post: Telegram reactions and forward/copy; Bluesky bookmark/unbookmark, pin/unpin, reply and quote settings, detach/reattach quotes.
+   * X: `unrepost`, `bookmark` (alias `save`, optional `folderId`), `unbookmark`. Each
+   * counts toward the daily X write limit; bookmarks need the X bookmark permission
+   * (`403` `x_reconnect_required` for accounts connected before it was asked).
    * @see https://docs.upload-post.com/api/bluesky-post-actions
    * @param {Object} options - `user`, `platform`, `action` and any other API field
    * @returns {Promise<Object>}
@@ -8023,6 +8059,46 @@ export class UploadPost {
     return this._op('promoteChatgptAds', options);
   }
 
+  // ---- X ----
+  /**
+   * Mentions of the whole X account.
+   *
+   * Posts that @mention the X account of the profile (not only replies to one post), newest first, with the author's `verified`, `verified_type` (blue, business, government, none) and `followers_count`. `verified: true` includes any paid X Premium account: use `verified_type` to tell organisations and governments apart.
+   *
+   * `GET /api/uploadposts/x/mentions`
+   * @param {GetXMentionsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getXMentions(options = {}) {
+    return this._op('getXMentions', options);
+  }
+
+  /**
+   * Read X data (search, counts, likers, reposters, quotes, bookmarks, followers, lists, trends, analytics).
+   *
+   * One read-only X API call per request, with the fields fixed by Upload-Post. `data`, `includes` and `meta` are X's own objects. Answers are cached for a few minutes per account (trends 15 min, analytics 1 h): repeating the call within that time costs nothing (`cached: true`). Pagination: pass `pagination.next_cursor` back as `cursor`. Kinds that need a permission accounts did not grant before answer `403` `x_reconnect_required`.
+   *
+   * `GET /api/uploadposts/x/read/{kind}`
+   * @param {ReadXOptions} options
+   * @returns {Promise<Object>}
+   */
+  async readX(options = {}) {
+    return this._op('readX', options);
+  }
+
+  /**
+   * Create, edit, delete X lists and add or remove members.
+   *
+   * Needs the X permission list.write (`403` `x_reconnect_required` for accounts connected before it was asked). Each call counts toward the daily X write limit shared with replies, edits, reposts and likes. X price: list create $0.010, list manage $0.005. X rate limit: 300 per 15 min per account. Read lists with `GET /uploadposts/x/read/owned_lists` and `list_members`.
+   *
+   * `POST /api/uploadposts/x/lists`
+   * @param {ManageXListsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async manageXLists(options = {}) {
+    return this._op('manageXLists', options);
+  }
+
   // ---- Pinterest ----
   /**
    * Read Pinterest API v5 (boards, board sections, Pins).
@@ -8295,6 +8371,9 @@ UploadPost.OPENAPI_OPERATIONS = {
   uploadChatgptAdsCreative: ["POST", "/uploadposts/ads/chatgpt/creatives", {"q": ["ad_account_id", "profile_username"], "b": ["image_url", "ad_account_id", "profile_username", "file"], "f": ["file"]}],
   getChatgptAdsAccountInsights: ["GET", "/uploadposts/ads/chatgpt/insights", {"q": ["since", "until", "time_granularity", "aggregation_level", "fields", "segments", "filters", "sort", "time_ranges", "limit", "after", "before", "ad_account_id", "profile_username"]}],
   promoteChatgptAds: ["POST", "/uploadposts/ads/chatgpt/promote", {"q": ["ad_account_id", "profile_username"], "b": ["title", "body", "target_url", "image_url", "file_id", "budget", "budget_micros", "max_bid", "max_bid_micros", "name", "status", "bidding_type", "billing_event_type", "start_time", "end_time", "description", "conversion_event_setting_ids", "locations", "custom_audience_ids", "excluded_custom_audience_ids", "targeting", "context_hints", "price", "ad_group_name", "ad_name", "ad_account_id", "profile_username"]}],
+  getXMentions: ["GET", "/uploadposts/x/mentions", {"q": ["user", "limit", "cursor", "verified_only", "verified_type", "min_followers", "replies"]}],
+  readX: ["GET", "/uploadposts/x/read/{kind}", {"q": ["user", "limit", "cursor", "query", "post_id", "list_id", "woeid", "ids", "media_keys", "start_time", "end_time", "since_id", "until_id", "sort_order", "granularity", "exclude"]}],
+  manageXLists: ["POST", "/uploadposts/x/lists", {"b": ["user", "action", "list_id", "name", "description", "private", "user_id", "confirm"]}],
   readPinterestApi: ["GET", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "refresh"]}],
   postPinterestApi: ["POST", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],
   patchPinterestApi: ["PATCH", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],

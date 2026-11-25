@@ -22,6 +22,11 @@ those. Only additions: no existing method changes its name, arguments or result.
 - WhatsApp: `sendDm` `flow`, `carousel`, `locationRequest`, `callButton`; blocked users,
   commands and ice breakers, number (display name, PIN, quality, limit), analytics and
   templates (`editWhatsappTemplate`, `listWhatsappTemplateLibrary`).
+- X: `getXMentions`, `readX` (search and counts, likers, reposters, quotes, bookmarks,
+  followers and following, lists, trends, analytics), `manageXLists`; `postAction`
+  `unrepost` / `bookmark` / `unbookmark`, `commentAction` `hide` / `unhide` of a reply;
+  upload fields `xVideoTitle`, `xVideoDescription`, `xVideoCta*` (videos) and
+  `xClipPostId`, `xClipStartSeconds`, `xClipEndSeconds` (text posts).
 
 ### Changed
 

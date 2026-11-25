@@ -181,6 +181,10 @@ await client.uploadDocument('./archive.zip', { title: 'Files', user: 'my-profile
   `threadsGhostPost` (a temporary text post; `listThreadsGhostPosts` shows when it expires).
 - **Facebook** (text posts): `facebookBackdatedTime` (a past Unix time or ISO 8601 date)
   and `facebookBackdatedTimeGranularity` (`year`, `month`, `day`, `hour`, `minute`).
+- **X**: `xVideoTitle`, `xVideoDescription`, `xVideoCta` (`visit_site`, `watch_now`,
+  `app_install`), `xVideoCtaUrl`, `xVideoCtaAppStoreId`, `xVideoCtaIpadAppStoreId`,
+  `xVideoCtaPlayStoreId` (videos); `xClipPostId`, `xClipStartSeconds`, `xClipEndSeconds`
+  (text posts: a clip of the video of another post of the account).
 - **Instagram**: a single video sent with `uploadPhotos` is published as a Reel and takes
   `instagramCoverUrl` (a URL), `instagramThumbOffset`, `instagramShareToFeed` and
   `instagramAudioName`; `instagramUserTags` also works on a video Story.
@@ -1647,6 +1651,14 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `uploadChatgptAdsCreative` | `POST /api/uploadposts/ads/chatgpt/creatives` | Upload a creative image. |
 | `getChatgptAdsAccountInsights` | `GET /api/uploadposts/ads/chatgpt/insights` | Get ad account insights. |
 | `promoteChatgptAds` | `POST /api/uploadposts/ads/chatgpt/promote` | Launch an ad in one call. |
+
+#### X
+
+| Method | Endpoint | What it does |
+| :-- | :-- | :-- |
+| `getXMentions` | `GET /api/uploadposts/x/mentions` | Mentions of the whole X account. |
+| `readX` | `GET /api/uploadposts/x/read/{kind}` | Read X data (search, counts, likers, reposters, quotes, bookmarks, followers, lists, trends, analytics). |
+| `manageXLists` | `POST /api/uploadposts/x/lists` | Create, edit, delete X lists and add or remove members. |
 
 #### Pinterest
 
