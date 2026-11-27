@@ -31,7 +31,7 @@ const endUser = {
 };
 const purchase = {
   profileUsername: 'p', country: 'ES', numberType: 'mobile', phoneNumber: '+34600000001',
-  purchaseIntentId: 'intent-123456', endUser, acceptTerms: true, termsVersion: '2026-11-27',
+  purchaseIntentId: 'intent-123456', endUser, acceptTerms: true, termsVersion: '2026-11-28',
 };
 
 describe('phone numbers', () => {
@@ -62,9 +62,24 @@ describe('phone numbers', () => {
     assert.equal(sent[0].url, `${BASE}/purchase`);
     assert.deepEqual(body(), {
       profile_username: 'p', country: 'ES', number_type: 'mobile', phone_number: '+34600000001',
-      purchase_intent_id: 'intent-123456', end_user: endUser, accept_terms: true, terms_version: '2026-11-27',
+      purchase_intent_id: 'intent-123456', end_user: endUser, accept_terms: true, terms_version: '2026-11-28',
     });
     assert.equal(sent[0].headers.Authorization, 'Apikey k');
+  });
+
+  test('consumers send immediate_start_consent on purchase and KYC', async () => {
+    const individual = { ...endUser, type: 'individual' };
+    await client().purchasePhoneNumber({ ...purchase, endUser: individual, immediateStartConsent: true });
+    assert.equal(body(0).immediate_start_consent, true);
+    await client().submitPhoneNumberKyc({ ...purchase, endUser: individual, immediateStartConsent: true, values: {} });
+    assert.equal(body(1).immediate_start_consent, true);
+    for (const type of ['PurchasePhoneNumberOptions', 'SubmitPhoneNumberKycOptions']) {
+      const block = dts.split(`export interface ${type} extends ApiParams {`)[1].split('\n  }')[0];
+      assert.match(block, /`individual` \(consumers\)[^*]*400 `immediate_start_consent_required`[^*]*\*\/\n {4}immediateStartConsent\?: boolean;/, type);
+    }
+    const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    assert.match(readme, /immediateStartConsent: true, +\/\/ required when endUser.type is 'individual'/);
+    assert.match(readme, /termsVersion: config.terms_version, \/\/ e.g. '2026-11-28'/);
   });
 
   test('submitPhoneNumberKyc sends values and base64 documents in JSON', async () => {
@@ -136,7 +151,7 @@ describe('phone numbers', () => {
     assert.match(dts, /\| 'comment_received'\n {4}\| PhoneNumberWebhookEvent;/);
     const payload = dts.split('export interface PhoneNumberWebhookPayload {')[1].split('\n  }')[0];
     assert.match(payload, /\n {4}comment\?: \{ id\?: string; from\?: 'reviewer' \| 'you'; body\?: string;/);
-    assert.match(payload, /\n {4}order\?: 'same_order' \| 'already_ordered' \| 'new_order' \| 'new_order_other_number'/);
+    assert.match(payload, /\n {4}order\?: 'same_order' \| 'already_ordered' \| 'new_order' \| 'new_order_other_number' \| 'order_unknown'/);
     const src = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8');
     assert.ok(src.includes('phone_number_kyc_comment, phone_number_kyc_resubmitted). `dm_received`'));
   });
@@ -207,13 +222,16 @@ describe('phone numbers', () => {
     const doc = (name) => src.split(`  async ${name}(options`)[0].split('/**').pop();
     assert.match(doc('submitPhoneNumberKyc'), /the payment is kept, the monthly charge paused; fix it with POST .*remediate \(not fixed in 30 days, or released = refunded\)/);
     assert.match(doc('remediatePhoneNumberKyc'), /Never charges again/);
-    assert.match(doc('remediatePhoneNumberKyc'), /Not fixed within 30 days of the decline = cancelled and refunded/);
+    assert.match(doc('remediatePhoneNumberKyc'), /30 days unfixed = cancelled and refunded/);
+    assert.match(doc('remediatePhoneNumberKyc'), /409 `phone_number_remediation_in_progress` or 503 `phone_numbers_capacity` \(payment kept\)/);
+    assert.match(dts, /order\?: "same_order" \| "already_ordered" \| "new_order" \| "new_order_other_number" \| "order_unknown";/);
     assert.match(doc('releasePhoneNumber'), /declined \(`regulatory_declined`\) cancels the purchase and refunds it/);
     assert.match(doc('createPhoneNumberKycLink'), /billed to YOUR account/);
     const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
     assert.match(readme, /#### Fix a declined identity review\n\nA declined review does not refund at once/);
     assert.match(readme, /#### Let your customers verify their identity with a link/);
     assert.match(readme, /purchase is billed to \*\*your\*\* account/);
+    assert.ok(readme.includes('(https://docs.upload-post.com/guides/phone-number-kyc-link)'));
   });
 
   test('purchase and KYC docs explain pending_payment; limits are integers', () => {

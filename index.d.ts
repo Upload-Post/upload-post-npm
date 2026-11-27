@@ -1499,8 +1499,8 @@ declare module 'upload-post' {
     reason?: string;
     /** `phone_number_kyc_comment`: what the identity reviewer wrote (one event per comment; same shape as the `comments` of `getPhoneNumberKycRemediation`) */
     comment?: { id?: string; from?: 'reviewer' | 'you'; body?: string; created_at?: string; [key: string]: any };
-    /** `phone_number_kyc_resubmitted`: what happened to the order (`same_order`, `already_ordered`, `new_order` of the same number, `new_order_other_number`) */
-    order?: 'same_order' | 'already_ordered' | 'new_order' | 'new_order_other_number' | (string & {});
+    /** `phone_number_kyc_resubmitted`: what happened to the order (`same_order`, `already_ordered`, `new_order` of the same number, `new_order_other_number`; `order_unknown`: the carrier did not confirm the new order in time, resolved automatically with no second order) */
+    order?: 'same_order' | 'already_ordered' | 'new_order' | 'new_order_other_number' | 'order_unknown' | (string & {});
     /** `phone_number_port_out`: status of the port-out */
     port_out_status?: string;
     [key: string]: any;
@@ -5836,6 +5836,8 @@ declare module 'upload-post' {
     acceptTerms: boolean;
     /** The `terms_version` of GET /uploadposts/phone-numbers/config. */
     termsVersion: string;
+    /** Required (true) when `end_user.type` is `individual` (consumers): you ask to start the service now, within the 14-day withdrawal period. Without it: 400 `immediate_start_consent_required`. Ignored for businesses. */
+    immediateStartConsent?: boolean;
   }
 
   /** Answer of `purchasePhoneNumber`. */
@@ -5878,6 +5880,8 @@ declare module 'upload-post' {
     acceptTerms: boolean;
     /** The `terms_version` of GET /uploadposts/phone-numbers/config. */
     termsVersion: string;
+    /** Required (true) when `end_user.type` is `individual` (consumers): you ask to start the service now, within the 14-day withdrawal period. Without it: 400 `immediate_start_consent_required`. Ignored for businesses. */
+    immediateStartConsent?: boolean;
     /** requirement_id -> text, for `text`/`date` requirements. */
     values?: Record<string, any>;
     /** requirement_id -> {filename, content_base64} (PDF/JPG/PNG, 10 MB). Documents are sent to the carrier and not kept by Upload-Post. */
@@ -6097,7 +6101,8 @@ declare module 'upload-post' {
   export interface RemediatePhoneNumberKycResponse extends ApiResponse {
     success?: boolean;
     status?: string;
-    order?: "same_order" | "already_ordered" | "new_order" | "new_order_other_number";
+    /** `order_unknown`: the carrier did not confirm the new order in time; it is resolved automatically (no second order). */
+    order?: "same_order" | "already_ordered" | "new_order" | "new_order_other_number" | "order_unknown";
     phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
   }
 
@@ -10437,7 +10442,7 @@ declare module 'upload-post' {
     /**
      * Fix a declined identity review.
      *
-     * Send ONLY what was declined (`needs_fix` in GET .../remediate): `values` (requirement_id -> text), `documents` (requirement_id -> `{filename, content_base64}`, PDF/JPG/PNG up to 10 MB, base64) and/or `end_user` (a new address). The review is submitted again: back to `pending_regulatory` (`phone_number_kyc_resubmitted` webhook); once approved, `active` and the monthly charge resumes (no new proration). Never charges again. Number gone: 409 `phone_number_unavailable` with `keeps_payment: true`; send `phone_number` = another available number of the same country and type, no higher price. Not fixed within 30 days of the decline = cancelled and refunded. Owner only.
+     * Send ONLY what was declined (`needs_fix` in GET .../remediate): `values` (requirement_id -> text), `documents` (requirement_id -> `{filename, content_base64}`, PDF/JPG/PNG up to 10 MB, base64) and/or `end_user` (new address). Back to `pending_regulatory` (`phone_number_kyc_resubmitted` webhook); once approved, `active` and billing resumes (no new proration). Never charges again. 409 `phone_number_unavailable` (`keeps_payment: true`): send `phone_number` = another available number, same country and type, no higher price. 409 `phone_number_remediation_in_progress` or 503 `phone_numbers_capacity` (payment kept): try again later. 30 days unfixed = cancelled and refunded. Owner only.
      *
      * `POST /api/uploadposts/phone-numbers/{number_id}/remediate`
      */

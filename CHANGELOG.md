@@ -12,11 +12,19 @@ your account, the API answers `403 phone_numbers_not_available`.
 - `getPhoneNumberKycRemediation` (what the identity review declined, `needs_fix`,
   the fields to send again and the reviewer thread), `remediatePhoneNumberKyc`
   (send only the corrections; never charges again; `phoneNumber` when the number
-  is gone, 409 `phone_number_unavailable` with `keeps_payment: true`) and
+  is gone, 409 `phone_number_unavailable` with `keeps_payment: true`; 409
+  `phone_number_remediation_in_progress` and 503 `phone_numbers_capacity` keep the
+  payment, try again later; `order` can be `order_unknown`) and
   `replyPhoneNumberKycReviewer` (message and attachments to the reviewer).
 - `createPhoneNumberKycLink` (white-label hosted page, single use, 7 days:
   `branding`, `redirectUrl`, `language`; the purchase is billed to your account),
-  `listPhoneNumberKycLinks` and `revokePhoneNumberKycLink`.
+  `listPhoneNumberKycLinks` and `revokePhoneNumberKycLink` (guide:
+  https://docs.upload-post.com/guides/phone-number-kyc-link).
+- `immediateStartConsent` on `purchasePhoneNumber` and `submitPhoneNumberKyc`:
+  required (true) for consumers (`end_user.type` `individual`), who ask to start
+  the service within the 14-day withdrawal period; without it 400
+  `immediate_start_consent_required`. Ignored for businesses. Terms version
+  examples are 2026-11-28.
 - Webhook events (opt-in): `phone_number_kyc_comment` (`comment`) and
   `phone_number_kyc_resubmitted` (`order`), in `PhoneNumberWebhookEvent`, the
   webhook subscription event types and `PhoneNumberWebhookPayload`.

@@ -917,7 +917,8 @@ const bought = await client.purchasePhoneNumber({
     address: { street_address: 'Calle Mayor 1', locality: 'Madrid', postal_code: '28013', country_code: 'ES' },
   },
   acceptTerms: true,             // no emergency calls, acceptable use: config.terms_url
-  termsVersion: config.terms_version,
+  termsVersion: config.terms_version, // e.g. '2026-11-28'
+  immediateStartConsent: true,   // required when endUser.type is 'individual' (consumers)
 });
 // 200: status 'active'. 202:
 // - 'kyc_required': nothing charged yet, send the documents (below);
@@ -928,6 +929,12 @@ const bought = await client.purchasePhoneNumber({
 //   'failed' with the charge refunded: poll getPhoneNumber({ numberId }).
 // Repeating the same purchaseIntentId returns the same number.
 ```
+
+Consumers (`end_user.type` `individual`) must also send `immediateStartConsent: true`: they ask
+to start the service now, within the 14-day withdrawal period (if they withdraw
+they pay the days already provided; the right ends once the service has been
+fully provided). Without it the API answers `400` `immediate_start_consent_required`
+(with `consent_text` and `terms_url`); it is ignored for businesses.
 
 Some countries need identity documents. `getPhoneNumberKycFields` lists them;
 send them with the same body as the purchase. The SDK sends the documents
@@ -1024,6 +1031,9 @@ const resent = await client.remediatePhoneNumberKyc({
 // If the number is gone the API answers 409 phone_number_unavailable with keeps_payment: true:
 // call it again with phoneNumber set to another available number of the same country and
 // type at no higher price (a dearer one answers 409 phone_numbers_type_not_offered).
+// 409 phone_number_remediation_in_progress (another correction is being sent) or 503
+// phone_numbers_capacity (a new carrier order is not possible right now): the payment is
+// kept, try again later. order 'order_unknown': resolved automatically, no second order.
 
 // Answer the reviewer (text up to 2000 characters, optional PDF/JPG/PNG attachments up to 10 MB)
 await client.replyPhoneNumberKycReviewer({ numberId: declinedId, text: 'The new ID is attached.' });
@@ -1040,7 +1050,7 @@ created and again when the page is submitted (`402`
 `phone_numbers_paid_plan_required`). After submitting, the page sends your
 customer to `redirect_url?kyc=submitted&country=XX`, and the number follows the
 normal identity review (webhooks as above). At most 20 active links (`409`
-`phone_kyc_links_limit`).
+`phone_kyc_links_limit`). Step by step: [shareable KYC links guide](https://docs.upload-post.com/guides/phone-number-kyc-link).
 
 ```javascript
 const link = await client.createPhoneNumberKycLink({

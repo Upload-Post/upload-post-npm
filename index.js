@@ -8438,7 +8438,7 @@ export class UploadPost {
   /**
    * Fix a declined identity review.
    *
-   * Send ONLY what was declined (`needs_fix` in GET .../remediate): `values` (requirement_id -> text), `documents` (requirement_id -> `{filename, content_base64}`, PDF/JPG/PNG up to 10 MB, base64) and/or `end_user` (a new address). The review is submitted again: back to `pending_regulatory` (`phone_number_kyc_resubmitted` webhook); once approved, `active` and the monthly charge resumes (no new proration). Never charges again. Number gone: 409 `phone_number_unavailable` with `keeps_payment: true`; send `phone_number` = another available number of the same country and type, no higher price. Not fixed within 30 days of the decline = cancelled and refunded. Owner only.
+   * Send ONLY what was declined (`needs_fix` in GET .../remediate): `values` (requirement_id -> text), `documents` (requirement_id -> `{filename, content_base64}`, PDF/JPG/PNG up to 10 MB, base64) and/or `end_user` (new address). Back to `pending_regulatory` (`phone_number_kyc_resubmitted` webhook); once approved, `active` and billing resumes (no new proration). Never charges again. 409 `phone_number_unavailable` (`keeps_payment: true`): send `phone_number` = another available number, same country and type, no higher price. 409 `phone_number_remediation_in_progress` or 503 `phone_numbers_capacity` (payment kept): try again later. 30 days unfixed = cancelled and refunded. Owner only.
    *
    * `POST /api/uploadposts/phone-numbers/{number_id}/remediate`
    * @param {RemediatePhoneNumberKycOptions} options
@@ -8732,9 +8732,9 @@ UploadPost.OPENAPI_OPERATIONS = {
   getPhoneNumbersConfig: ["GET", "/uploadposts/phone-numbers/config", {}],
   listPhoneNumberCountries: ["GET", "/uploadposts/phone-numbers/countries", {}],
   searchAvailablePhoneNumbers: ["GET", "/uploadposts/phone-numbers/available", {"q": ["country", "number_type", "area_code", "locality", "contains", "sms", "limit"]}],
-  purchasePhoneNumber: ["POST", "/uploadposts/phone-numbers/purchase", {"b": ["profile_username", "country", "number_type", "phone_number", "area_code", "purchase_intent_id", "end_user", "accept_terms", "terms_version"]}],
+  purchasePhoneNumber: ["POST", "/uploadposts/phone-numbers/purchase", {"b": ["profile_username", "country", "number_type", "phone_number", "area_code", "purchase_intent_id", "end_user", "accept_terms", "terms_version", "immediate_start_consent"]}],
   getPhoneNumberKycFields: ["GET", "/uploadposts/phone-numbers/kyc", {"q": ["country", "number_type"]}],
-  submitPhoneNumberKyc: ["POST", "/uploadposts/phone-numbers/kyc", {"b": ["profile_username", "country", "number_type", "phone_number", "area_code", "purchase_intent_id", "end_user", "accept_terms", "terms_version", "values", "documents"]}],
+  submitPhoneNumberKyc: ["POST", "/uploadposts/phone-numbers/kyc", {"b": ["profile_username", "country", "number_type", "phone_number", "area_code", "purchase_intent_id", "end_user", "accept_terms", "terms_version", "immediate_start_consent", "values", "documents"]}],
   listPhoneNumbers: ["GET", "/uploadposts/phone-numbers", {"q": ["status", "profile_username"]}],
   getPhoneNumber: ["GET", "/uploadposts/phone-numbers/{number_id}", {}],
   releasePhoneNumber: ["DELETE", "/uploadposts/phone-numbers/{number_id}", {"q": ["confirm"]}],
