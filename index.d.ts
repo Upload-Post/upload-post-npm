@@ -5774,6 +5774,8 @@ declare module 'upload-post' {
     terms_url?: string;
     countries?: string[];
     emergency_calls?: boolean;
+    /** The account's billing currency (usd, eur or gbp): prices are the same numeric amount in it. */
+    currency?: string;
   }
 
   /** Options of `listPhoneNumberCountries` (`GET /api/uploadposts/phone-numbers/countries`). Any other API field is sent as well. */
@@ -5784,6 +5786,8 @@ declare module 'upload-post' {
   export interface ListPhoneNumberCountriesResponse extends ApiResponse {
     success?: boolean;
     countries?: ({ code?: string; name?: string; types?: ({ number_type?: string; monthly_cents?: number; currency?: string; needs_kyc?: boolean; sms?: boolean; sms_send?: boolean; voice?: boolean; whatsapp?: boolean; emergency_calls?: boolean; [key: string]: any })[]; [key: string]: any })[];
+    /** The account's billing currency (usd, eur or gbp): prices are the same numeric amount in it. */
+    currency?: string;
   }
 
   /** Options of `searchAvailablePhoneNumbers` (`GET /api/uploadposts/phone-numbers/available`). Any other API field is sent as well. */
@@ -6044,11 +6048,13 @@ declare module 'upload-post' {
     success?: boolean;
     from?: string;
     to?: string;
-    lines?: (Record<string, any>)[];
+    /** The account's billing currency (usd, eur or gbp): prices are the same numeric amount in it. */
+    currency?: string;
+    lines?: ({ id?: string; number_id?: string; phone_number?: string; kind?: "sms_outbound" | "forwarding" | "recording" | "transcription" | "inbound_minutes"; quantity?: number; unit?: string; amount?: number; currency?: string; billed?: boolean; created_at?: string; [key: string]: any })[];
     totals?: Record<string, any>;
-    total_usd?: number;
-    today_usd?: number;
-    daily_cap_usd?: number;
+    total?: number;
+    today?: number;
+    daily_cap?: number;
   }
 
   // </openapi:types>
@@ -10173,7 +10179,7 @@ declare module 'upload-post' {
     /**
      * Countries and prices of phone numbers.
      *
-     * Countries and number types on sale, cheapest first. Price per month in USD cents (3 to 30 USD); `needs_kyc` = identity documents required; `sms` = can receive SMS, `sms_send` = can send.
+     * Countries and number types on sale, cheapest first. Price per month in cents of the account's billing currency (3 to 30: $3 = 3 EUR = 3 GBP, the amount charged); `needs_kyc` = identity documents required; `sms` = can receive SMS, `sms_send` = can send.
      *
      * `GET /api/uploadposts/phone-numbers/countries`
      */
@@ -10308,7 +10314,7 @@ declare module 'upload-post' {
     /**
      * Phone usage and charges.
      *
-     * Billable usage (outbound SMS, forwarded minutes, recording, transcription; inbound minutes at cost; inbound SMS free) with totals in USD. Charged on the next subscription invoice. Over the daily limit, outbound SMS, forwarding and recording stop until midnight UTC.
+     * Billable usage (outbound SMS, forwarded minutes, recording, transcription; inbound minutes at cost; inbound SMS free) with totals in the account's billing currency. Charged on the next subscription invoice. Over the daily limit, outbound SMS, forwarding and recording stop until midnight UTC.
      *
      * `GET /api/uploadposts/phone-numbers/usage`
      */

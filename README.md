@@ -866,9 +866,12 @@ there is nowhere to send it.
 Buy a phone number inside Upload-Post and use it for WhatsApp, SMS and calls
 ([guide](https://docs.upload-post.com/api/phone-numbers)). Paid plans only (a
 trial or the Free plan answers `402` `phone_numbers_paid_plan_required` with
-`upgrade_url`). Each number costs $3 to $30 per month depending on country and
-type (no setup fee), charged on your subscription; usage (outbound SMS,
-forwarded minutes, recording, transcription) goes on the next invoice. Numbers
+`upgrade_url`). Each number costs 3 to 30 per month in your account's billing
+currency (USD, EUR or GBP, the same amount in each: $3 = 3 EUR = 3 GBP),
+depending on country and type, with no setup fee, charged on your subscription;
+usage (outbound SMS, forwarded minutes, recording, transcription) goes on the
+next invoice. An account billed in another currency gets `409`
+`phone_numbers_currency_unsupported`. Numbers
 **cannot call emergency services** (112/911) and make no outbound calls. If
 phone numbers are not available for your account yet, `getPhoneNumbersConfig`
 answers `enabled: false` and the other methods `403` `phone_numbers_not_available`.
@@ -946,7 +949,7 @@ await client.preparePhoneNumberWhatsapp({ numberId, language: 'en' }); // 30-min
 const { codes } = await client.listPhoneNumberCodes({ numberId });       // poll every few seconds
 
 // Usage and charges of the month
-const usage = await client.getPhoneNumbersUsage();
+const usage = await client.getPhoneNumbersUsage(); // currency, lines, totals, total, today, daily_cap
 ```
 
 Releasing is final: WhatsApp on the number stops working, the carrier may give

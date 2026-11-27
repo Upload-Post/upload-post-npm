@@ -17,7 +17,8 @@ your account, the API answers `403 phone_numbers_not_available`.
 - `updatePhoneNumberVoice` (forwarding, voicemail, recording, transcription),
   `sendPhoneNumberSms`, `listPhoneNumberMessages`, `listPhoneNumberCalls`,
   `listPhoneNumberCodes` and `preparePhoneNumberWhatsapp` (receive the WhatsApp
-  code by phone call), `getPhoneNumbersUsage`.
+  code by phone call), `getPhoneNumbersUsage`. Prices and usage are in the account's
+  billing currency (USD, EUR or GBP, same amount; `currency` in the answers).
 - Webhook events (opt-in): `sms_received`, `call_received`, `voicemail_received`,
   `phone_number_activated`, `phone_number_declined`, `phone_number_released`,
   `phone_number_port_out`, in `WebhookEvent`, the webhook subscription event types and
