@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.29.0
+
+TikTok Ads: run ads on your own TikTok ad account (TikTok charges the spend;
+Upload-Post never does). Only additions: no existing method changes its name,
+arguments or result. Launch release: published when TikTok Ads is switched on
+for every customer.
+
+### Added
+
+- 39 methods under "TikTok Ads": connect the ad account
+  (`startTiktokAdsConnection`, `listTiktokAdsAccounts`, `getTiktokAdsAccount`,
+  `listTiktokAdsGrantAdvertisers`, `connectTiktokAdsAccount`,
+  `disconnectTiktokAdsAccount`); promote a post in one call (`boostTiktokPost`:
+  campaign + ad group + Spark Ad from `identityId` + `postId` of the TikTok
+  account linked to the ad account, paused by default, `pauseAllLevels` pauses
+  the three) with `listTiktokAdsIdentities` and `listTiktokSparkPosts`;
+  campaigns, ad groups and ads (`createTiktokCampaign`, `createTiktokAdgroup`,
+  `createTiktokAd`, `listTiktokCampaigns`, `listTiktokAdgroups`, `listTiktokAds`,
+  `updateTiktokCampaign`, `updateTiktokAdGroup`, `updateTiktokAd`, and
+  `pause*`/`resume*`/`delete*` per level, deletes with `confirm: true`); reports
+  (`getTiktokAdsInsights` and per campaign, ad group and ad); targeting
+  (`listTiktokAdsLocations`, `listTiktokAdsInterests`), audiences
+  (`listTiktokAdsAudiences`, `createTiktokCustomerFileAudience` hashed with
+  SHA-256 before it leaves Upload-Post, `createTiktokLookalikeAudience`,
+  `deleteTiktokAudience`) and creatives (`uploadTiktokVideoCreative`,
+  `uploadTiktokImageCreative`).
+- README section "TikTok Ads".
+- codegen/openapi.json gets only the TikTok Ads paths, its tag and the
+  TiktokAdsAccount / TiktokAdsError schemas from the backend (sass-ai
+  origin/staging 9ed25fa5); nothing else of the newer spec. sdk-map.json lists the
+  39 operations under "available".
+
+### Not included
+
+- Boosting a post of the profile's own TikTok connection without the linked
+  ad-account identity (Upload-Post generating the Spark authorization code): it
+  needs a TikTok permission Upload-Post does not have. The tests fail if it
+  reaches the SDK.
+
 ## 2.28.0
 
 Phone numbers: fix a declined identity review without paying again, and

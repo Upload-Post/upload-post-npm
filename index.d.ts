@@ -5763,6 +5763,833 @@ declare module 'upload-post' {
     data?: any;
   }
 
+  /** Options of `startTiktokAdsConnection` (`POST /api/uploadposts/ads/tiktok/connect`). Any other API field is sent as well. */
+  export interface StartTiktokAdsConnectionOptions extends ApiParams {
+    /** Link the ad account to this profile when it connects. */
+    profileUsername?: string;
+    /** Where the dashboard returns after connecting (http/https). */
+    redirectUrl?: string;
+  }
+
+  /** Answer of `startTiktokAdsConnection`. */
+  export interface StartTiktokAdsConnectionResponse extends ApiResponse {
+    success?: boolean;
+    authorize_url?: string;
+    expires_in?: number;
+  }
+
+  /** Options of `listTiktokAdsGrantAdvertisers` (`GET /api/uploadposts/ads/tiktok/grants/{grant_id}/advertisers`). Any other API field is sent as well. */
+  export interface ListTiktokAdsGrantAdvertisersOptions extends ApiParams {
+    grantId: string;
+  }
+
+  /** Answer of `listTiktokAdsGrantAdvertisers`. */
+  export interface ListTiktokAdsGrantAdvertisersResponse extends ApiResponse {
+    success?: boolean;
+    grant_id?: string;
+    count?: number;
+    advertisers?: (Record<string, any>)[];
+  }
+
+  /** Options of `listTiktokAdsAccounts` (`GET /api/uploadposts/ads/tiktok/accounts`). Any other API field is sent as well. */
+  export interface ListTiktokAdsAccountsOptions extends ApiParams {
+  }
+
+  /** Answer of `listTiktokAdsAccounts`. */
+  export interface ListTiktokAdsAccountsResponse extends ApiResponse {
+    success?: boolean;
+    count?: number;
+    accounts?: ({ advertiser_id?: string; name?: string; currency?: string; timezone?: string; status?: string; default?: boolean; reauth_required?: boolean; connected_at?: string; updated_at?: string; profiles?: string[]; [key: string]: any })[];
+  }
+
+  /** Options of `connectTiktokAdsAccount` (`POST /api/uploadposts/ads/tiktok/accounts`). Any other API field is sent as well. */
+  export interface ConnectTiktokAdsAccountOptions extends ApiParams {
+    grantId: string;
+    advertiserId: string;
+    /** Link it to this profile. */
+    profileUsername?: string;
+    default?: boolean;
+  }
+
+  /** Answer of `connectTiktokAdsAccount`. */
+  export interface ConnectTiktokAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    account?: { advertiser_id?: string; name?: string; currency?: string; timezone?: string; status?: string; default?: boolean; reauth_required?: boolean; connected_at?: string; updated_at?: string; profiles?: string[]; [key: string]: any };
+  }
+
+  /** Options of `disconnectTiktokAdsAccount` (`DELETE /api/uploadposts/ads/tiktok/accounts/{advertiser_id}`). Any other API field is sent as well. */
+  export interface DisconnectTiktokAdsAccountOptions extends ApiParams {
+    /** Connected ad account. */
+    advertiserId: string;
+    /** Only unlink this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `disconnectTiktokAdsAccount`. */
+  export interface DisconnectTiktokAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+  }
+
+  /** Options of `getTiktokAdsAccount` (`GET /api/uploadposts/ads/tiktok/account`). Any other API field is sent as well. */
+  export interface GetTiktokAdsAccountOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getTiktokAdsAccount`. */
+  export interface GetTiktokAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    account?: { advertiser_id?: string; name?: string; currency?: string; timezone?: string; status?: string; default?: boolean; reauth_required?: boolean; connected_at?: string; updated_at?: string; profiles?: string[]; [key: string]: any };
+  }
+
+  /** Options of `boostTiktokPost` (`POST /api/uploadposts/ads/tiktok/boost`). Any other API field is sent as well. */
+  export interface BoostTiktokPostOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    /** Spark Ads authorization code of the post. */
+    postAuthCode?: string;
+    /** TikTok post id (`item_id` of GET /uploadposts/ads/tiktok/spark/posts?identity_id=). Always with `identity_id`. */
+    postId?: string;
+    /** TikTok account identity linked to the ad account (GET /uploadposts/ads/tiktok/identities). With `post_id`, promotes that account's post without an authorization code (Spark Ads Pull). */
+    identityId?: string;
+    identityType?: "TT_USER" | "BC_AUTH_TT" | (string & {});
+    /** Required with BC_AUTH_TT. */
+    identityAuthorizedBcId?: string;
+    goal: "reach" | "video_views" | "traffic" | "followers" | (string & {});
+    budget: { amount: number; type?: "daily" | "lifetime" | "dynamic_daily" | (string & {}); [key: string]: any };
+    schedule?: { start_date?: string; end_date?: string; [key: string]: any };
+    /** Who sees the ad. `countries` (ISO codes) or `location_ids` is required. Without `age_groups`/`age_min`/`age_max`, only people aged 18 and over. */
+    targeting: { countries?: string[]; location_ids?: string[]; age_min?: number; age_max?: number; age_groups?: ("AGE_13_17" | "AGE_18_24" | "AGE_25_34" | "AGE_35_44" | "AGE_45_54" | "AGE_55_100" | (string & {}))[]; gender?: "male" | "female" | "all" | (string & {}); interest_category_ids?: string[]; languages?: string[]; audience_ids?: string[]; excluded_audience_ids?: string[]; [key: string]: any };
+    /** Required for traffic. */
+    landingPageUrl?: string;
+    /** Shown only with `landing_page_url`: TikTok refuses one without the other (400 `tiktok_ads_cta_needs_landing_page`). VIEW_PROFILE only works with the followers goal (TikTok: ENGAGEMENT objective only). */
+    callToAction?: "APPLY_NOW" | "BOOK_NOW" | "CALL_NOW" | "CHECK_AVAILABILITY" | "CONTACT_US" | "DOWNLOAD_NOW" | "EXPERIENCE_NOW" | "GET_QUOTE" | "GET_SHOWTIMES" | "GET_TICKETS_NOW" | "INSTALL_NOW" | "INTERESTED" | "LEARN_MORE" | "LISTEN_NOW" | "ORDER_NOW" | "PLAY_GAME" | "PREORDER_NOW" | "READ_MORE" | "SEND_MESSAGE" | "SHOP_NOW" | "SIGN_UP" | "SUBSCRIBE" | "VIEW_NOW" | "VIEW_PROFILE" | "VISIT_STORE" | "WATCH_NOW" | (string & {});
+    name?: string;
+    status?: "paused" | "active" | (string & {});
+    /** A retry with the same key within 10 minutes answers 409 instead of creating a second campaign. */
+    idempotencyKey?: string;
+    /** Reach goal only: at most this many impressions per person every `frequency_schedule` days. Default 3. */
+    frequency?: number;
+    /** Reach goal only: days of the frequency cap. Default 7. */
+    frequencySchedule?: number;
+    /** With `status: paused`, also create the ad group and the ad paused (by default only the campaign is paused, so resuming it starts delivery). Each of the three then has to be resumed. */
+    pauseAllLevels?: boolean;
+  }
+
+  /** Answer of `boostTiktokPost`. */
+  export interface BoostTiktokPostResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    status?: string;
+    campaign_id?: string;
+    adgroup_id?: string;
+    ad_id?: string;
+    objective_type?: string;
+    post?: Record<string, any>;
+    pause_all_levels?: boolean;
+  }
+
+  /** Options of `listTiktokSparkPosts` (`GET /api/uploadposts/ads/tiktok/spark/posts`). Any other API field is sent as well. */
+  export interface ListTiktokSparkPostsOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    page?: number;
+    pageSize?: number;
+    /** Linked TikTok account identity (GET /uploadposts/ads/tiktok/identities). */
+    identityId?: string;
+    /** With identity_id. */
+    identityType?: "TT_USER" | "BC_AUTH_TT" | (string & {});
+    /** Required with BC_AUTH_TT. */
+    identityAuthorizedBcId?: string;
+    /** With identity_id: video or photo (carousel) posts. */
+    itemType?: "VIDEO" | "CAROUSEL" | (string & {});
+    /** With identity_id: the `cursor` of the previous page. */
+    cursor?: string;
+    /** With identity_id: posts per page. */
+    count?: number;
+    /** With identity_id: only organic posts (TikTok returns at most the 500 most recent). */
+    excludeAdsonly?: boolean;
+  }
+
+  /** Answer of `listTiktokSparkPosts`. */
+  export interface ListTiktokSparkPostsResponse extends ApiResponse {
+    success?: boolean;
+    posts?: (Record<string, any>)[];
+    page_info?: Record<string, any>;
+    /** With identity_id. */
+    has_more?: boolean;
+    /** With identity_id: pass it to get the next page. */
+    cursor?: string;
+  }
+
+  /** Options of `pauseTiktokCampaign` (`POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/pause`). Any other API field is sent as well. */
+  export interface PauseTiktokCampaignOptions extends ApiParams {
+    /** TikTok campaign id. */
+    campaignId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pauseTiktokCampaign`. */
+  export interface PauseTiktokCampaignResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    campaign_id?: string;
+  }
+
+  /** Options of `resumeTiktokCampaign` (`POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeTiktokCampaignOptions extends ApiParams {
+    /** TikTok campaign id. */
+    campaignId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumeTiktokCampaign`. */
+  export interface ResumeTiktokCampaignResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    campaign_id?: string;
+  }
+
+  /** Options of `deleteTiktokCampaign` (`POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/delete`). Any other API field is sent as well. */
+  export interface DeleteTiktokCampaignOptions extends ApiParams {
+    /** TikTok campaign id. */
+    campaignId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    confirm?: boolean;
+  }
+
+  /** Answer of `deleteTiktokCampaign`. */
+  export interface DeleteTiktokCampaignResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    campaign_id?: string;
+  }
+
+  /** Options of `pauseTiktokAdgroup` (`POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/pause`). Any other API field is sent as well. */
+  export interface PauseTiktokAdgroupOptions extends ApiParams {
+    /** TikTok ad group id. */
+    adgroupId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pauseTiktokAdgroup`. */
+  export interface PauseTiktokAdgroupResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    adgroup_id?: string;
+  }
+
+  /** Options of `resumeTiktokAdgroup` (`POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeTiktokAdgroupOptions extends ApiParams {
+    /** TikTok ad group id. */
+    adgroupId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumeTiktokAdgroup`. */
+  export interface ResumeTiktokAdgroupResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    adgroup_id?: string;
+  }
+
+  /** Options of `deleteTiktokAdgroup` (`POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/delete`). Any other API field is sent as well. */
+  export interface DeleteTiktokAdgroupOptions extends ApiParams {
+    /** TikTok ad group id. */
+    adgroupId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    confirm?: boolean;
+  }
+
+  /** Answer of `deleteTiktokAdgroup`. */
+  export interface DeleteTiktokAdgroupResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    adgroup_id?: string;
+  }
+
+  /** Options of `pauseTiktokAd` (`POST /api/uploadposts/ads/tiktok/ads/{ad_id}/pause`). Any other API field is sent as well. */
+  export interface PauseTiktokAdOptions extends ApiParams {
+    /** TikTok ad id. */
+    adId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pauseTiktokAd`. */
+  export interface PauseTiktokAdResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    ad_id?: string;
+  }
+
+  /** Options of `resumeTiktokAd` (`POST /api/uploadposts/ads/tiktok/ads/{ad_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeTiktokAdOptions extends ApiParams {
+    /** TikTok ad id. */
+    adId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumeTiktokAd`. */
+  export interface ResumeTiktokAdResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    ad_id?: string;
+  }
+
+  /** Options of `deleteTiktokAd` (`POST /api/uploadposts/ads/tiktok/ads/{ad_id}/delete`). Any other API field is sent as well. */
+  export interface DeleteTiktokAdOptions extends ApiParams {
+    /** TikTok ad id. */
+    adId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    confirm?: boolean;
+  }
+
+  /** Answer of `deleteTiktokAd`. */
+  export interface DeleteTiktokAdResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    ad_id?: string;
+  }
+
+  /** Options of `listTiktokAdsLocations` (`GET /api/uploadposts/ads/tiktok/locations`). Any other API field is sent as well. */
+  export interface ListTiktokAdsLocationsOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    goal?: "reach" | "video_views" | "traffic" | "followers" | (string & {});
+  }
+
+  /** Answer of `listTiktokAdsLocations`. */
+  export interface ListTiktokAdsLocationsResponse extends ApiResponse {
+    success?: boolean;
+    goal?: string;
+    countries?: ({ country?: string; location_id?: string; [key: string]: any })[];
+  }
+
+  /** Options of `listTiktokAdsInterests` (`GET /api/uploadposts/ads/tiktok/interests`). Any other API field is sent as well. */
+  export interface ListTiktokAdsInterestsOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    language?: string;
+  }
+
+  /** Answer of `listTiktokAdsInterests`. */
+  export interface ListTiktokAdsInterestsResponse extends ApiResponse {
+    success?: boolean;
+    count?: number;
+    interest_categories?: (Record<string, any>)[];
+  }
+
+  /** Options of `listTiktokCampaigns` (`GET /api/uploadposts/ads/tiktok/campaigns`). Any other API field is sent as well. */
+  export interface ListTiktokCampaignsOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    /** Comma-separated campaign ids (max 100). */
+    ids?: string;
+    page?: number;
+    pageSize?: number;
+  }
+
+  /** Answer of `listTiktokCampaigns`. */
+  export interface ListTiktokCampaignsResponse extends ApiResponse {
+    success?: boolean;
+    campaigns?: (Record<string, any>)[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `createTiktokCampaign` (`POST /api/uploadposts/ads/tiktok/campaigns`). Any other API field is sent as well. */
+  export interface CreateTiktokCampaignOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    name: string;
+    /** reach = REACH, video_views = VIDEO_VIEWS, traffic = TRAFFIC (website), followers = ENGAGEMENT. */
+    goal: "reach" | "video_views" | "traffic" | "followers" | (string & {});
+    budget?: { amount?: number; type?: "daily" | "lifetime" | (string & {}); [key: string]: any };
+    status?: "paused" | "active" | (string & {});
+    /** A retry with the same key within 10 minutes answers 409 instead of creating it twice. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `createTiktokCampaign`. */
+  export interface CreateTiktokCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    campaign?: Record<string, any>;
+  }
+
+  /** Options of `listTiktokAdgroups` (`GET /api/uploadposts/ads/tiktok/adgroups`). Any other API field is sent as well. */
+  export interface ListTiktokAdgroupsOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    /** Comma-separated ad group ids (max 100). */
+    ids?: string;
+    /** Only ad groups of these campaigns (comma-separated). */
+    campaignId?: string;
+    page?: number;
+    pageSize?: number;
+  }
+
+  /** Answer of `listTiktokAdgroups`. */
+  export interface ListTiktokAdgroupsResponse extends ApiResponse {
+    success?: boolean;
+    adgroups?: (Record<string, any>)[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `createTiktokAdgroup` (`POST /api/uploadposts/ads/tiktok/adgroups`). Any other API field is sent as well. */
+  export interface CreateTiktokAdgroupOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    campaignId: string;
+    name: string;
+    /** reach = REACH, video_views = VIDEO_VIEWS, traffic = TRAFFIC (website), followers = ENGAGEMENT. */
+    goal: "reach" | "video_views" | "traffic" | "followers" | (string & {});
+    budget: { amount: number; type?: "daily" | "lifetime" | "dynamic_daily" | (string & {}); [key: string]: any };
+    schedule?: { start_date?: string; end_date?: string; [key: string]: any };
+    /** Who sees the ad. `countries` (ISO codes) or `location_ids` is required. Without `age_groups`/`age_min`/`age_max`, only people aged 18 and over. */
+    targeting: { countries?: string[]; location_ids?: string[]; age_min?: number; age_max?: number; age_groups?: ("AGE_13_17" | "AGE_18_24" | "AGE_25_34" | "AGE_35_44" | "AGE_45_54" | "AGE_55_100" | (string & {}))[]; gender?: "male" | "female" | "all" | (string & {}); interest_category_ids?: string[]; languages?: string[]; audience_ids?: string[]; excluded_audience_ids?: string[]; [key: string]: any };
+    status?: "paused" | "active" | (string & {});
+    /** A retry with the same key within 10 minutes answers 409 instead of creating it twice. */
+    idempotencyKey?: string;
+    /** Reach goal only: at most this many impressions per person every `frequency_schedule` days. Default 3. */
+    frequency?: number;
+    /** Reach goal only: days of the frequency cap. Default 7. */
+    frequencySchedule?: number;
+  }
+
+  /** Answer of `createTiktokAdgroup`. */
+  export interface CreateTiktokAdgroupResponse extends ApiResponse {
+    success?: boolean;
+    adgroup_id?: string;
+    adgroup?: Record<string, any>;
+  }
+
+  /** Options of `listTiktokAds` (`GET /api/uploadposts/ads/tiktok/ads`). Any other API field is sent as well. */
+  export interface ListTiktokAdsOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    /** Comma-separated ad ids (max 100). */
+    ids?: string;
+    /** Only ads of these campaigns. */
+    campaignId?: string;
+    /** Only ads of these ad groups. */
+    adgroupId?: string;
+    page?: number;
+    pageSize?: number;
+  }
+
+  /** Answer of `listTiktokAds`. */
+  export interface ListTiktokAdsResponse extends ApiResponse {
+    success?: boolean;
+    ads?: (Record<string, any>)[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `createTiktokAd` (`POST /api/uploadposts/ads/tiktok/ads`). Any other API field is sent as well. */
+  export interface CreateTiktokAdOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    adgroupId: string;
+    name: string;
+    postAuthCode?: string;
+    /** With identity_id: TikTok post id of the linked account (Spark Ads Pull). Not with video_id/image_id. */
+    postId?: string;
+    identityType?: "TT_USER" | "BC_AUTH_TT" | (string & {});
+    /** TikTok account identity from GET /uploadposts/ads/tiktok/identities (TT_USER ids are UUIDs). */
+    identityId?: string;
+    /** Required with BC_AUTH_TT. */
+    identityAuthorizedBcId?: string;
+    videoId?: string;
+    /** Cover image. */
+    imageId?: string;
+    adText?: string;
+    /** Pass traffic to require landing_page_url. */
+    goal?: "reach" | "video_views" | "traffic" | "followers" | (string & {});
+    landingPageUrl?: string;
+    /** Shown only with `landing_page_url`: TikTok refuses one without the other (400 `tiktok_ads_cta_needs_landing_page`). VIEW_PROFILE only works with the followers goal (TikTok: ENGAGEMENT objective only). */
+    callToAction?: "APPLY_NOW" | "BOOK_NOW" | "CALL_NOW" | "CHECK_AVAILABILITY" | "CONTACT_US" | "DOWNLOAD_NOW" | "EXPERIENCE_NOW" | "GET_QUOTE" | "GET_SHOWTIMES" | "GET_TICKETS_NOW" | "INSTALL_NOW" | "INTERESTED" | "LEARN_MORE" | "LISTEN_NOW" | "ORDER_NOW" | "PLAY_GAME" | "PREORDER_NOW" | "READ_MORE" | "SEND_MESSAGE" | "SHOP_NOW" | "SIGN_UP" | "SUBSCRIBE" | "VIEW_NOW" | "VIEW_PROFILE" | "VISIT_STORE" | "WATCH_NOW" | (string & {});
+    status?: "paused" | "active" | (string & {});
+    /** A retry with the same key within 10 minutes answers 409 instead of creating it twice. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `createTiktokAd`. */
+  export interface CreateTiktokAdResponse extends ApiResponse {
+    success?: boolean;
+    ad_id?: string;
+    ad_ids?: string[];
+    need_audit?: boolean;
+  }
+
+  /** Options of `getTiktokAdsInsights` (`GET /api/uploadposts/ads/tiktok/insights`). Any other API field is sent as well. */
+  export interface GetTiktokAdsInsightsOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    level?: "advertiser" | "campaign" | "adgroup" | "ad" | (string & {});
+    /** Comma-separated ids of the level (max 100); not with level=advertiser. */
+    ids?: string;
+    /** Default: 6 days before end_date. */
+    startDate?: string;
+    /** Default: today (UTC). */
+    endDate?: string;
+    /** `day` allows at most 30 days; without it, at most 365. */
+    breakdown?: "day" | "age" | "gender" | "country" | "platform" | (string & {});
+  }
+
+  /** Answer of `getTiktokAdsInsights`. */
+  export interface GetTiktokAdsInsightsResponse extends ApiResponse {
+    success?: boolean;
+    level?: string;
+    breakdown?: string;
+    start_date?: string;
+    end_date?: string;
+    currency?: string;
+    totals?: { spend?: number; impressions?: number; clicks?: number; ctr?: number; cpc?: number; cpm?: number; [key: string]: any };
+    rows?: ({ dimensions?: Record<string, any>; metrics?: Record<string, any>; [key: string]: any })[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `getTiktokCampaignInsights` (`GET /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/insights`). Any other API field is sent as well. */
+  export interface GetTiktokCampaignInsightsOptions extends ApiParams {
+    /** TikTok campaign id. */
+    campaignId: string;
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    /** Default: 6 days before end_date. */
+    startDate?: string;
+    /** Default: today (UTC). */
+    endDate?: string;
+    /** `day` allows at most 30 days; without it, at most 365. */
+    breakdown?: "day" | "age" | "gender" | "country" | "platform" | (string & {});
+  }
+
+  /** Answer of `getTiktokCampaignInsights`. */
+  export interface GetTiktokCampaignInsightsResponse extends ApiResponse {
+    success?: boolean;
+    level?: string;
+    breakdown?: string;
+    start_date?: string;
+    end_date?: string;
+    currency?: string;
+    totals?: { spend?: number; impressions?: number; clicks?: number; ctr?: number; cpc?: number; cpm?: number; [key: string]: any };
+    rows?: ({ dimensions?: Record<string, any>; metrics?: Record<string, any>; [key: string]: any })[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `getTiktokAdgroupInsights` (`GET /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/insights`). Any other API field is sent as well. */
+  export interface GetTiktokAdgroupInsightsOptions extends ApiParams {
+    /** TikTok adgroup id. */
+    adgroupId: string;
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    /** Default: 6 days before end_date. */
+    startDate?: string;
+    /** Default: today (UTC). */
+    endDate?: string;
+    /** `day` allows at most 30 days; without it, at most 365. */
+    breakdown?: "day" | "age" | "gender" | "country" | "platform" | (string & {});
+  }
+
+  /** Answer of `getTiktokAdgroupInsights`. */
+  export interface GetTiktokAdgroupInsightsResponse extends ApiResponse {
+    success?: boolean;
+    level?: string;
+    breakdown?: string;
+    start_date?: string;
+    end_date?: string;
+    currency?: string;
+    totals?: { spend?: number; impressions?: number; clicks?: number; ctr?: number; cpc?: number; cpm?: number; [key: string]: any };
+    rows?: ({ dimensions?: Record<string, any>; metrics?: Record<string, any>; [key: string]: any })[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `getTiktokAdInsights` (`GET /api/uploadposts/ads/tiktok/ads/{ad_id}/insights`). Any other API field is sent as well. */
+  export interface GetTiktokAdInsightsOptions extends ApiParams {
+    /** TikTok ad id. */
+    adId: string;
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    /** Default: 6 days before end_date. */
+    startDate?: string;
+    /** Default: today (UTC). */
+    endDate?: string;
+    /** `day` allows at most 30 days; without it, at most 365. */
+    breakdown?: "day" | "age" | "gender" | "country" | "platform" | (string & {});
+  }
+
+  /** Answer of `getTiktokAdInsights`. */
+  export interface GetTiktokAdInsightsResponse extends ApiResponse {
+    success?: boolean;
+    level?: string;
+    breakdown?: string;
+    start_date?: string;
+    end_date?: string;
+    currency?: string;
+    totals?: { spend?: number; impressions?: number; clicks?: number; ctr?: number; cpc?: number; cpm?: number; [key: string]: any };
+    rows?: ({ dimensions?: Record<string, any>; metrics?: Record<string, any>; [key: string]: any })[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `uploadTiktokVideoCreative` (`POST /api/uploadposts/ads/tiktok/creatives/videos`). Any other API field is sent as well. */
+  export interface UploadTiktokVideoCreativeOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    videoUrl: string;
+    fileName?: string;
+  }
+
+  /** Answer of `uploadTiktokVideoCreative`. */
+  export interface UploadTiktokVideoCreativeResponse extends ApiResponse {
+    success?: boolean;
+    video_id?: string;
+    creative?: Record<string, any>;
+  }
+
+  /** Options of `uploadTiktokImageCreative` (`POST /api/uploadposts/ads/tiktok/creatives/images`). Any other API field is sent as well. */
+  export interface UploadTiktokImageCreativeOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    imageUrl: string;
+    fileName?: string;
+  }
+
+  /** Answer of `uploadTiktokImageCreative`. */
+  export interface UploadTiktokImageCreativeResponse extends ApiResponse {
+    success?: boolean;
+    image_id?: string;
+    creative?: Record<string, any>;
+  }
+
+  /** Options of `listTiktokAdsIdentities` (`GET /api/uploadposts/ads/tiktok/identities`). Any other API field is sent as well. */
+  export interface ListTiktokAdsIdentitiesOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    identityType?: "CUSTOMIZED_USER" | "AUTH_CODE" | "TT_USER" | "BC_AUTH_TT" | (string & {});
+    identityAuthorizedBcId?: string;
+    page?: number;
+    pageSize?: number;
+  }
+
+  /** Answer of `listTiktokAdsIdentities`. */
+  export interface ListTiktokAdsIdentitiesResponse extends ApiResponse {
+    success?: boolean;
+    identities?: (Record<string, any>)[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `listTiktokAdsAudiences` (`GET /api/uploadposts/ads/tiktok/audiences`). Any other API field is sent as well. */
+  export interface ListTiktokAdsAudiencesOptions extends ApiParams {
+    /** Connected TikTok ad account. Default: the one linked to `profile_username`, the only one, or the default one. Also accepted as the `X-Ads-Account-Id` header. */
+    advertiserId?: string;
+    /** Use ONLY the ad account linked to this profile (never the default). */
+    profileUsername?: string;
+    page?: number;
+    pageSize?: number;
+  }
+
+  /** Answer of `listTiktokAdsAudiences`. */
+  export interface ListTiktokAdsAudiencesResponse extends ApiResponse {
+    success?: boolean;
+    audiences?: (Record<string, any>)[];
+    page_info?: Record<string, any>;
+  }
+
+  /** Options of `createTiktokCustomerFileAudience` (`POST /api/uploadposts/ads/tiktok/audiences/customer-file`). Any other API field is sent as well. */
+  export interface CreateTiktokCustomerFileAudienceOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    name: string;
+    identifierType: "email" | "phone" | (string & {});
+    identifiers: string[];
+    retentionInDays?: number;
+  }
+
+  /** Answer of `createTiktokCustomerFileAudience`. */
+  export interface CreateTiktokCustomerFileAudienceResponse extends ApiResponse {
+    success?: boolean;
+    custom_audience_id?: string;
+    identifiers_uploaded?: number;
+    message?: string;
+  }
+
+  /** Options of `createTiktokLookalikeAudience` (`POST /api/uploadposts/ads/tiktok/audiences/lookalike`). Any other API field is sent as well. */
+  export interface CreateTiktokLookalikeAudienceOptions extends ApiParams {
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    name: string;
+    sourceAudienceId: string;
+    /** ISO country codes. */
+    countries: string[];
+    audienceSize?: "NARROW" | "BALANCED" | "BROAD" | (string & {});
+    includeSource?: boolean;
+    mobileOs?: "ALL" | "IOS" | "ANDROID" | (string & {});
+    /** Default ["TikTok"]. */
+    placements?: string[];
+  }
+
+  /** Answer of `createTiktokLookalikeAudience`. */
+  export interface CreateTiktokLookalikeAudienceResponse extends ApiResponse {
+    success?: boolean;
+    custom_audience_id?: string;
+  }
+
+  /** Options of `updateTiktokCampaign` (`PATCH /api/uploadposts/ads/tiktok/campaigns/{campaign_id}`). Any other API field is sent as well. */
+  export interface UpdateTiktokCampaignOptions extends ApiParams {
+    /** TikTok campaign id. */
+    campaignId: string;
+    /** New campaign name. */
+    name?: string;
+    /** New budget amount, in the ad account currency (a number, or `{"amount": n}`). */
+    budget?: number | { amount: number; [key: string]: any };
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `updateTiktokCampaign`. */
+  export interface UpdateTiktokCampaignResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    campaign_id?: string;
+    /** The fields that were sent to TikTok. */
+    changed?: Record<string, any>;
+  }
+
+  /** Options of `updateTiktokAdGroup` (`PATCH /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}`). Any other API field is sent as well. */
+  export interface UpdateTiktokAdGroupOptions extends ApiParams {
+    /** TikTok ad group id. */
+    adgroupId: string;
+    /** New ad group name. */
+    name?: string;
+    /** New budget amount, in the ad account currency (a number, or `{"amount": n}`). */
+    budget?: number | { amount: number; [key: string]: any };
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `updateTiktokAdGroup`. */
+  export interface UpdateTiktokAdGroupResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    adgroup_id?: string;
+    /** The fields that were sent to TikTok. */
+    changed?: Record<string, any>;
+  }
+
+  /** Options of `updateTiktokAd` (`PATCH /api/uploadposts/ads/tiktok/ads/{ad_id}`). Any other API field is sent as well. */
+  export interface UpdateTiktokAdOptions extends ApiParams {
+    /** TikTok ad id. */
+    adId: string;
+    /** New ad name. */
+    name?: string;
+    /** New ad text. */
+    adText?: string;
+    /** Ad group of the ad. Optional: read from TikTok when missing. */
+    adgroupId?: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `updateTiktokAd`. */
+  export interface UpdateTiktokAdResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    ad_id?: string;
+    /** The fields that were sent to TikTok. */
+    changed?: Record<string, any>;
+  }
+
+  /** Options of `deleteTiktokAudience` (`POST /api/uploadposts/ads/tiktok/audiences/{audience_id}/delete`). Any other API field is sent as well. */
+  export interface DeleteTiktokAudienceOptions extends ApiParams {
+    /** TikTok custom audience id. */
+    audienceId: string;
+    /** Connected ad account (see `advertiser_id` query). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    confirm?: boolean;
+  }
+
+  /** Answer of `deleteTiktokAudience`. */
+  export interface DeleteTiktokAudienceResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    custom_audience_id?: string;
+  }
+
   /** Options of `getPhoneNumbersConfig` (`GET /api/uploadposts/phone-numbers/config`). Any other API field is sent as well. */
   export interface GetPhoneNumbersConfigOptions extends ApiParams {
   }
@@ -10274,6 +11101,359 @@ declare module 'upload-post' {
      * `DELETE /api/uploadposts/pinterest/api/{endpoint}`
      */
     deletePinterestApi(options: DeletePinterestApiOptions): Promise<DeletePinterestApiResponse>;
+
+    // ---- TikTok Ads ----
+
+    /**
+     * Start connecting a TikTok ad account.
+     *
+     * Returns `authorize_url`, TikTok's advertiser authorization page for our TikTok for Business app. The advertiser approves it (TikTok sends a verification code to the ad account's email) and is sent back to the Upload-Post dashboard, which finishes the connection. This authorization is separate from the TikTok connection used to publish. Spend always runs on the advertiser's own TikTok ad account: Upload-Post never charges it.
+     *
+     * `POST /api/uploadposts/ads/tiktok/connect`
+     */
+    startTiktokAdsConnection(options?: StartTiktokAdsConnectionOptions): Promise<StartTiktokAdsConnectionResponse>;
+
+    /**
+     * List the ad accounts an authorization reaches.
+     *
+     * After the authorization, lists every ad account it reaches (name, currency, time zone, status) and whether it is already connected.
+     *
+     * `GET /api/uploadposts/ads/tiktok/grants/{grant_id}/advertisers`
+     */
+    listTiktokAdsGrantAdvertisers(options: ListTiktokAdsGrantAdvertisersOptions): Promise<ListTiktokAdsGrantAdvertisersResponse>;
+
+    /**
+     * List connected TikTok ad accounts.
+     *
+     * Connected ad accounts with the profiles linked to each. No secret is ever returned. Reads Upload-Post only (no TikTok call).
+     *
+     * `GET /api/uploadposts/ads/tiktok/accounts`
+     */
+    listTiktokAdsAccounts(options?: ListTiktokAdsAccountsOptions): Promise<ListTiktokAdsAccountsResponse>;
+
+    /**
+     * Connect an ad account of an authorization.
+     *
+     * Connects one ad account reached by `grant_id` (checked live with TikTok). The first account connected becomes the default.
+     *
+     * `POST /api/uploadposts/ads/tiktok/accounts`
+     */
+    connectTiktokAdsAccount(options: ConnectTiktokAdsAccountOptions): Promise<ConnectTiktokAdsAccountResponse>;
+
+    /**
+     * Disconnect a TikTok ad account.
+     *
+     * Without `profile_username`: forgets the account, unlinks every profile and revokes the TikTok authorization once no other connected account uses it. With `profile_username`: only unlinks that profile. Campaigns keep running in TikTok Ads Manager either way.
+     *
+     * `DELETE /api/uploadposts/ads/tiktok/accounts/{advertiser_id}`
+     */
+    disconnectTiktokAdsAccount(options: DisconnectTiktokAdsAccountOptions): Promise<DisconnectTiktokAdsAccountResponse>;
+
+    /**
+     * Get the TikTok ad account.
+     *
+     * Live details of the resolved ad account (name, currency, time zone, status, balance, country).
+     *
+     * `GET /api/uploadposts/ads/tiktok/account`
+     */
+    getTiktokAdsAccount(options?: GetTiktokAdsAccountOptions): Promise<GetTiktokAdsAccountResponse>;
+
+    /**
+     * Promote an existing TikTok post (Spark Ads).
+     *
+     * Creates a campaign, an ad group and a Spark Ad from an organic post in one call. The post is identified by `identity_id` + `post_id` for a post of a TikTok account linked to the ad account (GET /uploadposts/ads/tiktok/identities and GET /uploadposts/ads/tiktok/spark/posts?identity_id=, no code needed), or by `post_auth_code` (generated by the post owner in the TikTok app: post → Ad settings → Ad authorization, valid 7-365 days). The campaign is created paused and only switched on at the end when `status` is `active`, so a half-built boost never spends; with `pause_all_levels` the ad group and the ad are created paused too.
+     *
+     * `POST /api/uploadposts/ads/tiktok/boost`
+     */
+    boostTiktokPost(options: BoostTiktokPostOptions): Promise<BoostTiktokPostResponse>;
+
+    /**
+     * List posts available for Spark Ads.
+     *
+     * Without `identity_id`: posts whose Spark Ads authorization code was applied to the ad account (TikTok /tt_video/list/, paged with `page`). With `identity_id`: posts of a TikTok account linked to the ad account (TikTok /identity/video/get/, 20 per page; pass the returned `cursor` while `has_more` is true). Use their `item_id` as `post_id` with `identity_id` in POST /uploadposts/ads/tiktok/ads or /boost.
+     *
+     * `GET /api/uploadposts/ads/tiktok/spark/posts`
+     */
+    listTiktokSparkPosts(options?: ListTiktokSparkPostsOptions): Promise<ListTiktokSparkPostsResponse>;
+
+    /**
+     * Pause a TikTok campaign.
+     *
+     * Sets the campaign to DISABLE in TikTok. Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/pause`
+     */
+    pauseTiktokCampaign(options: PauseTiktokCampaignOptions): Promise<PauseTiktokCampaignResponse>;
+
+    /**
+     * Resume a TikTok campaign.
+     *
+     * Sets the campaign to ENABLE in TikTok. Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/resume`
+     */
+    resumeTiktokCampaign(options: ResumeTiktokCampaignOptions): Promise<ResumeTiktokCampaignResponse>;
+
+    /**
+     * Delete a TikTok campaign.
+     *
+     * Sets the campaign to DELETE in TikTok. Cannot be undone: send `{"confirm": true}` (`code`: `confirmation_required` otherwise). Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/delete`
+     */
+    deleteTiktokCampaign(options: DeleteTiktokCampaignOptions): Promise<DeleteTiktokCampaignResponse>;
+
+    /**
+     * Pause a TikTok ad group.
+     *
+     * Sets the ad group to DISABLE in TikTok. Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/pause`
+     */
+    pauseTiktokAdgroup(options: PauseTiktokAdgroupOptions): Promise<PauseTiktokAdgroupResponse>;
+
+    /**
+     * Resume a TikTok ad group.
+     *
+     * Sets the ad group to ENABLE in TikTok. Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/resume`
+     */
+    resumeTiktokAdgroup(options: ResumeTiktokAdgroupOptions): Promise<ResumeTiktokAdgroupResponse>;
+
+    /**
+     * Delete a TikTok ad group.
+     *
+     * Sets the ad group to DELETE in TikTok. Cannot be undone: send `{"confirm": true}` (`code`: `confirmation_required` otherwise). Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/delete`
+     */
+    deleteTiktokAdgroup(options: DeleteTiktokAdgroupOptions): Promise<DeleteTiktokAdgroupResponse>;
+
+    /**
+     * Pause a TikTok ad.
+     *
+     * Sets the ad to DISABLE in TikTok. Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/ads/{ad_id}/pause`
+     */
+    pauseTiktokAd(options: PauseTiktokAdOptions): Promise<PauseTiktokAdResponse>;
+
+    /**
+     * Resume a TikTok ad.
+     *
+     * Sets the ad to ENABLE in TikTok. Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/ads/{ad_id}/resume`
+     */
+    resumeTiktokAd(options: ResumeTiktokAdOptions): Promise<ResumeTiktokAdResponse>;
+
+    /**
+     * Delete a TikTok ad.
+     *
+     * Sets the ad to DELETE in TikTok. Cannot be undone: send `{"confirm": true}` (`code`: `confirmation_required` otherwise). Pausing or resuming the campaign of a boost pauses or resumes the whole boost.
+     *
+     * `POST /api/uploadposts/ads/tiktok/ads/{ad_id}/delete`
+     */
+    deleteTiktokAd(options: DeleteTiktokAdOptions): Promise<DeleteTiktokAdResponse>;
+
+    /**
+     * List countries for a goal.
+     *
+     * Countries TikTok can deliver the goal to, with their TikTok `location_id` (cached 7 days).
+     *
+     * `GET /api/uploadposts/ads/tiktok/locations`
+     */
+    listTiktokAdsLocations(options?: ListTiktokAdsLocationsOptions): Promise<ListTiktokAdsLocationsResponse>;
+
+    /**
+     * List interest categories.
+     *
+     * TikTok interest categories for `targeting.interest_category_ids` (cached 7 days).
+     *
+     * `GET /api/uploadposts/ads/tiktok/interests`
+     */
+    listTiktokAdsInterests(options?: ListTiktokAdsInterestsOptions): Promise<ListTiktokAdsInterestsResponse>;
+
+    /**
+     * List TikTok campaigns.
+     *
+     * The ad account's campaigns as TikTok returns them (all fields), including the ones created outside Upload-Post. Read live from TikTok (not cached).
+     *
+     * `GET /api/uploadposts/ads/tiktok/campaigns`
+     */
+    listTiktokCampaigns(options?: ListTiktokCampaignsOptions): Promise<ListTiktokCampaignsResponse>;
+
+    /**
+     * Create a TikTok campaign.
+     *
+     * Creates a campaign, paused unless `status` is `active`. Without `budget` the budget lives in the ad groups.
+     *
+     * `POST /api/uploadposts/ads/tiktok/campaigns`
+     */
+    createTiktokCampaign(options: CreateTiktokCampaignOptions): Promise<CreateTiktokCampaignResponse>;
+
+    /**
+     * List TikTok ad groups.
+     *
+     * The ad account's ad groups as TikTok returns them (all fields), including the ones created outside Upload-Post. Read live from TikTok (not cached).
+     *
+     * `GET /api/uploadposts/ads/tiktok/adgroups`
+     */
+    listTiktokAdgroups(options?: ListTiktokAdgroupsOptions): Promise<ListTiktokAdgroupsResponse>;
+
+    /**
+     * Create a TikTok ad group.
+     *
+     * Budget, schedule and targeting (countries, age, gender, interests, languages, audiences) under a campaign, on the TikTok placement. `goal` must match the campaign's.
+     *
+     * `POST /api/uploadposts/ads/tiktok/adgroups`
+     */
+    createTiktokAdgroup(options: CreateTiktokAdgroupOptions): Promise<CreateTiktokAdgroupResponse>;
+
+    /**
+     * List TikTok ads.
+     *
+     * The ad account's ads as TikTok returns them (all fields), including the ones created outside Upload-Post. Read live from TikTok (not cached).
+     *
+     * `GET /api/uploadposts/ads/tiktok/ads`
+     */
+    listTiktokAds(options?: ListTiktokAdsOptions): Promise<ListTiktokAdsResponse>;
+
+    /**
+     * Create a TikTok ad.
+     *
+     * Creates a Spark Ad in an ad group: an existing post (`post_auth_code`, or `identity_id` + `post_id` for a post of a TikTok account linked to the ad account, from GET /uploadposts/ads/tiktok/spark/posts?identity_id=) or a new video pushed as a TikTok account identity (`identity_id` from GET /identities, `video_id` and cover `image_id` from POST /creatives, `ad_text`). TikTok no longer accepts custom (non-Spark) identities on the TikTok placement. Paused unless `status` is `active`.
+     *
+     * `POST /api/uploadposts/ads/tiktok/ads`
+     */
+    createTiktokAd(options: CreateTiktokAdOptions): Promise<CreateTiktokAdResponse>;
+
+    /**
+     * Report TikTok ads metrics.
+     *
+     * Spend, impressions, clicks, CTR, CPC, CPM, reach, frequency, video views, follows, likes, comments, shares and conversions from TikTok's reporting (synchronous report). `breakdown` adds daily rows or splits by age, gender, country or platform (audience report: spend, impressions, clicks, ctr, cpc, cpm, conversion). Spend is in the ad account currency. Cached for a few minutes.
+     *
+     * `GET /api/uploadposts/ads/tiktok/insights`
+     */
+    getTiktokAdsInsights(options?: GetTiktokAdsInsightsOptions): Promise<GetTiktokAdsInsightsResponse>;
+
+    /**
+     * Report one TikTok campaign.
+     *
+     * Spend, impressions, clicks, CTR, CPC, CPM, reach, frequency, video views, follows, likes, comments, shares and conversions from TikTok's reporting (synchronous report). `breakdown` adds daily rows or splits by age, gender, country or platform (audience report: spend, impressions, clicks, ctr, cpc, cpm, conversion). Spend is in the ad account currency. Cached for a few minutes.
+     *
+     * `GET /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/insights`
+     */
+    getTiktokCampaignInsights(options: GetTiktokCampaignInsightsOptions): Promise<GetTiktokCampaignInsightsResponse>;
+
+    /**
+     * Report one TikTok ad group.
+     *
+     * Spend, impressions, clicks, CTR, CPC, CPM, reach, frequency, video views, follows, likes, comments, shares and conversions from TikTok's reporting (synchronous report). `breakdown` adds daily rows or splits by age, gender, country or platform (audience report: spend, impressions, clicks, ctr, cpc, cpm, conversion). Spend is in the ad account currency. Cached for a few minutes.
+     *
+     * `GET /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/insights`
+     */
+    getTiktokAdgroupInsights(options: GetTiktokAdgroupInsightsOptions): Promise<GetTiktokAdgroupInsightsResponse>;
+
+    /**
+     * Report one TikTok ad.
+     *
+     * Spend, impressions, clicks, CTR, CPC, CPM, reach, frequency, video views, follows, likes, comments, shares and conversions from TikTok's reporting (synchronous report). `breakdown` adds daily rows or splits by age, gender, country or platform (audience report: spend, impressions, clicks, ctr, cpc, cpm, conversion). Spend is in the ad account currency. Cached for a few minutes.
+     *
+     * `GET /api/uploadposts/ads/tiktok/ads/{ad_id}/insights`
+     */
+    getTiktokAdInsights(options: GetTiktokAdInsightsOptions): Promise<GetTiktokAdInsightsResponse>;
+
+    /**
+     * Upload a video to the ad account.
+     *
+     * TikTok downloads `video_url` into the ad account's asset library and returns `video_id` for POST /uploadposts/ads/tiktok/ads.
+     *
+     * `POST /api/uploadposts/ads/tiktok/creatives/videos`
+     */
+    uploadTiktokVideoCreative(options: UploadTiktokVideoCreativeOptions): Promise<UploadTiktokVideoCreativeResponse>;
+
+    /**
+     * Upload an image to the ad account.
+     *
+     * TikTok downloads `image_url` into the ad account's asset library and returns `image_id` for POST /uploadposts/ads/tiktok/ads.
+     *
+     * `POST /api/uploadposts/ads/tiktok/creatives/images`
+     */
+    uploadTiktokImageCreative(options: UploadTiktokImageCreativeOptions): Promise<UploadTiktokImageCreativeResponse>;
+
+    /**
+     * List TikTok identities of the ad account.
+     *
+     * TikTok accounts the ad account can run Spark Ads as (`can_push_video`, `can_pull_video`).
+     *
+     * `GET /api/uploadposts/ads/tiktok/identities`
+     */
+    listTiktokAdsIdentities(options?: ListTiktokAdsIdentitiesOptions): Promise<ListTiktokAdsIdentitiesResponse>;
+
+    /**
+     * List custom and lookalike audiences.
+     *
+     * Audiences of the ad account (owned and shared).
+     *
+     * `GET /api/uploadposts/ads/tiktok/audiences`
+     */
+    listTiktokAdsAudiences(options?: ListTiktokAdsAudiencesOptions): Promise<ListTiktokAdsAudiencesResponse>;
+
+    /**
+     * Create a custom audience from emails or phones.
+     *
+     * Normalises (emails lowercased; phones in E.164, e.g. +34600112233) and SHA-256 hashes every identifier inside Upload-Post before sending the file to TikTok; values already hashed (64 hex characters) pass through. Raw identifiers are never stored or logged. TikTok needs 30-60 minutes to process the audience and at least 1,000 matched people to target it.
+     *
+     * `POST /api/uploadposts/ads/tiktok/audiences/customer-file`
+     */
+    createTiktokCustomerFileAudience(options: CreateTiktokCustomerFileAudienceOptions): Promise<CreateTiktokCustomerFileAudienceResponse>;
+
+    /**
+     * Create a lookalike audience.
+     *
+     * Builds a lookalike from an existing audience (not a lookalike, at least 100 people) for the given countries.
+     *
+     * `POST /api/uploadposts/ads/tiktok/audiences/lookalike`
+     */
+    createTiktokLookalikeAudience(options: CreateTiktokLookalikeAudienceOptions): Promise<CreateTiktokLookalikeAudienceResponse>;
+
+    /**
+     * Edit a TikTok campaign.
+     *
+     * Renames the campaign or changes its budget (`/campaign/update/`). Only the fields sent change; the status is changed with `/pause`, `/resume` or `/delete`. A budget can only be changed on a campaign that already has a daily or lifetime budget; on a no-limit campaign it answers `400` `campaign_without_budget` (change its ad groups instead).
+     *
+     * `PATCH /api/uploadposts/ads/tiktok/campaigns/{campaign_id}`
+     */
+    updateTiktokCampaign(options: UpdateTiktokCampaignOptions): Promise<UpdateTiktokCampaignResponse>;
+
+    /**
+     * Edit a TikTok ad group.
+     *
+     * Renames the ad group or changes its budget (`/adgroup/update/`). Only the fields sent change. TikTok requires a new budget of at least 105% of what the ad group already spent.
+     *
+     * `PATCH /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}`
+     */
+    updateTiktokAdGroup(options: UpdateTiktokAdGroupOptions): Promise<UpdateTiktokAdGroupResponse>;
+
+    /**
+     * Edit a TikTok ad.
+     *
+     * Renames the ad or changes its text (`/ad/update/` in incremental mode: every other field of the creative stays). Editing the text sends the ad to TikTok's review again. The text of an ad that promotes an existing TikTok post is the post's caption: sending `ad_text` for it answers 400 `tiktok_ads_spark_text_fixed`.
+     *
+     * `PATCH /api/uploadposts/ads/tiktok/ads/{ad_id}`
+     */
+    updateTiktokAd(options: UpdateTiktokAdOptions): Promise<UpdateTiktokAdResponse>;
+
+    /**
+     * Delete a TikTok custom audience.
+     *
+     * Deletes a custom or lookalike audience of the ad account (`/dmp/custom_audience/delete/`). Cannot be undone: send `{"confirm": true}`.
+     *
+     * `POST /api/uploadposts/ads/tiktok/audiences/{audience_id}/delete`
+     */
+    deleteTiktokAudience(options: DeleteTiktokAudienceOptions): Promise<DeleteTiktokAudienceResponse>;
 
     // ---- Phone Numbers ----
 

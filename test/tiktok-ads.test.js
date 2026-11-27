@@ -1,0 +1,154 @@
+// TikTok Ads (the customer's own TikTok ad account): each method sends the
+// request the API expects, and what TikTok has not granted Upload-Post
+// (spark/authorize-post, the boost of the profile's own post) stays out.
+//
+// No network: axios is given an adapter that records the request.
+
+import { test, describe, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import axios from 'axios';
+import { UploadPost } from '../index.js';
+
+const BASE = 'https://api.upload-post.com/api/uploadposts/ads/tiktok';
+const shipped = ['index.js', 'index.d.ts', 'README.md', 'CHANGELOG.md']
+  .map((f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
+const dts = fs.readFileSync(new URL('../index.d.ts', import.meta.url), 'utf8');
+
+let sent;
+beforeEach(() => {
+  sent = [];
+  axios.defaults.adapter = async (config) => {
+    sent.push(config);
+    return { data: { success: true }, status: 200, statusText: 'OK', headers: {}, config };
+  };
+});
+const client = () => new UploadPost('k');
+const body = (i = 0) => (typeof sent[i].data === 'string' ? JSON.parse(sent[i].data) : sent[i].data);
+
+const METHODS = [
+  'startTiktokAdsConnection', 'listTiktokAdsGrantAdvertisers', 'listTiktokAdsAccounts', 'connectTiktokAdsAccount',
+  'disconnectTiktokAdsAccount', 'getTiktokAdsAccount', 'boostTiktokPost', 'listTiktokSparkPosts',
+  'pauseTiktokCampaign', 'resumeTiktokCampaign', 'deleteTiktokCampaign', 'pauseTiktokAdgroup', 'resumeTiktokAdgroup',
+  'deleteTiktokAdgroup', 'pauseTiktokAd', 'resumeTiktokAd', 'deleteTiktokAd', 'listTiktokAdsLocations',
+  'listTiktokAdsInterests', 'listTiktokCampaigns', 'createTiktokCampaign', 'listTiktokAdgroups', 'createTiktokAdgroup',
+  'listTiktokAds', 'createTiktokAd', 'getTiktokAdsInsights', 'getTiktokCampaignInsights', 'getTiktokAdgroupInsights',
+  'getTiktokAdInsights', 'uploadTiktokVideoCreative', 'uploadTiktokImageCreative', 'listTiktokAdsIdentities',
+  'listTiktokAdsAudiences', 'createTiktokCustomerFileAudience', 'createTiktokLookalikeAudience', 'updateTiktokCampaign',
+  'updateTiktokAdGroup', 'updateTiktokAd', 'deleteTiktokAudience',
+];
+
+describe('TikTok Ads', () => {
+  test('every operation has a method, none marked not generally available', () => {
+    assert.equal(METHODS.length, 39);
+    for (const name of METHODS) {
+      assert.equal(typeof UploadPost.prototype[name], 'function', name);
+      assert.ok(!UploadPost.OPENAPI_OPERATIONS[name][2].na, `${name} is marked not generally available`);
+    }
+    const tiktokAds = Object.entries(UploadPost.OPENAPI_OPERATIONS).filter(([, [, route]]) => route.startsWith('/uploadposts/ads/tiktok'));
+    assert.deepEqual(tiktokAds.map(([name]) => name).sort(), [...METHODS].sort());
+  });
+
+  test('no Spark authorization of the own post: the method, the field and its texts stay out', () => {
+    assert.ok(!('authorizeTiktokPostForSparkAds' in UploadPost.prototype));
+    assert.ok(!UploadPost.OPENAPI_OPERATIONS.boostTiktokPost[2].b.includes('authorization_days'));
+    for (const text of ['spark/authorize-post', 'tiktok_spark_scope_missing', 'Spark Ads permission', 'own TikTok account', 'Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled`']) {
+      assert.ok(!shipped.includes(text), text);
+    }
+  });
+
+  test('boostTiktokPost sends a JSON body with the post of the linked TikTok account', async () => {
+    await client().boostTiktokPost({
+      profileUsername: 'my-profile', identityId: '5f39abca-0000-4000-8000-000000000001', postId: '7311111111111111111',
+      goal: 'reach', budget: { amount: 20, type: 'daily' }, targeting: { countries: ['ES'], age_min: 18 },
+      pauseAllLevels: true, idempotencyKey: 'boost-1',
+    });
+    assert.equal(sent[0].method, 'post');
+    assert.equal(sent[0].url, `${BASE}/boost`);
+    assert.deepEqual(body(), {
+      profile_username: 'my-profile', identity_id: '5f39abca-0000-4000-8000-000000000001', post_id: '7311111111111111111',
+      goal: 'reach', budget: { amount: 20, type: 'daily' }, targeting: { countries: ['ES'], age_min: 18 },
+      pause_all_levels: true, idempotency_key: 'boost-1',
+    });
+  });
+
+  test('listTiktokSparkPosts reads the posts of an identity in the query', async () => {
+    await client().listTiktokSparkPosts({ identityId: 'id-1', cursor: '1732700000000', count: 20, excludeAdsonly: true });
+    assert.equal(sent[0].method, 'get');
+    assert.equal(sent[0].url, `${BASE}/spark/posts`);
+    assert.deepEqual(sent[0].params, { identity_id: 'id-1', cursor: '1732700000000', count: 20, exclude_adsonly: 'true' });
+  });
+
+  test('list reads pick the ad account in the query', async () => {
+    await client().listTiktokAdgroups({ advertiserId: '7300000000000000001', campaignId: '1800000000000000001', pageSize: 10 });
+    assert.equal(sent[0].url, `${BASE}/adgroups`);
+    assert.deepEqual(sent[0].params, { advertiser_id: '7300000000000000001', campaign_id: '1800000000000000001', page_size: 10 });
+  });
+
+  test('createTiktokCampaign, createTiktokAdgroup and createTiktokAd post JSON bodies', async () => {
+    const c = client();
+    await c.createTiktokCampaign({ profileUsername: 'my-profile', name: 'Summer', goal: 'video_views' });
+    await c.createTiktokAdgroup({
+      profileUsername: 'my-profile', campaignId: 'c1', name: 'ES', goal: 'video_views',
+      budget: { amount: 25 }, targeting: { countries: ['ES'] },
+    });
+    await c.createTiktokAd({
+      profileUsername: 'my-profile', adgroupId: 'g1', name: 'Ad', identityId: 'id-1', postId: 'p1',
+      landingPageUrl: 'https://example.com', callToAction: 'SHOP_NOW',
+    });
+    assert.deepEqual(sent.map((s) => [s.method, s.url]), [
+      ['post', `${BASE}/campaigns`], ['post', `${BASE}/adgroups`], ['post', `${BASE}/ads`],
+    ]);
+    assert.deepEqual(body(0), { profile_username: 'my-profile', name: 'Summer', goal: 'video_views' });
+    assert.deepEqual(body(1).targeting, { countries: ['ES'] });
+    assert.equal(body(1).campaign_id, 'c1');
+    assert.deepEqual(body(2), {
+      profile_username: 'my-profile', adgroup_id: 'g1', name: 'Ad', identity_id: 'id-1', post_id: 'p1',
+      landing_page_url: 'https://example.com', call_to_action: 'SHOP_NOW',
+    });
+  });
+
+  test('pause, resume and delete put the id in the path and the rest in the body', async () => {
+    const c = client();
+    await c.pauseTiktokCampaign({ campaignId: '18001', advertiserId: '7300' });
+    await c.resumeTiktokAdgroup({ adgroupId: '18002', profileUsername: 'my-profile' });
+    await c.deleteTiktokAd({ adId: '18003', confirm: true });
+    assert.deepEqual(sent.map((s) => [s.method, s.url]), [
+      ['post', `${BASE}/campaigns/18001/pause`], ['post', `${BASE}/adgroups/18002/resume`], ['post', `${BASE}/ads/18003/delete`],
+    ]);
+    assert.deepEqual(body(0), { advertiser_id: '7300' });
+    assert.deepEqual(body(1), { profile_username: 'my-profile' });
+    assert.deepEqual(body(2), { confirm: true });
+  });
+
+  test('updateTiktokAdGroup is a PATCH with only the fields to change', async () => {
+    await client().updateTiktokAdGroup({ adgroupId: '18002', budget: 40 });
+    assert.equal(sent[0].method, 'patch');
+    assert.equal(sent[0].url, `${BASE}/adgroups/18002`);
+    assert.deepEqual(body(), { budget: 40 });
+  });
+
+  test('getTiktokCampaignInsights reads one campaign by day', async () => {
+    await client().getTiktokCampaignInsights({ campaignId: '18001', startDate: '2026-11-18', endDate: '2026-11-24', breakdown: 'day' });
+    assert.equal(sent[0].url, `${BASE}/campaigns/18001/insights`);
+    assert.deepEqual(sent[0].params, { start_date: '2026-11-18', end_date: '2026-11-24', breakdown: 'day' });
+  });
+
+  test('disconnectTiktokAdsAccount sends profile_username in the query', async () => {
+    await client().disconnectTiktokAdsAccount({ advertiserId: '7300', profileUsername: 'my-profile' });
+    assert.equal(sent[0].method, 'delete');
+    assert.equal(sent[0].url, `${BASE}/accounts/7300`);
+    assert.deepEqual(sent[0].params, { profile_username: 'my-profile' });
+    assert.equal(sent[0].data, undefined);
+  });
+
+  test('a missing path id fails before any request', async () => {
+    await assert.rejects(() => client().pauseTiktokAd({}), /ad_id is required/);
+    assert.equal(sent.length, 0);
+  });
+
+  test('the types document the boost body', () => {
+    assert.match(dts, /interface BoostTiktokPostOptions/);
+    assert.match(dts, /pauseAllLevels\?: boolean/);
+  });
+});

@@ -1074,6 +1074,56 @@ const { links } = await client.listPhoneNumberKycLinks();
 await client.revokePhoneNumberKycLink({ linkId: link.id });
 ```
 
+### TikTok Ads
+
+Run TikTok ads on your own TikTok ad account
+([guide](https://docs.upload-post.com/api/tiktok-ads)). TikTok charges the ad
+spend to that ad account; Upload-Post never does. Everything is created
+**paused** unless you send `status: 'active'`.
+
+Connect the ad account once with `startTiktokAdsConnection` (open the returned
+`authorize_url` in a browser; the Upload-Post dashboard finishes it). With
+several ad accounts, pick one per call with `advertiserId`, or send
+`profileUsername` to use only the account linked to that profile.
+
+**Boost a post** of the TikTok account linked to the ad account in one call
+(campaign + ad group + Spark Ad):
+
+```javascript
+const { identities } = await client.listTiktokAdsIdentities({ profileUsername: 'my-profile' });
+const { posts } = await client.listTiktokSparkPosts({ profileUsername: 'my-profile', identityId: identities[0].identity_id });
+
+const boost = await client.boostTiktokPost({
+  profileUsername: 'my-profile',
+  identityId: identities[0].identity_id,
+  postId: posts[0].item_id,
+  goal: 'reach',                                   // reach | video_views | traffic | followers
+  budget: { amount: 20, type: 'daily' },           // TikTok's minimum is about 20 EUR a day per ad group
+  targeting: { countries: ['ES'], age_min: 18, age_max: 44 },  // nested keys go as the API names them
+  pauseAllLevels: true,                            // campaign, ad group and ad all paused
+  idempotencyKey: 'boost-summer-001',
+});
+
+// Start it: with pauseAllLevels resume the three; without it, the campaign alone.
+await client.resumeTiktokAd({ profileUsername: 'my-profile', adId: boost.ad_id });
+await client.resumeTiktokAdgroup({ profileUsername: 'my-profile', adgroupId: boost.adgroup_id });
+await client.resumeTiktokCampaign({ profileUsername: 'my-profile', campaignId: boost.campaign_id });
+
+const report = await client.getTiktokCampaignInsights({ profileUsername: 'my-profile', campaignId: boost.campaign_id, breakdown: 'day' });
+```
+
+Step by step: `createTiktokCampaign`, `createTiktokAdgroup` (budget, schedule,
+targeting) and `createTiktokAd` (`identityId` + `postId`, optional
+`landingPageUrl` and `callToAction`). Edit with `updateTiktokCampaign`,
+`updateTiktokAdGroup` and `updateTiktokAd`; `pause*`, `resume*` and `delete*`
+(`confirm: true`) per level. TikTok's rules the API reports: a
+`callToAction` needs a `landingPageUrl` (`tiktok_ads_cta_needs_landing_page`),
+`VIEW_PROFILE` only with the `followers` goal, the text of an ad made from a post
+is its caption (`tiktok_ads_spark_text_fixed`), a campaign without its own budget
+is edited through its ad groups (`campaign_without_budget`), and without an age
+range only people aged 18 and over see the ad. Every method is listed under
+"TikTok Ads" in [Everything else in the API](#everything-else-in-the-api).
+
 ### Teams
 
 A team member acts on the owner's account by passing the owner's email:
@@ -1890,6 +1940,50 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `postPinterestApi` | `POST /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 POST (create a board or a board section). |
 | `patchPinterestApi` | `PATCH /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 PATCH (update a board or a board section). |
 | `deletePinterestApi` | `DELETE /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 DELETE (delete a board or a board section). |
+
+#### TikTok Ads
+
+| Method | Endpoint | What it does |
+| :-- | :-- | :-- |
+| `startTiktokAdsConnection` | `POST /api/uploadposts/ads/tiktok/connect` | Start connecting a TikTok ad account. |
+| `listTiktokAdsGrantAdvertisers` | `GET /api/uploadposts/ads/tiktok/grants/{grant_id}/advertisers` | List the ad accounts an authorization reaches. |
+| `listTiktokAdsAccounts` | `GET /api/uploadposts/ads/tiktok/accounts` | List connected TikTok ad accounts. |
+| `connectTiktokAdsAccount` | `POST /api/uploadposts/ads/tiktok/accounts` | Connect an ad account of an authorization. |
+| `disconnectTiktokAdsAccount` | `DELETE /api/uploadposts/ads/tiktok/accounts/{advertiser_id}` | Disconnect a TikTok ad account. |
+| `getTiktokAdsAccount` | `GET /api/uploadposts/ads/tiktok/account` | Get the TikTok ad account. |
+| `boostTiktokPost` | `POST /api/uploadposts/ads/tiktok/boost` | Promote an existing TikTok post (Spark Ads). |
+| `listTiktokSparkPosts` | `GET /api/uploadposts/ads/tiktok/spark/posts` | List posts available for Spark Ads. |
+| `pauseTiktokCampaign` | `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/pause` | Pause a TikTok campaign. |
+| `resumeTiktokCampaign` | `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/resume` | Resume a TikTok campaign. |
+| `deleteTiktokCampaign` | `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/delete` | Delete a TikTok campaign. |
+| `pauseTiktokAdgroup` | `POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/pause` | Pause a TikTok ad group. |
+| `resumeTiktokAdgroup` | `POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/resume` | Resume a TikTok ad group. |
+| `deleteTiktokAdgroup` | `POST /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/delete` | Delete a TikTok ad group. |
+| `pauseTiktokAd` | `POST /api/uploadposts/ads/tiktok/ads/{ad_id}/pause` | Pause a TikTok ad. |
+| `resumeTiktokAd` | `POST /api/uploadposts/ads/tiktok/ads/{ad_id}/resume` | Resume a TikTok ad. |
+| `deleteTiktokAd` | `POST /api/uploadposts/ads/tiktok/ads/{ad_id}/delete` | Delete a TikTok ad. |
+| `listTiktokAdsLocations` | `GET /api/uploadposts/ads/tiktok/locations` | List countries for a goal. |
+| `listTiktokAdsInterests` | `GET /api/uploadposts/ads/tiktok/interests` | List interest categories. |
+| `listTiktokCampaigns` | `GET /api/uploadposts/ads/tiktok/campaigns` | List TikTok campaigns. |
+| `createTiktokCampaign` | `POST /api/uploadposts/ads/tiktok/campaigns` | Create a TikTok campaign. |
+| `listTiktokAdgroups` | `GET /api/uploadposts/ads/tiktok/adgroups` | List TikTok ad groups. |
+| `createTiktokAdgroup` | `POST /api/uploadposts/ads/tiktok/adgroups` | Create a TikTok ad group. |
+| `listTiktokAds` | `GET /api/uploadposts/ads/tiktok/ads` | List TikTok ads. |
+| `createTiktokAd` | `POST /api/uploadposts/ads/tiktok/ads` | Create a TikTok ad. |
+| `getTiktokAdsInsights` | `GET /api/uploadposts/ads/tiktok/insights` | Report TikTok ads metrics. |
+| `getTiktokCampaignInsights` | `GET /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/insights` | Report one TikTok campaign. |
+| `getTiktokAdgroupInsights` | `GET /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/insights` | Report one TikTok ad group. |
+| `getTiktokAdInsights` | `GET /api/uploadposts/ads/tiktok/ads/{ad_id}/insights` | Report one TikTok ad. |
+| `uploadTiktokVideoCreative` | `POST /api/uploadposts/ads/tiktok/creatives/videos` | Upload a video to the ad account. |
+| `uploadTiktokImageCreative` | `POST /api/uploadposts/ads/tiktok/creatives/images` | Upload an image to the ad account. |
+| `listTiktokAdsIdentities` | `GET /api/uploadposts/ads/tiktok/identities` | List TikTok identities of the ad account. |
+| `listTiktokAdsAudiences` | `GET /api/uploadposts/ads/tiktok/audiences` | List custom and lookalike audiences. |
+| `createTiktokCustomerFileAudience` | `POST /api/uploadposts/ads/tiktok/audiences/customer-file` | Create a custom audience from emails or phones. |
+| `createTiktokLookalikeAudience` | `POST /api/uploadposts/ads/tiktok/audiences/lookalike` | Create a lookalike audience. |
+| `updateTiktokCampaign` | `PATCH /api/uploadposts/ads/tiktok/campaigns/{campaign_id}` | Edit a TikTok campaign. |
+| `updateTiktokAdGroup` | `PATCH /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}` | Edit a TikTok ad group. |
+| `updateTiktokAd` | `PATCH /api/uploadposts/ads/tiktok/ads/{ad_id}` | Edit a TikTok ad. |
+| `deleteTiktokAudience` | `POST /api/uploadposts/ads/tiktok/audiences/{audience_id}/delete` | Delete a TikTok custom audience. |
 
 #### Phone Numbers
 
