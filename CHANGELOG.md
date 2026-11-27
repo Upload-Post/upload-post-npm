@@ -11,7 +11,7 @@ your account, the API answers `403 phone_numbers_not_available`.
 
 - `getPhoneNumbersConfig`, `listPhoneNumberCountries`, `searchAvailablePhoneNumbers`,
   `purchasePhoneNumber` (idempotent on `purchaseIntentId`; `endUser`, `acceptTerms`,
-  `termsVersion`), `getPhoneNumberKycFields` and `submitPhoneNumberKyc` (identity
+  `termsVersion`; 202 `kyc_required`, `pending_regulatory` or `pending_payment`), `getPhoneNumberKycFields` and `submitPhoneNumberKyc` (identity
   documents base64-encoded in `documents`), `listPhoneNumbers`, `getPhoneNumber`,
   `releasePhoneNumber` (final; needs `confirm: true`), `getPhoneNumberPortOutInfo`.
 - `updatePhoneNumberVoice` (forwarding, voicemail, recording, transcription),
@@ -23,7 +23,7 @@ your account, the API answers `403 phone_numbers_not_available`.
   `phone_number_activated`, `phone_number_declined`, `phone_number_released`,
   `phone_number_port_out`, in `WebhookEvent`, the webhook subscription event types and
   `PhoneNumberWebhookPayload`.
-- README section "Phone numbers".
+- README section "Phone numbers" (how the price of a number is set, with worked examples).
 
 ### Fixed
 

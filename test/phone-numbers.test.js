@@ -133,6 +133,19 @@ describe('phone numbers', () => {
     assert.match(dts, /\| 'comment_received'\n {4}\| PhoneNumberWebhookEvent;/);
   });
 
+  test('purchase and KYC docs explain pending_payment; limits are integers', () => {
+    const src = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+    for (const name of ['purchasePhoneNumber', 'submitPhoneNumberKyc']) {
+      const doc = src.split(`  async ${name}(options`)[0].split('/**').pop();
+      assert.match(doc, /`pending_payment` \(paid; our carrier is confirming the order/, name);
+      assert.match(doc, /Repeating the same `purchase_intent_id` returns the same number/, name);
+    }
+    for (const type of ['SearchAvailablePhoneNumbersOptions', 'ListPhoneNumberMessagesOptions', 'ListPhoneNumberCallsOptions']) {
+      const block = dts.split(`export interface ${type} extends ApiParams {`)[1].split('\n  }')[0];
+      assert.match(block, /\n {4}limit\?: number;/, type);
+    }
+  });
+
   for (const marker of ['Telnyx', 'telnyx', 'PHONE_NUMBERS_', 'TELNYX_', 'UPLOADPOSTS_PHONE', '_ALLOWLIST']) {
     test(`the shipped files do not mention ${marker}`, () => {
       assert.ok(!shipped.includes(marker), marker);
