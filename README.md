@@ -60,6 +60,7 @@ A timed-out upload may still have reached the API. Retry it with the same
 - ✅ **Direct messages** - Instagram, WhatsApp (messaging only: WhatsApp does not publish posts), Bluesky and Telegram bot DMs
 - ✅ **AutoDM** - Per-post monitors and account-wide Instagram rules (every post, story replies, story mentions, keyword DMs)
 - ✅ **Webhooks** - Delivery log, retries and redelivery
+- ✅ **Phone numbers** - Buy a number for WhatsApp, SMS and calls (paid plans; no emergency calls)
 - ✅ **Teams** - Act on the account you were invited to (`actAsUser`)
 - ✅ **Suggestions** - Hashtags and searches to post about, per platform
 - ✅ **Full TypeScript Support**
@@ -859,6 +860,113 @@ A redelivery is a new delivery (`X-Upload-Post-Redelivery-Of` names the
 original) sent to the webhook URL configured now. It fails with 409 and
 `error.reason` `webhook_removed`, `event_unsubscribed` or `blocked_url` when
 there is nowhere to send it.
+
+### Phone numbers
+
+Buy a phone number inside Upload-Post and use it for WhatsApp, SMS and calls
+([guide](https://docs.upload-post.com/api/phone-numbers)). Paid plans only (a
+trial or the Free plan answers `402` `phone_numbers_paid_plan_required` with
+`upgrade_url`). Each number costs $3 to $30 per month depending on country and
+type (no setup fee), charged on your subscription; usage (outbound SMS,
+forwarded minutes, recording, transcription) goes on the next invoice. Numbers
+**cannot call emergency services** (112/911) and make no outbound calls. If
+phone numbers are not available for your account yet, `getPhoneNumbersConfig`
+answers `enabled: false` and the other methods `403` `phone_numbers_not_available`.
+
+```javascript
+import { randomUUID } from 'crypto';
+
+// 1. Can this account buy, and which terms apply?
+const config = await client.getPhoneNumbersConfig(); // { enabled, can_purchase, reason?, terms_version, terms_url, ... }
+
+// 2. Pick a number (countries: US, GB, ES, FR, DE, IT, MX, BR; types local, mobile, national)
+const { countries } = await client.listPhoneNumberCountries(); // per type: monthly_cents, needs_kyc, sms, sms_send
+const { numbers } = await client.searchAvailablePhoneNumbers({ country: 'ES', numberType: 'mobile', sms: true });
+
+// 3. Buy it. purchaseIntentId is your idempotency key: repeat it to retry
+//    safely, it never charges twice.
+const bought = await client.purchasePhoneNumber({
+  profileUsername: 'my-profile',
+  country: 'ES',
+  numberType: 'mobile',
+  phoneNumber: numbers[0].phone_number,
+  purchaseIntentId: randomUUID(),
+  endUser: {
+    type: 'business',            // or 'individual'
+    first_name: 'Ana', last_name: 'García', business_name: 'Acme SL',
+    phone: '+34600111222', email: 'ana@example.com',
+    address: { street_address: 'Calle Mayor 1', locality: 'Madrid', postal_code: '28013', country_code: 'ES' },
+  },
+  acceptTerms: true,             // no emergency calls, acceptable use: config.terms_url
+  termsVersion: config.terms_version,
+});
+// 200: status 'active'. 202: 'kyc_required' (nothing charged yet) or
+// 'pending_regulatory' (paid, under review by our carrier; the
+// phone_number_activated or phone_number_declined webhook tells you the result).
+```
+
+Some countries need identity documents. `getPhoneNumberKycFields` lists them;
+send them with the same body as the purchase. The SDK sends the documents
+base64-encoded in JSON (PDF, JPG or PNG, up to 10 MB each):
+
+```javascript
+import fs from 'fs';
+
+const { fields } = await client.getPhoneNumberKycFields({ country: 'DE', numberType: 'local' });
+// fields.requirements: [{ requirement_id, label, kind: 'text' | 'date' | 'address' | 'file', ... }]
+await client.submitPhoneNumberKyc({
+  ...purchaseBody,               // the same fields as purchasePhoneNumber
+  values: { req_tax_id: 'DE123456789' },          // text and date requirements
+  documents: {                                    // file requirements
+    req_id_document: { filename: 'id.pdf', content_base64: fs.readFileSync('id.pdf').toString('base64') },
+  },
+});
+// The number stays pending_regulatory until approved; declined = refunded.
+```
+
+SMS, calls and the codes to connect WhatsApp (ids are `pn_...`):
+
+```javascript
+const numberId = bought.phone_number.id;
+
+// SMS (US/CA numbers receive SMS but cannot send yet; STOP opt-outs are honoured)
+await client.sendPhoneNumberSms({ numberId, to: '+34600999888', text: 'Your order has shipped' });
+const { messages } = await client.listPhoneNumberMessages({ numberId, limit: 50 });
+
+// Calls: forward to a number of the same country, voicemail with transcription
+await client.updatePhoneNumberVoice({
+  numberId, forwardTo: 'tel:+34600111222', voicemailEnabled: true, transcriptionLanguage: 'es',
+}); // forwardTo: '' turns forwarding off
+const { calls } = await client.listPhoneNumberCalls({ numberId }); // recording URL valid 1 h, transcript
+
+// WhatsApp: there are no pre-verified numbers. Prepare the number, then in the
+// dashboard's WhatsApp connect add it and choose "Phone call" (not SMS):
+// Upload-Post answers Meta's call and the code shows up in listPhoneNumberCodes.
+await client.preparePhoneNumberWhatsapp({ numberId, language: 'en' }); // 30-minute window
+const { codes } = await client.listPhoneNumberCodes({ numberId });       // poll every few seconds
+
+// Usage and charges of the month
+const usage = await client.getPhoneNumbersUsage();
+```
+
+Releasing is final: WhatsApp on the number stops working, the carrier may give
+the number to someone else later and the monthly charge stops (no proration).
+It needs `confirm: true` (otherwise `400` `confirmation_required`). To keep the
+number with another carrier, `getPhoneNumberPortOutInfo` gives what the new
+carrier needs.
+
+```javascript
+await client.releasePhoneNumber({ numberId, confirm: true });
+```
+
+Webhooks (opt-in: list them in `webhookEvents`): `sms_received` (`message`),
+`call_received` and `voicemail_received` (`call`), `phone_number_activated`,
+`phone_number_declined`, `phone_number_released` and `phone_number_port_out`
+(`number`, plus `reason` or `port_out_status`). Every body has `event`,
+`platform: 'phone'`, `account_id` (the `pn_...` id), `phone_number` and
+`profile_username` (type `PhoneNumberWebhookPayload`). Only the account owner
+can buy, send documents, release or port out a number (team members get `403`
+`phone_numbers_owner_only`). Terms: https://docs.upload-post.com/resources/phone-number-terms
 
 ### Teams
 
@@ -1676,6 +1784,28 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `postPinterestApi` | `POST /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 POST (create a board or a board section). |
 | `patchPinterestApi` | `PATCH /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 PATCH (update a board or a board section). |
 | `deletePinterestApi` | `DELETE /api/uploadposts/pinterest/api/{endpoint}` | Pinterest API v5 DELETE (delete a board or a board section). |
+
+#### Phone Numbers
+
+| Method | Endpoint | What it does |
+| :-- | :-- | :-- |
+| `getPhoneNumbersConfig` | `GET /api/uploadposts/phone-numbers/config` | Phone numbers: availability for this account. |
+| `listPhoneNumberCountries` | `GET /api/uploadposts/phone-numbers/countries` | Countries and prices of phone numbers. |
+| `searchAvailablePhoneNumbers` | `GET /api/uploadposts/phone-numbers/available` | Search numbers to buy. |
+| `purchasePhoneNumber` | `POST /api/uploadposts/phone-numbers/purchase` | Buy a phone number. |
+| `getPhoneNumberKycFields` | `GET /api/uploadposts/phone-numbers/kyc` | Identity fields a country needs. |
+| `submitPhoneNumberKyc` | `POST /api/uploadposts/phone-numbers/kyc` | Send identity documents and buy. |
+| `listPhoneNumbers` | `GET /api/uploadposts/phone-numbers` | List phone numbers. |
+| `getPhoneNumber` | `GET /api/uploadposts/phone-numbers/{number_id}` | Get a phone number. |
+| `releasePhoneNumber` | `DELETE /api/uploadposts/phone-numbers/{number_id}` | Release a phone number. |
+| `updatePhoneNumberVoice` | `PATCH /api/uploadposts/phone-numbers/{number_id}/voice` | Call settings of a number. |
+| `sendPhoneNumberSms` | `POST /api/uploadposts/phone-numbers/{number_id}/sms` | Send an SMS. |
+| `listPhoneNumberMessages` | `GET /api/uploadposts/phone-numbers/{number_id}/messages` | SMS of a number. |
+| `listPhoneNumberCalls` | `GET /api/uploadposts/phone-numbers/{number_id}/calls` | Calls and voicemails of a number. |
+| `listPhoneNumberCodes` | `GET /api/uploadposts/phone-numbers/{number_id}/codes` | Verification codes received. |
+| `preparePhoneNumberWhatsapp` | `POST /api/uploadposts/phone-numbers/{number_id}/whatsapp/prepare` | Get ready to receive the WhatsApp code. |
+| `getPhoneNumberPortOutInfo` | `GET /api/uploadposts/phone-numbers/{number_id}/port-out` | Move a number to another carrier. |
+| `getPhoneNumbersUsage` | `GET /api/uploadposts/phone-numbers/usage` | Phone usage and charges. |
 <!-- /openapi:methods -->
 
 ## What a TikTok connection can do (`capabilities`)

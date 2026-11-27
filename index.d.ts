@@ -1463,7 +1463,42 @@ declare module 'upload-post' {
     | 'social_account_disconnected'
     | 'social_account_reauth_required'
     | 'dm_received'
-    | 'comment_received';
+    | 'comment_received'
+    | PhoneNumberWebhookEvent;
+
+  /** Phone number webhook events (opt-in: list them in `webhookEvents`, like `dm_received`). */
+  export type PhoneNumberWebhookEvent =
+    | 'sms_received'
+    | 'call_received'
+    | 'voicemail_received'
+    | 'phone_number_activated'
+    | 'phone_number_declined'
+    | 'phone_number_released'
+    | 'phone_number_port_out';
+
+  /** Body of a phone number webhook. */
+  export interface PhoneNumberWebhookPayload {
+    event: PhoneNumberWebhookEvent;
+    user_email: string;
+    profile_username: string;
+    platform: 'phone';
+    /** Upload-Post id of the number (`pn_...`) */
+    account_id: string;
+    created_at: string;
+    /** The number, E.164 */
+    phone_number: string;
+    /** `sms_received`: the message (same shape as `listPhoneNumberMessages`) */
+    message?: { id?: string; direction?: 'inbound' | 'outbound'; from?: string; to?: string; text?: string; codes?: string[]; created_at?: string; [key: string]: any };
+    /** `call_received` / `voicemail_received`: the call (same shape as `listPhoneNumberCalls`; voicemails carry the recording URL and the transcript) */
+    call?: Record<string, any>;
+    /** `phone_number_*`: the number (same shape as `getPhoneNumber`) */
+    number?: Record<string, any>;
+    /** `phone_number_declined` / `phone_number_released`: why (`customer`, `subscription_deleted_grace_ended`...) */
+    reason?: string;
+    /** `phone_number_port_out`: status of the port-out */
+    port_out_status?: string;
+    [key: string]: any;
+  }
 
   export interface NotificationsResponse {
     success: boolean;
@@ -3372,7 +3407,7 @@ declare module 'upload-post' {
     /** Public https URL. */
     url: string;
     /** Event names. youtube_video_* only while YouTube push is on and post_approval_* only while post approvals are on; otherwise 400 invalid_events with allowed_events. */
-    events: ("upload_completed" | "social_account_connected" | "social_account_disconnected" | "social_account_reauth_required" | "dm_received" | "comment_received" | "review_received" | "review_updated" | "customer_media_received" | "listing_google_update" | "listing_duplicate" | "listing_control_changed" | "telegram_update" | "post_analytics_updated" | "youtube_video_published" | "youtube_video_updated" | "post_approval_requested" | "post_approved" | "post_rejected" | "post_approval_expired" | "linkedin_page_activity" | (string & {}))[];
+    events: ("upload_completed" | "social_account_connected" | "social_account_disconnected" | "social_account_reauth_required" | "dm_received" | "comment_received" | "review_received" | "review_updated" | "customer_media_received" | "listing_google_update" | "listing_duplicate" | "listing_control_changed" | "telegram_update" | "post_analytics_updated" | "youtube_video_published" | "youtube_video_updated" | "post_approval_requested" | "post_approved" | "post_rejected" | "post_approval_expired" | "linkedin_page_activity" | "sms_received" | "call_received" | "voicemail_received" | "phone_number_activated" | "phone_number_declined" | "phone_number_released" | "phone_number_port_out" | (string & {}))[];
     /** Only events of this profile. */
     profileUsername?: string;
     source?: string;
@@ -5722,6 +5757,300 @@ declare module 'upload-post' {
     data?: any;
   }
 
+  /** Options of `getPhoneNumbersConfig` (`GET /api/uploadposts/phone-numbers/config`). Any other API field is sent as well. */
+  export interface GetPhoneNumbersConfigOptions extends ApiParams {
+  }
+
+  /** Answer of `getPhoneNumbersConfig`. */
+  export interface GetPhoneNumbersConfigResponse extends ApiResponse {
+    success?: boolean;
+    enabled?: boolean;
+    max_numbers?: number;
+    numbers_count?: number;
+    can_purchase?: boolean;
+    reason?: string;
+    upgrade_url?: string;
+    terms_version?: string;
+    terms_url?: string;
+    countries?: string[];
+    emergency_calls?: boolean;
+  }
+
+  /** Options of `listPhoneNumberCountries` (`GET /api/uploadposts/phone-numbers/countries`). Any other API field is sent as well. */
+  export interface ListPhoneNumberCountriesOptions extends ApiParams {
+  }
+
+  /** Answer of `listPhoneNumberCountries`. */
+  export interface ListPhoneNumberCountriesResponse extends ApiResponse {
+    success?: boolean;
+    countries?: ({ code?: string; name?: string; types?: ({ number_type?: string; monthly_cents?: number; currency?: string; needs_kyc?: boolean; sms?: boolean; sms_send?: boolean; voice?: boolean; whatsapp?: boolean; emergency_calls?: boolean; [key: string]: any })[]; [key: string]: any })[];
+  }
+
+  /** Options of `searchAvailablePhoneNumbers` (`GET /api/uploadposts/phone-numbers/available`). Any other API field is sent as well. */
+  export interface SearchAvailablePhoneNumbersOptions extends ApiParams {
+    /** ISO country code. */
+    country: string;
+    /** local (default), mobile or national. */
+    numberType?: string;
+    /** National destination code. */
+    areaCode?: string;
+    /** City. */
+    locality?: string;
+    /** Digits the number must contain. */
+    contains?: string;
+    /** true = only numbers with SMS. */
+    sms?: boolean;
+    /** 1-50 (default 20). */
+    limit?: number;
+  }
+
+  /** Answer of `searchAvailablePhoneNumbers`. */
+  export interface SearchAvailablePhoneNumbersResponse extends ApiResponse {
+    success?: boolean;
+    numbers?: ({ phone_number?: string; features?: string[]; locality?: string; monthly_cents?: number; currency?: string; [key: string]: any })[];
+  }
+
+  /** Options of `purchasePhoneNumber` (`POST /api/uploadposts/phone-numbers/purchase`). Any other API field is sent as well. */
+  export interface PurchasePhoneNumberOptions extends ApiParams {
+    profileUsername: string;
+    country: string;
+    numberType: "local" | "mobile" | "national" | (string & {});
+    /** A number from GET /available; omit to take the first one. */
+    phoneNumber?: string;
+    areaCode?: string;
+    /** Your idempotency key (8-100 characters). Repeating it returns the same number and never charges twice; use a new one to retry a failed purchase. */
+    purchaseIntentId: string;
+    /** Who uses the number (required by the carrier for every purchase). Stored encrypted. */
+    endUser: { type: "individual" | "business" | (string & {}); first_name: string; last_name: string; business_name?: string; phone: string; email?: string; address: { street_address: string; extended_address?: string; locality: string; administrative_area?: string; postal_code: string; country_code: string; [key: string]: any }; [key: string]: any };
+    /** Must be true: no emergency calls (112/911), acceptable use, porting authorization and carrier data processing in the US. */
+    acceptTerms: boolean;
+    /** The `terms_version` of GET /uploadposts/phone-numbers/config. */
+    termsVersion: string;
+  }
+
+  /** Answer of `purchasePhoneNumber`. */
+  export interface PurchasePhoneNumberResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+    phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
+  }
+
+  /** Options of `getPhoneNumberKycFields` (`GET /api/uploadposts/phone-numbers/kyc`). Any other API field is sent as well. */
+  export interface GetPhoneNumberKycFieldsOptions extends ApiParams {
+    /** ISO country code. */
+    country: string;
+    /** local (default), mobile or national. */
+    numberType?: string;
+  }
+
+  /** Answer of `getPhoneNumberKycFields`. */
+  export interface GetPhoneNumberKycFieldsResponse extends ApiResponse {
+    success?: boolean;
+    country?: string;
+    number_type?: string;
+    terms_version?: string;
+    fields?: { end_user?: (Record<string, any>)[]; requirements?: ({ requirement_id?: string; label?: string; kind?: "text" | "date" | "address" | "file"; description?: string; example?: string; [key: string]: any })[]; [key: string]: any };
+  }
+
+  /** Options of `submitPhoneNumberKyc` (`POST /api/uploadposts/phone-numbers/kyc`). Any other API field is sent as well. */
+  export interface SubmitPhoneNumberKycOptions extends ApiParams {
+    profileUsername: string;
+    country: string;
+    numberType: "local" | "mobile" | "national" | (string & {});
+    /** A number from GET /available; omit to take the first one. */
+    phoneNumber?: string;
+    areaCode?: string;
+    /** Your idempotency key (8-100 characters). Repeating it returns the same number and never charges twice; use a new one to retry a failed purchase. */
+    purchaseIntentId: string;
+    /** Who uses the number (required by the carrier for every purchase). Stored encrypted. */
+    endUser: { type: "individual" | "business" | (string & {}); first_name: string; last_name: string; business_name?: string; phone: string; email?: string; address: { street_address: string; extended_address?: string; locality: string; administrative_area?: string; postal_code: string; country_code: string; [key: string]: any }; [key: string]: any };
+    /** Must be true: no emergency calls (112/911), acceptable use, porting authorization and carrier data processing in the US. */
+    acceptTerms: boolean;
+    /** The `terms_version` of GET /uploadposts/phone-numbers/config. */
+    termsVersion: string;
+    /** requirement_id -> text, for `text`/`date` requirements. */
+    values?: Record<string, any>;
+    /** requirement_id -> {filename, content_base64} (PDF/JPG/PNG, 10 MB). Documents are sent to the carrier and not kept by Upload-Post. */
+    documents?: Record<string, any>;
+  }
+
+  /** Answer of `submitPhoneNumberKyc`. */
+  export interface SubmitPhoneNumberKycResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+    phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
+  }
+
+  /** Options of `listPhoneNumbers` (`GET /api/uploadposts/phone-numbers`). Any other API field is sent as well. */
+  export interface ListPhoneNumbersOptions extends ApiParams {
+    /** One status (see PhoneNumber.status). */
+    status?: string;
+    /** Only this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `listPhoneNumbers`. */
+  export interface ListPhoneNumbersResponse extends ApiResponse {
+    success?: boolean;
+    phone_numbers?: ({ id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any })[];
+  }
+
+  /** Options of `getPhoneNumber` (`GET /api/uploadposts/phone-numbers/{number_id}`). Any other API field is sent as well. */
+  export interface GetPhoneNumberOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+  }
+
+  /** Answer of `getPhoneNumber`. */
+  export interface GetPhoneNumberResponse extends ApiResponse {
+    success?: boolean;
+    phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
+  }
+
+  /** Options of `releasePhoneNumber` (`DELETE /api/uploadposts/phone-numbers/{number_id}`). Any other API field is sent as well. */
+  export interface ReleasePhoneNumberOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    /** Must be true: releasing is final (without it the API answers 400 confirmation_required). */
+    confirm: boolean;
+  }
+
+  /** Answer of `releasePhoneNumber`. */
+  export interface ReleasePhoneNumberResponse extends ApiResponse {
+    success?: boolean;
+    phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
+  }
+
+  /** Options of `updatePhoneNumberVoice` (`PATCH /api/uploadposts/phone-numbers/{number_id}/voice`). Any other API field is sent as well. */
+  export interface UpdatePhoneNumberVoiceOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    forwardTo?: string;
+    voicemailEnabled?: boolean;
+    voicemailGreeting?: string;
+    recordingEnabled?: boolean;
+    transcriptionEnabled?: boolean;
+    transcriptionLanguage?: "en" | "es" | "pt" | "fr" | "de" | "it" | (string & {});
+  }
+
+  /** Answer of `updatePhoneNumberVoice`. */
+  export interface UpdatePhoneNumberVoiceResponse extends ApiResponse {
+    success?: boolean;
+    phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
+  }
+
+  /** Options of `sendPhoneNumberSms` (`POST /api/uploadposts/phone-numbers/{number_id}/sms`). Any other API field is sent as well. */
+  export interface SendPhoneNumberSmsOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    to: string;
+    text: string;
+  }
+
+  /** Answer of `sendPhoneNumberSms`. */
+  export interface SendPhoneNumberSmsResponse extends ApiResponse {
+    success?: boolean;
+    message?: { id?: string; direction?: "inbound" | "outbound"; from?: string; to?: string; text?: string; media?: (Record<string, any>)[]; status?: string; codes?: string[]; created_at?: string; [key: string]: any };
+  }
+
+  /** Options of `listPhoneNumberMessages` (`GET /api/uploadposts/phone-numbers/{number_id}/messages`). Any other API field is sent as well. */
+  export interface ListPhoneNumberMessagesOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    /** 1-200 (default 50). */
+    limit?: number;
+    /** ISO date: only older messages (pagination). */
+    before?: string;
+  }
+
+  /** Answer of `listPhoneNumberMessages`. */
+  export interface ListPhoneNumberMessagesResponse extends ApiResponse {
+    success?: boolean;
+    messages?: ({ id?: string; direction?: "inbound" | "outbound"; from?: string; to?: string; text?: string; media?: (Record<string, any>)[]; status?: string; codes?: string[]; created_at?: string; [key: string]: any })[];
+  }
+
+  /** Options of `listPhoneNumberCalls` (`GET /api/uploadposts/phone-numbers/{number_id}/calls`). Any other API field is sent as well. */
+  export interface ListPhoneNumberCallsOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    /** 1-200 (default 50). */
+    limit?: number;
+    /** ISO date: only older calls (pagination). */
+    before?: string;
+  }
+
+  /** Answer of `listPhoneNumberCalls`. */
+  export interface ListPhoneNumberCallsResponse extends ApiResponse {
+    success?: boolean;
+    calls?: ({ id?: string; from?: string; to?: string; mode?: "forward" | "voicemail" | "whatsapp_verify" | "missed"; status?: string; started_at?: string; ended_at?: string; duration_seconds?: number; forwarded_to?: string; consent_notice_played?: boolean; recording_url?: string; transcript?: string; codes?: string[]; [key: string]: any })[];
+  }
+
+  /** Options of `listPhoneNumberCodes` (`GET /api/uploadposts/phone-numbers/{number_id}/codes`). Any other API field is sent as well. */
+  export interface ListPhoneNumberCodesOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    /** ISO date: only codes after it. */
+    since?: string;
+  }
+
+  /** Answer of `listPhoneNumberCodes`. */
+  export interface ListPhoneNumberCodesResponse extends ApiResponse {
+    success?: boolean;
+    codes?: ({ code?: string; source?: "sms" | "call"; from?: string; received_at?: string; text?: string; [key: string]: any })[];
+  }
+
+  /** Options of `preparePhoneNumberWhatsapp` (`POST /api/uploadposts/phone-numbers/{number_id}/whatsapp/prepare`). Any other API field is sent as well. */
+  export interface PreparePhoneNumberWhatsappOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    language?: "en" | "es" | "pt" | "fr" | "de" | "it" | (string & {});
+  }
+
+  /** Answer of `preparePhoneNumberWhatsapp`. */
+  export interface PreparePhoneNumberWhatsappResponse extends ApiResponse {
+    success?: boolean;
+    verify_until?: string;
+    phone_number?: string;
+    instructions?: string;
+  }
+
+  /** Options of `getPhoneNumberPortOutInfo` (`GET /api/uploadposts/phone-numbers/{number_id}/port-out`). Any other API field is sent as well. */
+  export interface GetPhoneNumberPortOutInfoOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+  }
+
+  /** Answer of `getPhoneNumberPortOutInfo`. */
+  export interface GetPhoneNumberPortOutInfoResponse extends ApiResponse {
+    success?: boolean;
+    phone_number?: string;
+    account_number?: string;
+    pin?: string;
+    name?: string;
+    address?: Record<string, any>;
+    instructions?: string;
+  }
+
+  /** Options of `getPhoneNumbersUsage` (`GET /api/uploadposts/phone-numbers/usage`). Any other API field is sent as well. */
+  export interface GetPhoneNumbersUsageOptions extends ApiParams {
+    /** ISO date (default: start of month). */
+    from?: string;
+    /** ISO date (default: now). */
+    to?: string;
+  }
+
+  /** Answer of `getPhoneNumbersUsage`. */
+  export interface GetPhoneNumbersUsageResponse extends ApiResponse {
+    success?: boolean;
+    from?: string;
+    to?: string;
+    lines?: (Record<string, any>)[];
+    totals?: Record<string, any>;
+    total_usd?: number;
+    today_usd?: number;
+    daily_cap_usd?: number;
+  }
+
   // </openapi:types>
 
   export class UploadPost {
@@ -6098,7 +6427,7 @@ declare module 'upload-post' {
      * @param options - Notification config options
      */
     updateNotificationConfig(options?: {
-      /** upload_completed, social_account_*, and the opt-in dm_received / comment_received */
+      /** upload_completed, social_account_*, and the opt-in dm_received / comment_received and phone number events (sms_received, call_received, voicemail_received, phone_number_*) */
       webhookEvents?: Array<WebhookEvent | string>;
       webhookUrl?: string;
       /** Channels to turn on/off, e.g. `{ webhook: true }` */
@@ -9829,6 +10158,161 @@ declare module 'upload-post' {
      * `DELETE /api/uploadposts/pinterest/api/{endpoint}`
      */
     deletePinterestApi(options: DeletePinterestApiOptions): Promise<DeletePinterestApiResponse>;
+
+    // ---- Phone Numbers ----
+
+    /**
+     * Phone numbers: availability for this account.
+     *
+     * Whether the account can buy a number now and why not (`reason`: `phone_numbers_paid_plan_required`, `phone_numbers_limit_reached`, `purchase_velocity`, `phone_numbers_capacity`, `phone_numbers_not_configured`, `phone_numbers_account_suspended`), plus the current `terms_version`. Upload-Post numbers cannot call emergency services.
+     *
+     * `GET /api/uploadposts/phone-numbers/config`
+     */
+    getPhoneNumbersConfig(options?: GetPhoneNumbersConfigOptions): Promise<GetPhoneNumbersConfigResponse>;
+
+    /**
+     * Countries and prices of phone numbers.
+     *
+     * Countries and number types on sale, cheapest first. Price per month in USD cents (3 to 30 USD); `needs_kyc` = identity documents required; `sms` = can receive SMS, `sms_send` = can send.
+     *
+     * `GET /api/uploadposts/phone-numbers/countries`
+     */
+    listPhoneNumberCountries(options?: ListPhoneNumberCountriesOptions): Promise<ListPhoneNumberCountriesResponse>;
+
+    /**
+     * Search numbers to buy.
+     *
+     * Numbers available now with their monthly price.
+     *
+     * `GET /api/uploadposts/phone-numbers/available`
+     */
+    searchAvailablePhoneNumbers(options: SearchAvailablePhoneNumbersOptions): Promise<SearchAvailablePhoneNumbersResponse>;
+
+    /**
+     * Buy a phone number.
+     *
+     * Charges the prorated price on the account's subscription first; the number is ordered only once that payment succeeds (if the carrier then fails, the charge is refunded). Paid plans only. Countries that need identity documents answer 202 `status: kyc_required` with `fields_url`: send them to POST /uploadposts/phone-numbers/kyc with the same body. Idempotent on `purchase_intent_id`. API key only (never a profile JWT). These numbers cannot call emergency services.
+     *
+     * `POST /api/uploadposts/phone-numbers/purchase`
+     */
+    purchasePhoneNumber(options: PurchasePhoneNumberOptions): Promise<PurchasePhoneNumberResponse>;
+
+    /**
+     * Identity fields a country needs.
+     *
+     * The end-user fields every purchase needs and the carrier requirements of this country and type (`kind`: text, date, address, file).
+     *
+     * `GET /api/uploadposts/phone-numbers/kyc`
+     */
+    getPhoneNumberKycFields(options: GetPhoneNumberKycFieldsOptions): Promise<GetPhoneNumberKycFieldsResponse>;
+
+    /**
+     * Send identity documents and buy.
+     *
+     * Same body as the purchase plus `values` (requirement_id -> text, for `text`/`date` requirements) and `documents` (requirement_id -> `{filename, content_base64}`: PDF, JPG or PNG up to 10 MB, base64-encoded; sent to the carrier and not kept by Upload-Post). GET /uploadposts/phone-numbers/kyc lists the requirement ids. Creates the carrier review and buys the number, which stays `pending_regulatory` until approved (declined = refunded, `phone_number_declined` webhook). API key only (never a profile JWT).
+     *
+     * `POST /api/uploadposts/phone-numbers/kyc`
+     */
+    submitPhoneNumberKyc(options: SubmitPhoneNumberKycOptions): Promise<SubmitPhoneNumberKycResponse>;
+
+    /**
+     * List phone numbers.
+     *
+     * Numbers of the account (pending and active unless `status` says otherwise).
+     *
+     * `GET /api/uploadposts/phone-numbers`
+     */
+    listPhoneNumbers(options?: ListPhoneNumbersOptions): Promise<ListPhoneNumbersResponse>;
+
+    /**
+     * Get a phone number.
+     *
+     * One number.
+     *
+     * `GET /api/uploadposts/phone-numbers/{number_id}`
+     */
+    getPhoneNumber(options: GetPhoneNumberOptions): Promise<GetPhoneNumberResponse>;
+
+    /**
+     * Release a phone number.
+     *
+     * Final: WhatsApp and anything else using the number stop working and the carrier may give it to someone else later. Needs `confirm=true` (query or JSON body). The monthly charge stops (no proration).
+     *
+     * `DELETE /api/uploadposts/phone-numbers/{number_id}`
+     */
+    releasePhoneNumber(options: ReleasePhoneNumberOptions): Promise<ReleasePhoneNumberResponse>;
+
+    /**
+     * Call settings of a number.
+     *
+     * Forwarding (`forward_to` as `tel:+E164`, only to geographic or mobile numbers in the number's country or the end user's country; `null` = off), voicemail, recording and transcription. Forwarded calls show this number as caller ID. Voicemail always tells the caller the call is recorded and transcribed; with recording off, calls are only logged as missed.
+     *
+     * `PATCH /api/uploadposts/phone-numbers/{number_id}/voice`
+     */
+    updatePhoneNumberVoice(options: UpdatePhoneNumberVoiceOptions): Promise<UpdatePhoneNumberVoiceResponse>;
+
+    /**
+     * Send an SMS.
+     *
+     * Billed per message part. Not from US/CA numbers yet (they receive SMS). Recipients who replied STOP cannot be messaged; max 10 messages per recipient per 24 h and 1 per second per number; spam, adult, gambling, drugs, crypto and loan content is refused.
+     *
+     * `POST /api/uploadposts/phone-numbers/{number_id}/sms`
+     */
+    sendPhoneNumberSms(options: SendPhoneNumberSmsOptions): Promise<SendPhoneNumberSmsResponse>;
+
+    /**
+     * SMS of a number.
+     *
+     * Inbound and outbound SMS, newest first.
+     *
+     * `GET /api/uploadposts/phone-numbers/{number_id}/messages`
+     */
+    listPhoneNumberMessages(options: ListPhoneNumberMessagesOptions): Promise<ListPhoneNumberMessagesResponse>;
+
+    /**
+     * Calls and voicemails of a number.
+     *
+     * Calls newest first, with the voicemail transcript and a signed recording URL (1 hour).
+     *
+     * `GET /api/uploadposts/phone-numbers/{number_id}/calls`
+     */
+    listPhoneNumberCalls(options: ListPhoneNumberCallsOptions): Promise<ListPhoneNumberCallsResponse>;
+
+    /**
+     * Verification codes received.
+     *
+     * One-time codes (4-8 digits, also spoken in English, Spanish or Portuguese) found in SMS and call transcripts of the last 30 minutes. Poll it while connecting WhatsApp.
+     *
+     * `GET /api/uploadposts/phone-numbers/{number_id}/codes`
+     */
+    listPhoneNumberCodes(options: ListPhoneNumberCodesOptions): Promise<ListPhoneNumberCodesResponse>;
+
+    /**
+     * Get ready to receive the WhatsApp code.
+     *
+     * For 30 minutes, calls to this number are answered, recorded (up to 90 s) and transcribed so the code Meta reads out appears in GET /codes. In Meta's Embedded Signup add the number and choose **Phone call**.
+     *
+     * `POST /api/uploadposts/phone-numbers/{number_id}/whatsapp/prepare`
+     */
+    preparePhoneNumberWhatsapp(options: PreparePhoneNumberWhatsappOptions): Promise<PreparePhoneNumberWhatsappResponse>;
+
+    /**
+     * Move a number to another carrier.
+     *
+     * What to give the new carrier: the name and address as submitted, the account number and the number. Owner only.
+     *
+     * `GET /api/uploadposts/phone-numbers/{number_id}/port-out`
+     */
+    getPhoneNumberPortOutInfo(options: GetPhoneNumberPortOutInfoOptions): Promise<GetPhoneNumberPortOutInfoResponse>;
+
+    /**
+     * Phone usage and charges.
+     *
+     * Billable usage (outbound SMS, forwarded minutes, recording, transcription; inbound minutes at cost; inbound SMS free) with totals in USD. Charged on the next subscription invoice. Over the daily limit, outbound SMS, forwarding and recording stop until midnight UTC.
+     *
+     * `GET /api/uploadposts/phone-numbers/usage`
+     */
+    getPhoneNumbersUsage(options?: GetPhoneNumbersUsageOptions): Promise<GetPhoneNumbersUsageResponse>;
 
     // </openapi:methods>
 

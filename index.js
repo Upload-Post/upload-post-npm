@@ -1891,7 +1891,7 @@ export class UploadPost {
    * Update notification configuration (including webhook settings)
    *
    * @param {Object} options - Notification config options
-   * @param {string[]} [options.webhookEvents] - Webhook event types to subscribe to (upload_completed, social_account_connected, social_account_disconnected, social_account_reauth_required, dm_received, comment_received). `dm_received` and `comment_received` are opt-in.
+   * @param {string[]} [options.webhookEvents] - Webhook event types to subscribe to (upload_completed, social_account_connected, social_account_disconnected, social_account_reauth_required, dm_received, comment_received; phone numbers: sms_received, call_received, voicemail_received, phone_number_activated, phone_number_declined, phone_number_released, phone_number_port_out). `dm_received`, `comment_received` and the phone number events are opt-in.
    * @param {string} [options.webhookUrl] - Webhook URL for notifications. Changing it resets the webhook's failure pause.
    * @param {Object.<string, boolean>} [options.channels] - Channels to turn on or off, e.g. `{ webhook: true, telegram: false }`
    * @param {string} [options.telegramChatId] - Telegram chat id for notifications
@@ -2995,8 +2995,13 @@ export class UploadPost {
     }
     const config = {};
     if (meta.raw) config.responseType = meta.raw === 'binary' ? 'arraybuffer' : 'text';
-    if (method === 'GET' || (method === 'DELETE' && !meta.b && !Object.keys(body).length)) {
+    if (method === 'GET') {
       return this._request(endpoint, method, Object.keys(query).length ? query : null, false, headers, config);
+    }
+    if (method === 'DELETE' && !meta.b && !Object.keys(body).length) {
+      // Query parameters of a DELETE go in the query string (not in a JSON body).
+      if (Object.keys(query).length) config.params = query;
+      return this._request(endpoint, method, null, false, headers, config);
     }
     if (Object.keys(query).length) config.params = query;
 
@@ -8195,6 +8200,228 @@ export class UploadPost {
     return this._op('deletePinterestApi', options);
   }
 
+  // ---- Phone Numbers ----
+  /**
+   * Phone numbers: availability for this account.
+   *
+   * Whether the account can buy a number now and why not (`reason`: `phone_numbers_paid_plan_required`, `phone_numbers_limit_reached`, `purchase_velocity`, `phone_numbers_capacity`, `phone_numbers_not_configured`, `phone_numbers_account_suspended`), plus the current `terms_version`. Upload-Post numbers cannot call emergency services.
+   *
+   * `GET /api/uploadposts/phone-numbers/config`
+   * @param {GetPhoneNumbersConfigOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getPhoneNumbersConfig(options = {}) {
+    return this._op('getPhoneNumbersConfig', options);
+  }
+
+  /**
+   * Countries and prices of phone numbers.
+   *
+   * Countries and number types on sale, cheapest first. Price per month in USD cents (3 to 30 USD); `needs_kyc` = identity documents required; `sms` = can receive SMS, `sms_send` = can send.
+   *
+   * `GET /api/uploadposts/phone-numbers/countries`
+   * @param {ListPhoneNumberCountriesOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPhoneNumberCountries(options = {}) {
+    return this._op('listPhoneNumberCountries', options);
+  }
+
+  /**
+   * Search numbers to buy.
+   *
+   * Numbers available now with their monthly price.
+   *
+   * `GET /api/uploadposts/phone-numbers/available`
+   * @param {SearchAvailablePhoneNumbersOptions} options
+   * @returns {Promise<Object>}
+   */
+  async searchAvailablePhoneNumbers(options = {}) {
+    return this._op('searchAvailablePhoneNumbers', options);
+  }
+
+  /**
+   * Buy a phone number.
+   *
+   * Charges the prorated price on the account's subscription first; the number is ordered only once that payment succeeds (if the carrier then fails, the charge is refunded). Paid plans only. Countries that need identity documents answer 202 `status: kyc_required` with `fields_url`: send them to POST /uploadposts/phone-numbers/kyc with the same body. Idempotent on `purchase_intent_id`. API key only (never a profile JWT). These numbers cannot call emergency services.
+   *
+   * `POST /api/uploadposts/phone-numbers/purchase`
+   * @param {PurchasePhoneNumberOptions} options
+   * @returns {Promise<Object>}
+   */
+  async purchasePhoneNumber(options = {}) {
+    return this._op('purchasePhoneNumber', options);
+  }
+
+  /**
+   * Identity fields a country needs.
+   *
+   * The end-user fields every purchase needs and the carrier requirements of this country and type (`kind`: text, date, address, file).
+   *
+   * `GET /api/uploadposts/phone-numbers/kyc`
+   * @param {GetPhoneNumberKycFieldsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getPhoneNumberKycFields(options = {}) {
+    return this._op('getPhoneNumberKycFields', options);
+  }
+
+  /**
+   * Send identity documents and buy.
+   *
+   * Same body as the purchase plus `values` (requirement_id -> text, for `text`/`date` requirements) and `documents` (requirement_id -> `{filename, content_base64}`: PDF, JPG or PNG up to 10 MB, base64-encoded; sent to the carrier and not kept by Upload-Post). GET /uploadposts/phone-numbers/kyc lists the requirement ids. Creates the carrier review and buys the number, which stays `pending_regulatory` until approved (declined = refunded, `phone_number_declined` webhook). API key only (never a profile JWT).
+   *
+   * `POST /api/uploadposts/phone-numbers/kyc`
+   * @param {SubmitPhoneNumberKycOptions} options
+   * @returns {Promise<Object>}
+   */
+  async submitPhoneNumberKyc(options = {}) {
+    return this._op('submitPhoneNumberKyc', options);
+  }
+
+  /**
+   * List phone numbers.
+   *
+   * Numbers of the account (pending and active unless `status` says otherwise).
+   *
+   * `GET /api/uploadposts/phone-numbers`
+   * @param {ListPhoneNumbersOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPhoneNumbers(options = {}) {
+    return this._op('listPhoneNumbers', options);
+  }
+
+  /**
+   * Get a phone number.
+   *
+   * One number.
+   *
+   * `GET /api/uploadposts/phone-numbers/{number_id}`
+   * @param {GetPhoneNumberOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getPhoneNumber(options = {}) {
+    return this._op('getPhoneNumber', options);
+  }
+
+  /**
+   * Release a phone number.
+   *
+   * Final: WhatsApp and anything else using the number stop working and the carrier may give it to someone else later. Needs `confirm=true` (query or JSON body). The monthly charge stops (no proration).
+   *
+   * `DELETE /api/uploadposts/phone-numbers/{number_id}`
+   * @param {ReleasePhoneNumberOptions} options
+   * @returns {Promise<Object>}
+   */
+  async releasePhoneNumber(options = {}) {
+    return this._op('releasePhoneNumber', options);
+  }
+
+  /**
+   * Call settings of a number.
+   *
+   * Forwarding (`forward_to` as `tel:+E164`, only to geographic or mobile numbers in the number's country or the end user's country; `null` = off), voicemail, recording and transcription. Forwarded calls show this number as caller ID. Voicemail always tells the caller the call is recorded and transcribed; with recording off, calls are only logged as missed.
+   *
+   * `PATCH /api/uploadposts/phone-numbers/{number_id}/voice`
+   * @param {UpdatePhoneNumberVoiceOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updatePhoneNumberVoice(options = {}) {
+    return this._op('updatePhoneNumberVoice', options);
+  }
+
+  /**
+   * Send an SMS.
+   *
+   * Billed per message part. Not from US/CA numbers yet (they receive SMS). Recipients who replied STOP cannot be messaged; max 10 messages per recipient per 24 h and 1 per second per number; spam, adult, gambling, drugs, crypto and loan content is refused.
+   *
+   * `POST /api/uploadposts/phone-numbers/{number_id}/sms`
+   * @param {SendPhoneNumberSmsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async sendPhoneNumberSms(options = {}) {
+    return this._op('sendPhoneNumberSms', options);
+  }
+
+  /**
+   * SMS of a number.
+   *
+   * Inbound and outbound SMS, newest first.
+   *
+   * `GET /api/uploadposts/phone-numbers/{number_id}/messages`
+   * @param {ListPhoneNumberMessagesOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listPhoneNumberMessages(options = {}) {
+    return this._op('listPhoneNumberMessages', options);
+  }
+
+  /**
+   * Calls and voicemails of a number.
+   *
+   * Calls newest first, with the voicemail transcript and a signed recording URL (1 hour).
+   *
+   * `GET /api/uploadposts/phone-numbers/{number_id}/calls`
+   * @param {ListPhoneNumberCallsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listPhoneNumberCalls(options = {}) {
+    return this._op('listPhoneNumberCalls', options);
+  }
+
+  /**
+   * Verification codes received.
+   *
+   * One-time codes (4-8 digits, also spoken in English, Spanish or Portuguese) found in SMS and call transcripts of the last 30 minutes. Poll it while connecting WhatsApp.
+   *
+   * `GET /api/uploadposts/phone-numbers/{number_id}/codes`
+   * @param {ListPhoneNumberCodesOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listPhoneNumberCodes(options = {}) {
+    return this._op('listPhoneNumberCodes', options);
+  }
+
+  /**
+   * Get ready to receive the WhatsApp code.
+   *
+   * For 30 minutes, calls to this number are answered, recorded (up to 90 s) and transcribed so the code Meta reads out appears in GET /codes. In Meta's Embedded Signup add the number and choose **Phone call**.
+   *
+   * `POST /api/uploadposts/phone-numbers/{number_id}/whatsapp/prepare`
+   * @param {PreparePhoneNumberWhatsappOptions} options
+   * @returns {Promise<Object>}
+   */
+  async preparePhoneNumberWhatsapp(options = {}) {
+    return this._op('preparePhoneNumberWhatsapp', options);
+  }
+
+  /**
+   * Move a number to another carrier.
+   *
+   * What to give the new carrier: the name and address as submitted, the account number and the number. Owner only.
+   *
+   * `GET /api/uploadposts/phone-numbers/{number_id}/port-out`
+   * @param {GetPhoneNumberPortOutInfoOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getPhoneNumberPortOutInfo(options = {}) {
+    return this._op('getPhoneNumberPortOutInfo', options);
+  }
+
+  /**
+   * Phone usage and charges.
+   *
+   * Billable usage (outbound SMS, forwarded minutes, recording, transcription; inbound minutes at cost; inbound SMS free) with totals in USD. Charged on the next subscription invoice. Over the daily limit, outbound SMS, forwarding and recording stop until midnight UTC.
+   *
+   * `GET /api/uploadposts/phone-numbers/usage`
+   * @param {GetPhoneNumbersUsageOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getPhoneNumbersUsage(options = {}) {
+    return this._op('getPhoneNumbersUsage', options);
+  }
+
   // </openapi:methods>
 }
 
@@ -8424,6 +8651,23 @@ UploadPost.OPENAPI_OPERATIONS = {
   postPinterestApi: ["POST", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],
   patchPinterestApi: ["PATCH", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],
   deletePinterestApi: ["DELETE", "/uploadposts/pinterest/api/{endpoint}", {"q": ["user", "confirm"]}],
+  getPhoneNumbersConfig: ["GET", "/uploadposts/phone-numbers/config", {}],
+  listPhoneNumberCountries: ["GET", "/uploadposts/phone-numbers/countries", {}],
+  searchAvailablePhoneNumbers: ["GET", "/uploadposts/phone-numbers/available", {"q": ["country", "number_type", "area_code", "locality", "contains", "sms", "limit"]}],
+  purchasePhoneNumber: ["POST", "/uploadposts/phone-numbers/purchase", {"b": ["profile_username", "country", "number_type", "phone_number", "area_code", "purchase_intent_id", "end_user", "accept_terms", "terms_version"]}],
+  getPhoneNumberKycFields: ["GET", "/uploadposts/phone-numbers/kyc", {"q": ["country", "number_type"]}],
+  submitPhoneNumberKyc: ["POST", "/uploadposts/phone-numbers/kyc", {"b": ["profile_username", "country", "number_type", "phone_number", "area_code", "purchase_intent_id", "end_user", "accept_terms", "terms_version", "values", "documents"]}],
+  listPhoneNumbers: ["GET", "/uploadposts/phone-numbers", {"q": ["status", "profile_username"]}],
+  getPhoneNumber: ["GET", "/uploadposts/phone-numbers/{number_id}", {}],
+  releasePhoneNumber: ["DELETE", "/uploadposts/phone-numbers/{number_id}", {"q": ["confirm"]}],
+  updatePhoneNumberVoice: ["PATCH", "/uploadposts/phone-numbers/{number_id}/voice", {"b": ["forward_to", "voicemail_enabled", "voicemail_greeting", "recording_enabled", "transcription_enabled", "transcription_language"]}],
+  sendPhoneNumberSms: ["POST", "/uploadposts/phone-numbers/{number_id}/sms", {"b": ["to", "text"]}],
+  listPhoneNumberMessages: ["GET", "/uploadposts/phone-numbers/{number_id}/messages", {"q": ["limit", "before"]}],
+  listPhoneNumberCalls: ["GET", "/uploadposts/phone-numbers/{number_id}/calls", {"q": ["limit", "before"]}],
+  listPhoneNumberCodes: ["GET", "/uploadposts/phone-numbers/{number_id}/codes", {"q": ["since"]}],
+  preparePhoneNumberWhatsapp: ["POST", "/uploadposts/phone-numbers/{number_id}/whatsapp/prepare", {"b": ["language"]}],
+  getPhoneNumberPortOutInfo: ["GET", "/uploadposts/phone-numbers/{number_id}/port-out", {}],
+  getPhoneNumbersUsage: ["GET", "/uploadposts/phone-numbers/usage", {"q": ["from", "to"]}],
 };
 // </openapi:operations>
 
