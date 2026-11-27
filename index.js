@@ -1891,7 +1891,7 @@ export class UploadPost {
    * Update notification configuration (including webhook settings)
    *
    * @param {Object} options - Notification config options
-   * @param {string[]} [options.webhookEvents] - Webhook event types to subscribe to (upload_completed, social_account_connected, social_account_disconnected, social_account_reauth_required, dm_received, comment_received; phone numbers: sms_received, call_received, voicemail_received, phone_number_activated, phone_number_declined, phone_number_released, phone_number_port_out). `dm_received`, `comment_received` and the phone number events are opt-in.
+   * @param {string[]} [options.webhookEvents] - Webhook event types to subscribe to (upload_completed, social_account_connected, social_account_disconnected, social_account_reauth_required, dm_received, comment_received; phone numbers: sms_received, call_received, voicemail_received, phone_number_activated, phone_number_declined, phone_number_released, phone_number_port_out, phone_number_kyc_comment, phone_number_kyc_resubmitted). `dm_received`, `comment_received` and the phone number events are opt-in.
    * @param {string} [options.webhookUrl] - Webhook URL for notifications. Changing it resets the webhook's failure pause.
    * @param {Object.<string, boolean>} [options.channels] - Channels to turn on or off, e.g. `{ webhook: true, telegram: false }`
    * @param {string} [options.telegramChatId] - Telegram chat id for notifications
@@ -8269,7 +8269,7 @@ export class UploadPost {
   /**
    * Send identity documents and buy.
    *
-   * Same body as the purchase plus `values` (requirement_id -> text, for `text`/`date` requirements) and `documents` (requirement_id -> `{filename, content_base64}`: PDF, JPG or PNG up to 10 MB, base64; sent to the carrier, not kept by Upload-Post). Buys the number: 202 `pending_regulatory` until approved (declined = refunded, `phone_number_declined` webhook) or `pending_payment` (paid; our carrier is confirming the order: within about 15 minutes it ends `active`, `phone_number_activated` webhook, or `failed` with the charge refunded; poll GET /uploadposts/phone-numbers/{number_id}). Repeating the same `purchase_intent_id` returns the same number. API key only.
+   * Same body as the purchase plus `values` (requirement_id -> text) and `documents` (requirement_id -> `{filename, content_base64}`: PDF, JPG or PNG up to 10 MB, base64; sent to the carrier, not kept by Upload-Post). 202 `pending_regulatory` until approved, or `pending_payment` (paid; our carrier is confirming the order: within about 15 minutes it ends `active` or `failed` and refunded). Declined = `regulatory_declined` (`phone_number_declined` webhook): the payment is kept, the monthly charge paused; fix it with POST .../{number_id}/remediate (not fixed in 30 days, or released = refunded). Repeating the same `purchase_intent_id` returns the same number. API key only.
    *
    * `POST /api/uploadposts/phone-numbers/kyc`
    * @param {SubmitPhoneNumberKycOptions} options
@@ -8308,7 +8308,7 @@ export class UploadPost {
   /**
    * Release a phone number.
    *
-   * Final: WhatsApp and anything else using the number stop working and the carrier may give it to someone else later. Needs `confirm=true` (query or JSON body). The monthly charge stops (no proration).
+   * Final: WhatsApp and anything else using the number stop working and the carrier may give it to someone else later. Needs `confirm=true` (query or JSON body). The monthly charge stops (no proration). Releasing a number whose identity review was declined (`regulatory_declined`) cancels the purchase and refunds it.
    *
    * `DELETE /api/uploadposts/phone-numbers/{number_id}`
    * @param {ReleasePhoneNumberOptions} options
@@ -8420,6 +8420,84 @@ export class UploadPost {
    */
   async getPhoneNumbersUsage(options = {}) {
     return this._op('getPhoneNumbersUsage', options);
+  }
+
+  /**
+   * Why the identity review declined a number.
+   *
+   * Status of the carrier review, which requirements were declined (`needs_fix`), the fields to send again (same shape as GET /kyc) and the reviewer thread. A declined number keeps its payment: fix it with POST, no second charge. Owner only.
+   *
+   * `GET /api/uploadposts/phone-numbers/{number_id}/remediate`
+   * @param {GetPhoneNumberKycRemediationOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getPhoneNumberKycRemediation(options = {}) {
+    return this._op('getPhoneNumberKycRemediation', options);
+  }
+
+  /**
+   * Fix a declined identity review.
+   *
+   * Send ONLY what was declined (`needs_fix` in GET .../remediate): `values` (requirement_id -> text), `documents` (requirement_id -> `{filename, content_base64}`, PDF/JPG/PNG up to 10 MB, base64) and/or `end_user` (a new address). The review is submitted again: back to `pending_regulatory` (`phone_number_kyc_resubmitted` webhook); once approved, `active` and the monthly charge resumes (no new proration). Never charges again. Number gone: 409 `phone_number_unavailable` with `keeps_payment: true`; send `phone_number` = another available number of the same country and type, no higher price. Not fixed within 30 days of the decline = cancelled and refunded. Owner only.
+   *
+   * `POST /api/uploadposts/phone-numbers/{number_id}/remediate`
+   * @param {RemediatePhoneNumberKycOptions} options
+   * @returns {Promise<Object>}
+   */
+  async remediatePhoneNumberKyc(options = {}) {
+    return this._op('remediatePhoneNumberKyc', options);
+  }
+
+  /**
+   * Reply to the identity reviewer.
+   *
+   * Adds your message (and optional `attachments` [{filename, content_base64}], PDF/JPG/PNG up to 10 MB) to the reviewer thread shown in GET /remediate. Owner only.
+   *
+   * `POST /api/uploadposts/phone-numbers/{number_id}/remediate/reply`
+   * @param {ReplyPhoneNumberKycReviewerOptions} options
+   * @returns {Promise<Object>}
+   */
+  async replyPhoneNumberKycReviewer(options = {}) {
+    return this._op('replyPhoneNumberKycReviewer', options);
+  }
+
+  /**
+   * List shareable KYC links.
+   *
+   * Your KYC links, newest first, with their status and the number each one bought. Tokens are never returned. Owner only.
+   *
+   * `GET /api/uploadposts/phone-numbers/kyc/share`
+   * @param {ListPhoneNumberKycLinksOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPhoneNumberKycLinks(options = {}) {
+    return this._op('listPhoneNumberKycLinks', options);
+  }
+
+  /**
+   * Shareable KYC link for an end user.
+   *
+   * White-label hosted page (no login, single use, 7 days) where your end user fills in the identity details and documents for one number and accepts the phone-number terms. Optional `branding` (`company_name`, `logo_url` https, `brand_color` #RRGGBB) and `language` (en, es, pt-BR); after submitting, the page sends them to `redirect_url` (https) with `?kyc=submitted&country=XX`. The purchase is billed to YOUR account (paid plan checked now and on submit: 402 `phone_numbers_paid_plan_required`). Send your end user `url`; keep `id` to list or revoke it (the token is not shown again). At most 20 active links (409 `phone_kyc_links_limit`). Owner only.
+   *
+   * `POST /api/uploadposts/phone-numbers/kyc/share`
+   * @param {CreatePhoneNumberKycLinkOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createPhoneNumberKycLink(options = {}) {
+    return this._op('createPhoneNumberKycLink', options);
+  }
+
+  /**
+   * Revoke a shareable KYC link.
+   *
+   * The link stops working at once: the hosted page answers 410 `phone_kyc_link_revoked`. A link already used cannot be revoked (release the number instead). Owner only.
+   *
+   * `DELETE /api/uploadposts/phone-numbers/kyc/share/{link_id}`
+   * @param {RevokePhoneNumberKycLinkOptions} options
+   * @returns {Promise<Object>}
+   */
+  async revokePhoneNumberKycLink(options = {}) {
+    return this._op('revokePhoneNumberKycLink', options);
   }
 
   // </openapi:methods>
@@ -8668,6 +8746,12 @@ UploadPost.OPENAPI_OPERATIONS = {
   preparePhoneNumberWhatsapp: ["POST", "/uploadposts/phone-numbers/{number_id}/whatsapp/prepare", {"b": ["language"]}],
   getPhoneNumberPortOutInfo: ["GET", "/uploadposts/phone-numbers/{number_id}/port-out", {}],
   getPhoneNumbersUsage: ["GET", "/uploadposts/phone-numbers/usage", {"q": ["from", "to"]}],
+  getPhoneNumberKycRemediation: ["GET", "/uploadposts/phone-numbers/{number_id}/remediate", {}],
+  remediatePhoneNumberKyc: ["POST", "/uploadposts/phone-numbers/{number_id}/remediate", {"b": ["values", "documents", "end_user", "phone_number"]}],
+  replyPhoneNumberKycReviewer: ["POST", "/uploadposts/phone-numbers/{number_id}/remediate/reply", {"b": ["text", "attachments"]}],
+  listPhoneNumberKycLinks: ["GET", "/uploadposts/phone-numbers/kyc/share", {}],
+  createPhoneNumberKycLink: ["POST", "/uploadposts/phone-numbers/kyc/share", {"b": ["profile_username", "country", "number_type", "phone_number", "branding", "redirect_url", "language"]}],
+  revokePhoneNumberKycLink: ["DELETE", "/uploadposts/phone-numbers/kyc/share/{link_id}", {}],
 };
 // </openapi:operations>
 

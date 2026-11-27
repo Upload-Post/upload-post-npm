@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.28.0
+
+Phone numbers: fix a declined identity review without paying again, and
+shareable KYC links for your customers. Only additions: no existing method
+changes its name, arguments or result. Until phone numbers are available for
+your account, the API answers `403 phone_numbers_not_available`.
+
+### Added
+
+- `getPhoneNumberKycRemediation` (what the identity review declined, `needs_fix`,
+  the fields to send again and the reviewer thread), `remediatePhoneNumberKyc`
+  (send only the corrections; never charges again; `phoneNumber` when the number
+  is gone, 409 `phone_number_unavailable` with `keeps_payment: true`) and
+  `replyPhoneNumberKycReviewer` (message and attachments to the reviewer).
+- `createPhoneNumberKycLink` (white-label hosted page, single use, 7 days:
+  `branding`, `redirectUrl`, `language`; the purchase is billed to your account),
+  `listPhoneNumberKycLinks` and `revokePhoneNumberKycLink`.
+- Webhook events (opt-in): `phone_number_kyc_comment` (`comment`) and
+  `phone_number_kyc_resubmitted` (`order`), in `PhoneNumberWebhookEvent`, the
+  webhook subscription event types and `PhoneNumberWebhookPayload`.
+- README: "Fix a declined identity review" and "Let your customers verify their
+  identity with a link".
+
+### Changed
+
+- A declined identity review no longer refunds at once: `regulatory_declined`
+  keeps the payment and pauses the monthly charge; fix it with
+  `remediatePhoneNumberKyc`. Not fixed within 30 days, or released, the purchase is
+  cancelled and refunded. The docs of `submitPhoneNumberKyc`, `releasePhoneNumber`,
+  the README and the webhook types say so.
+
 ## 2.27.0
 
 Phone numbers: buy a number inside Upload-Post and use it for WhatsApp, SMS and

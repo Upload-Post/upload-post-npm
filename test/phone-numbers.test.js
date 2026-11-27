@@ -41,6 +41,8 @@ describe('phone numbers', () => {
       'getPhoneNumberKycFields', 'submitPhoneNumberKyc', 'listPhoneNumbers', 'getPhoneNumber', 'releasePhoneNumber',
       'updatePhoneNumberVoice', 'sendPhoneNumberSms', 'listPhoneNumberMessages', 'listPhoneNumberCalls',
       'listPhoneNumberCodes', 'preparePhoneNumberWhatsapp', 'getPhoneNumberPortOutInfo', 'getPhoneNumbersUsage',
+      'getPhoneNumberKycRemediation', 'remediatePhoneNumberKyc', 'replyPhoneNumberKycReviewer',
+      'createPhoneNumberKycLink', 'listPhoneNumberKycLinks', 'revokePhoneNumberKycLink',
     ]) {
       assert.equal(typeof UploadPost.prototype[name], 'function', name);
       assert.ok(!UploadPost.OPENAPI_OPERATIONS[name][2].na, `${name} is marked not generally available`);
@@ -121,7 +123,8 @@ describe('phone numbers', () => {
 
   test('the phone webhook events can be subscribed', async () => {
     const events = ['sms_received', 'call_received', 'voicemail_received', 'phone_number_activated',
-      'phone_number_declined', 'phone_number_released', 'phone_number_port_out'];
+      'phone_number_declined', 'phone_number_released', 'phone_number_port_out',
+      'phone_number_kyc_comment', 'phone_number_kyc_resubmitted'];
     await client().updateNotificationConfig({ webhookUrl: 'https://example.com/h', webhookEvents: events, channels: { webhook: true } });
     assert.deepEqual(body().webhook_events, events);
     const union = dts.split('export type PhoneNumberWebhookEvent =')[1].split(';')[0];
@@ -131,6 +134,86 @@ describe('phone numbers', () => {
       assert.ok(subscription.includes(`"${event}"`), `createWebhookSubscription events lack ${event}`);
     }
     assert.match(dts, /\| 'comment_received'\n {4}\| PhoneNumberWebhookEvent;/);
+    const payload = dts.split('export interface PhoneNumberWebhookPayload {')[1].split('\n  }')[0];
+    assert.match(payload, /\n {4}comment\?: \{ id\?: string; from\?: 'reviewer' \| 'you'; body\?: string;/);
+    assert.match(payload, /\n {4}order\?: 'same_order' \| 'already_ordered' \| 'new_order' \| 'new_order_other_number'/);
+    const src = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+    assert.ok(src.includes('phone_number_kyc_comment, phone_number_kyc_resubmitted). `dm_received`'));
+  });
+
+  test('a declined review: read it, send only the corrections, answer the reviewer', async () => {
+    await client().getPhoneNumberKycRemediation({ numberId: 'pn_1' });
+    assert.equal(sent[0].method, 'get');
+    assert.equal(sent[0].url, `${BASE}/pn_1/remediate`);
+    assert.equal(sent[0].data, undefined);
+
+    const documents = { req_id: { filename: 'id.pdf', content_base64: 'JVBERg==' } };
+    await client().remediatePhoneNumberKyc({ numberId: 'pn_1', values: { req_tax: 'DE2' }, documents, phoneNumber: '+4930123' });
+    assert.equal(sent[1].method, 'post');
+    assert.equal(sent[1].url, `${BASE}/pn_1/remediate`);
+    assert.deepEqual(body(1), { values: { req_tax: 'DE2' }, documents, phone_number: '+4930123' });
+
+    await client().remediatePhoneNumberKyc({ numberId: 'pn_1', endUser });
+    assert.deepEqual(body(2), { end_user: endUser });
+
+    const attachments = [{ filename: 'id.png', content_base64: 'iVBORw==' }];
+    await client().replyPhoneNumberKycReviewer({ numberId: 'pn_1', text: 'New ID attached', attachments });
+    assert.equal(sent[3].method, 'post');
+    assert.equal(sent[3].url, `${BASE}/pn_1/remediate/reply`);
+    assert.deepEqual(body(3), { text: 'New ID attached', attachments });
+    assert.match(dts, /export interface ReplyPhoneNumberKycReviewerOptions extends ApiParams \{[^}]*\n {4}text: string;/);
+  });
+
+  test('shareable KYC links: create with branding and redirect, list, revoke', async () => {
+    const branding = { company_name: 'Acme', logo_url: 'https://example.com/l.png', brand_color: '#4F46E5' };
+    await client().createPhoneNumberKycLink({
+      profileUsername: 'client-a', country: 'ES', numberType: 'local', branding,
+      redirectUrl: 'https://example.com/done', language: 'es',
+    });
+    assert.equal(sent[0].method, 'post');
+    assert.equal(sent[0].url, `${BASE}/kyc/share`);
+    assert.deepEqual(body(0), {
+      profile_username: 'client-a', country: 'ES', number_type: 'local', branding,
+      redirect_url: 'https://example.com/done', language: 'es',
+    });
+    assert.equal(sent[0].headers.Authorization, 'Apikey k');
+    const options = dts.split('export interface CreatePhoneNumberKycLinkOptions extends ApiParams {')[1].split('\n  }')[0];
+    for (const field of ['profileUsername: string;', 'country: string;', 'redirectUrl: string;']) {
+      assert.ok(options.includes(`\n    ${field}`), field);
+    }
+
+    await client().listPhoneNumberKycLinks();
+    assert.equal(sent[1].method, 'get');
+    assert.equal(sent[1].url, `${BASE}/kyc/share`);
+
+    await client().revokePhoneNumberKycLink({ linkId: 'kl_1' });
+    assert.equal(sent[2].method, 'delete');
+    assert.equal(sent[2].url, `${BASE}/kyc/share/kl_1`);
+    assert.equal(sent[2].data, undefined);
+    await assert.rejects(() => client().revokePhoneNumberKycLink({}), /link_id is required/);
+    assert.equal(sent.length, 3);
+  });
+
+  test('the hosted KYC page endpoints are not SDK methods', () => {
+    for (const [name, [, route]] of Object.entries(UploadPost.OPENAPI_OPERATIONS)) {
+      assert.ok(!route.includes('phone-kyc'), name);
+    }
+  });
+
+  test('a declined review keeps the payment: no text says it is refunded at once', () => {
+    assert.ok(!/declined = refunded/i.test(shipped));
+    assert.ok(!/declined[^.\n]{0,40}refunded at once/i.test(shipped.replace('no longer refunds at once', '')));
+    const src = fs.readFileSync(new URL('../index.js', import.meta.url), 'utf8');
+    const doc = (name) => src.split(`  async ${name}(options`)[0].split('/**').pop();
+    assert.match(doc('submitPhoneNumberKyc'), /the payment is kept, the monthly charge paused; fix it with POST .*remediate \(not fixed in 30 days, or released = refunded\)/);
+    assert.match(doc('remediatePhoneNumberKyc'), /Never charges again/);
+    assert.match(doc('remediatePhoneNumberKyc'), /Not fixed within 30 days of the decline = cancelled and refunded/);
+    assert.match(doc('releasePhoneNumber'), /declined \(`regulatory_declined`\) cancels the purchase and refunds it/);
+    assert.match(doc('createPhoneNumberKycLink'), /billed to YOUR account/);
+    const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    assert.match(readme, /#### Fix a declined identity review\n\nA declined review does not refund at once/);
+    assert.match(readme, /#### Let your customers verify their identity with a link/);
+    assert.match(readme, /purchase is billed to \*\*your\*\* account/);
   });
 
   test('purchase and KYC docs explain pending_payment; limits are integers', () => {

@@ -1474,7 +1474,9 @@ declare module 'upload-post' {
     | 'phone_number_activated'
     | 'phone_number_declined'
     | 'phone_number_released'
-    | 'phone_number_port_out';
+    | 'phone_number_port_out'
+    | 'phone_number_kyc_comment'
+    | 'phone_number_kyc_resubmitted';
 
   /** Body of a phone number webhook. */
   export interface PhoneNumberWebhookPayload {
@@ -1493,8 +1495,12 @@ declare module 'upload-post' {
     call?: Record<string, any>;
     /** `phone_number_*`: the number (same shape as `getPhoneNumber`) */
     number?: Record<string, any>;
-    /** `phone_number_declined` / `phone_number_released`: why (`customer`, `subscription_deleted_grace_ended`...) */
+    /** `phone_number_declined` / `phone_number_released`: why (`customer`, `subscription_deleted_grace_ended`...). A declined number keeps its payment (monthly charge paused): fix it with `remediatePhoneNumberKyc`; not fixed in 30 days, or released, = cancelled and refunded */
     reason?: string;
+    /** `phone_number_kyc_comment`: what the identity reviewer wrote (one event per comment; same shape as the `comments` of `getPhoneNumberKycRemediation`) */
+    comment?: { id?: string; from?: 'reviewer' | 'you'; body?: string; created_at?: string; [key: string]: any };
+    /** `phone_number_kyc_resubmitted`: what happened to the order (`same_order`, `already_ordered`, `new_order` of the same number, `new_order_other_number`) */
+    order?: 'same_order' | 'already_ordered' | 'new_order' | 'new_order_other_number' | (string & {});
     /** `phone_number_port_out`: status of the port-out */
     port_out_status?: string;
     [key: string]: any;
@@ -3407,7 +3413,7 @@ declare module 'upload-post' {
     /** Public https URL. */
     url: string;
     /** Event names. youtube_video_* only while YouTube push is on and post_approval_* only while post approvals are on; otherwise 400 invalid_events with allowed_events. */
-    events: ("upload_completed" | "social_account_connected" | "social_account_disconnected" | "social_account_reauth_required" | "dm_received" | "comment_received" | "review_received" | "review_updated" | "customer_media_received" | "listing_google_update" | "listing_duplicate" | "listing_control_changed" | "telegram_update" | "post_analytics_updated" | "youtube_video_published" | "youtube_video_updated" | "post_approval_requested" | "post_approved" | "post_rejected" | "post_approval_expired" | "linkedin_page_activity" | "sms_received" | "call_received" | "voicemail_received" | "phone_number_activated" | "phone_number_declined" | "phone_number_released" | "phone_number_port_out" | (string & {}))[];
+    events: ("upload_completed" | "social_account_connected" | "social_account_disconnected" | "social_account_reauth_required" | "dm_received" | "comment_received" | "review_received" | "review_updated" | "customer_media_received" | "listing_google_update" | "listing_duplicate" | "listing_control_changed" | "telegram_update" | "post_analytics_updated" | "youtube_video_published" | "youtube_video_updated" | "post_approval_requested" | "post_approved" | "post_rejected" | "post_approval_expired" | "linkedin_page_activity" | "sms_received" | "call_received" | "voicemail_received" | "phone_number_activated" | "phone_number_declined" | "phone_number_released" | "phone_number_port_out" | "phone_number_kyc_comment" | "phone_number_kyc_resubmitted" | (string & {}))[];
     /** Only events of this profile. */
     profileUsername?: string;
     source?: string;
@@ -6055,6 +6061,105 @@ declare module 'upload-post' {
     total?: number;
     today?: number;
     daily_cap?: number;
+  }
+
+  /** Options of `getPhoneNumberKycRemediation` (`GET /api/uploadposts/phone-numbers/{number_id}/remediate`). Any other API field is sent as well. */
+  export interface GetPhoneNumberKycRemediationOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+  }
+
+  /** Answer of `getPhoneNumberKycRemediation`. */
+  export interface GetPhoneNumberKycRemediationResponse extends ApiResponse {
+    success?: boolean;
+    phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
+    group_status?: string;
+    decline_reason?: string;
+    reasons?: string[];
+    requirements?: ({ requirement_id?: string; label?: string; kind?: "text" | "date" | "address" | "file"; description?: string; example?: string; status?: "approved" | "unapproved" | "pending-approval" | "declined" | "expired"; needs_fix?: boolean; [key: string]: any })[];
+    fields?: { end_user?: (Record<string, any>)[]; requirements?: ({ requirement_id?: string; label?: string; kind?: "text" | "date" | "address" | "file"; description?: string; example?: string; status?: "approved" | "unapproved" | "pending-approval" | "declined" | "expired"; needs_fix?: boolean; [key: string]: any })[]; [key: string]: any };
+    comments?: ({ id?: string; body?: string; from?: "reviewer" | "you"; record?: "requirement_group" | "sub_number_order"; created_at?: string; read?: boolean; [key: string]: any })[];
+  }
+
+  /** Options of `remediatePhoneNumberKyc` (`POST /api/uploadposts/phone-numbers/{number_id}/remediate`). Any other API field is sent as well. */
+  export interface RemediatePhoneNumberKycOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    values?: Record<string, any>;
+    documents?: Record<string, any>;
+    /** Who uses the number (required by the carrier for every purchase). Stored encrypted. */
+    endUser?: { type: "individual" | "business" | (string & {}); first_name: string; last_name: string; business_name?: string; phone: string; email?: string; address: { street_address: string; extended_address?: string; locality: string; administrative_area?: string; postal_code: string; country_code: string; [key: string]: any }; [key: string]: any };
+    /** Only when the original number is no longer available. */
+    phoneNumber?: string;
+  }
+
+  /** Answer of `remediatePhoneNumberKyc`. */
+  export interface RemediatePhoneNumberKycResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+    order?: "same_order" | "already_ordered" | "new_order" | "new_order_other_number";
+    phone_number?: { id?: string; phone_number?: string; country?: string; number_type?: "local" | "mobile" | "national"; features?: string[]; status?: "pending_payment" | "pending_regulatory" | "active" | "regulatory_declined" | "released" | "failed" | "ported_out"; profile_username?: string; monthly_cents?: number; currency?: string; billing_interval?: "month" | "year"; purchase_intent_id?: string; voice?: { forward_to?: string; voicemail_enabled?: boolean; voicemail_greeting?: string; recording_enabled?: boolean; transcription_enabled?: boolean; transcription_language?: "en" | "es" | "pt" | "fr" | "de" | "it"; [key: string]: any }; whatsapp?: { verify_until?: string; [key: string]: any }; sms_send?: boolean; emergency_calls?: boolean; suspended?: boolean; suspended_reason?: string; abuse_review?: boolean; created_at?: string; activated_at?: string; released_at?: string; release_scheduled_at?: string; decline_reason?: string; failure_reason?: string; port_out?: { status?: string; updated_at?: string; [key: string]: any }; [key: string]: any };
+  }
+
+  /** Options of `replyPhoneNumberKycReviewer` (`POST /api/uploadposts/phone-numbers/{number_id}/remediate/reply`). Any other API field is sent as well. */
+  export interface ReplyPhoneNumberKycReviewerOptions extends ApiParams {
+    /** Upload-Post id of the number (`pn_...`). */
+    numberId: string;
+    text: string;
+    attachments?: ({ filename?: string; content_base64?: string; [key: string]: any })[];
+  }
+
+  /** Answer of `replyPhoneNumberKycReviewer`. */
+  export interface ReplyPhoneNumberKycReviewerResponse extends ApiResponse {
+    success?: boolean;
+    comment?: { id?: string; body?: string; from?: "reviewer" | "you"; record?: "requirement_group" | "sub_number_order"; created_at?: string; read?: boolean; [key: string]: any };
+    attachments?: string[];
+  }
+
+  /** Options of `listPhoneNumberKycLinks` (`GET /api/uploadposts/phone-numbers/kyc/share`). Any other API field is sent as well. */
+  export interface ListPhoneNumberKycLinksOptions extends ApiParams {
+  }
+
+  /** Answer of `listPhoneNumberKycLinks`. */
+  export interface ListPhoneNumberKycLinksResponse extends ApiResponse {
+    success?: boolean;
+    links?: ({ id?: string; profile_username?: string; country?: string; number_type?: "local" | "mobile" | "national"; phone_number?: string; status?: "active" | "used" | "expired" | "revoked"; created_at?: string; expires_at?: string; used_at?: string; revoked_at?: string; number_id?: string; [key: string]: any })[];
+  }
+
+  /** Options of `createPhoneNumberKycLink` (`POST /api/uploadposts/phone-numbers/kyc/share`). Any other API field is sent as well. */
+  export interface CreatePhoneNumberKycLinkOptions extends ApiParams {
+    profileUsername: string;
+    country: string;
+    numberType: "local" | "mobile" | "national" | (string & {});
+    /** Optional: a number from GET /available. */
+    phoneNumber?: string;
+    branding?: { company_name?: string; logo_url?: string; brand_color?: string; [key: string]: any };
+    /** https only. */
+    redirectUrl: string;
+    language?: "en" | "es" | "pt-BR" | (string & {});
+  }
+
+  /** Answer of `createPhoneNumberKycLink`. */
+  export interface CreatePhoneNumberKycLinkResponse extends ApiResponse {
+    success?: boolean;
+    url?: string;
+    token?: string;
+    expires_at?: string;
+    /** Link id for GET/DELETE (not the token). */
+    id?: string;
+  }
+
+  /** Options of `revokePhoneNumberKycLink` (`DELETE /api/uploadposts/phone-numbers/kyc/share/{link_id}`). Any other API field is sent as well. */
+  export interface RevokePhoneNumberKycLinkOptions extends ApiParams {
+    /** `id` of the link (`kl_...`). */
+    linkId: string;
+  }
+
+  /** Answer of `revokePhoneNumberKycLink`. */
+  export interface RevokePhoneNumberKycLinkResponse extends ApiResponse {
+    success?: boolean;
+    /** A shareable KYC link as its owner sees it (the token is never returned again). */
+    link?: { id?: string; profile_username?: string; country?: string; number_type?: "local" | "mobile" | "national"; phone_number?: string; status?: "active" | "used" | "expired" | "revoked"; created_at?: string; expires_at?: string; used_at?: string; revoked_at?: string; number_id?: string; [key: string]: any };
   }
 
   // </openapi:types>
@@ -10215,7 +10320,7 @@ declare module 'upload-post' {
     /**
      * Send identity documents and buy.
      *
-     * Same body as the purchase plus `values` (requirement_id -> text, for `text`/`date` requirements) and `documents` (requirement_id -> `{filename, content_base64}`: PDF, JPG or PNG up to 10 MB, base64; sent to the carrier, not kept by Upload-Post). Buys the number: 202 `pending_regulatory` until approved (declined = refunded, `phone_number_declined` webhook) or `pending_payment` (paid; our carrier is confirming the order: within about 15 minutes it ends `active`, `phone_number_activated` webhook, or `failed` with the charge refunded; poll GET /uploadposts/phone-numbers/{number_id}). Repeating the same `purchase_intent_id` returns the same number. API key only.
+     * Same body as the purchase plus `values` (requirement_id -> text) and `documents` (requirement_id -> `{filename, content_base64}`: PDF, JPG or PNG up to 10 MB, base64; sent to the carrier, not kept by Upload-Post). 202 `pending_regulatory` until approved, or `pending_payment` (paid; our carrier is confirming the order: within about 15 minutes it ends `active` or `failed` and refunded). Declined = `regulatory_declined` (`phone_number_declined` webhook): the payment is kept, the monthly charge paused; fix it with POST .../{number_id}/remediate (not fixed in 30 days, or released = refunded). Repeating the same `purchase_intent_id` returns the same number. API key only.
      *
      * `POST /api/uploadposts/phone-numbers/kyc`
      */
@@ -10242,7 +10347,7 @@ declare module 'upload-post' {
     /**
      * Release a phone number.
      *
-     * Final: WhatsApp and anything else using the number stop working and the carrier may give it to someone else later. Needs `confirm=true` (query or JSON body). The monthly charge stops (no proration).
+     * Final: WhatsApp and anything else using the number stop working and the carrier may give it to someone else later. Needs `confirm=true` (query or JSON body). The monthly charge stops (no proration). Releasing a number whose identity review was declined (`regulatory_declined`) cancels the purchase and refunds it.
      *
      * `DELETE /api/uploadposts/phone-numbers/{number_id}`
      */
@@ -10319,6 +10424,60 @@ declare module 'upload-post' {
      * `GET /api/uploadposts/phone-numbers/usage`
      */
     getPhoneNumbersUsage(options?: GetPhoneNumbersUsageOptions): Promise<GetPhoneNumbersUsageResponse>;
+
+    /**
+     * Why the identity review declined a number.
+     *
+     * Status of the carrier review, which requirements were declined (`needs_fix`), the fields to send again (same shape as GET /kyc) and the reviewer thread. A declined number keeps its payment: fix it with POST, no second charge. Owner only.
+     *
+     * `GET /api/uploadposts/phone-numbers/{number_id}/remediate`
+     */
+    getPhoneNumberKycRemediation(options: GetPhoneNumberKycRemediationOptions): Promise<GetPhoneNumberKycRemediationResponse>;
+
+    /**
+     * Fix a declined identity review.
+     *
+     * Send ONLY what was declined (`needs_fix` in GET .../remediate): `values` (requirement_id -> text), `documents` (requirement_id -> `{filename, content_base64}`, PDF/JPG/PNG up to 10 MB, base64) and/or `end_user` (a new address). The review is submitted again: back to `pending_regulatory` (`phone_number_kyc_resubmitted` webhook); once approved, `active` and the monthly charge resumes (no new proration). Never charges again. Number gone: 409 `phone_number_unavailable` with `keeps_payment: true`; send `phone_number` = another available number of the same country and type, no higher price. Not fixed within 30 days of the decline = cancelled and refunded. Owner only.
+     *
+     * `POST /api/uploadposts/phone-numbers/{number_id}/remediate`
+     */
+    remediatePhoneNumberKyc(options: RemediatePhoneNumberKycOptions): Promise<RemediatePhoneNumberKycResponse>;
+
+    /**
+     * Reply to the identity reviewer.
+     *
+     * Adds your message (and optional `attachments` [{filename, content_base64}], PDF/JPG/PNG up to 10 MB) to the reviewer thread shown in GET /remediate. Owner only.
+     *
+     * `POST /api/uploadposts/phone-numbers/{number_id}/remediate/reply`
+     */
+    replyPhoneNumberKycReviewer(options: ReplyPhoneNumberKycReviewerOptions): Promise<ReplyPhoneNumberKycReviewerResponse>;
+
+    /**
+     * List shareable KYC links.
+     *
+     * Your KYC links, newest first, with their status and the number each one bought. Tokens are never returned. Owner only.
+     *
+     * `GET /api/uploadposts/phone-numbers/kyc/share`
+     */
+    listPhoneNumberKycLinks(options?: ListPhoneNumberKycLinksOptions): Promise<ListPhoneNumberKycLinksResponse>;
+
+    /**
+     * Shareable KYC link for an end user.
+     *
+     * White-label hosted page (no login, single use, 7 days) where your end user fills in the identity details and documents for one number and accepts the phone-number terms. Optional `branding` (`company_name`, `logo_url` https, `brand_color` #RRGGBB) and `language` (en, es, pt-BR); after submitting, the page sends them to `redirect_url` (https) with `?kyc=submitted&country=XX`. The purchase is billed to YOUR account (paid plan checked now and on submit: 402 `phone_numbers_paid_plan_required`). Send your end user `url`; keep `id` to list or revoke it (the token is not shown again). At most 20 active links (409 `phone_kyc_links_limit`). Owner only.
+     *
+     * `POST /api/uploadposts/phone-numbers/kyc/share`
+     */
+    createPhoneNumberKycLink(options: CreatePhoneNumberKycLinkOptions): Promise<CreatePhoneNumberKycLinkResponse>;
+
+    /**
+     * Revoke a shareable KYC link.
+     *
+     * The link stops working at once: the hosted page answers 410 `phone_kyc_link_revoked`. A link already used cannot be revoked (release the number instead). Owner only.
+     *
+     * `DELETE /api/uploadposts/phone-numbers/kyc/share/{link_id}`
+     */
+    revokePhoneNumberKycLink(options: RevokePhoneNumberKycLinkOptions): Promise<RevokePhoneNumberKycLinkResponse>;
 
     // </openapi:methods>
 
