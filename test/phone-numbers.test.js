@@ -146,7 +146,11 @@ describe('phone numbers', () => {
     }
   });
 
-  for (const marker of ['Telnyx', 'telnyx', 'PHONE_NUMBERS_', 'TELNYX_', 'UPLOADPOSTS_PHONE', '_ALLOWLIST']) {
+  test('the shipped files never name the carrier', () => {
+    assert.ok(!/tel[n]yx/i.test(shipped));
+  });
+
+  for (const marker of ['PHONE_NUMBERS_', 'UPLOADPOSTS_PHONE', '_ALLOWLIST']) {
     test(`the shipped files do not mention ${marker}`, () => {
       assert.ok(!shipped.includes(marker), marker);
     });
