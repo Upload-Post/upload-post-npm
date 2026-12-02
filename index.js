@@ -9008,6 +9008,410 @@ export class UploadPost {
     return this._op('revokePhoneNumberKycLink', options);
   }
 
+  // ---- Pinterest Ads ----
+  /**
+   * Start connecting a Pinterest ad account.
+   *
+   * Returns `authorize_url`, Pinterest's authorization page for Upload-Post's Pinterest app with the ads permissions (`ads:read`, `ads:write`, `billing:read`, `biz_access:read`, `biz_access:write`, `catalogs:read`, `user_accounts:read`, `pins:read`, `boards:read`). The user approves it on Pinterest and is sent back to the Upload-Post dashboard, which finishes the connection. This authorization is separate from the Pinterest connection used to publish: that one, its permissions and its token never change. Spend always runs on the customer's own Pinterest ad account: Upload-Post never charges it.
+   *
+   * `POST /api/uploadposts/ads/pinterest/connect`
+   * @param {StartPinterestAdsConnectionOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async startPinterestAdsConnection(options = {}) {
+    return this._op('startPinterestAdsConnection', options);
+  }
+
+  /**
+   * List the ad accounts an ads authorization reaches.
+   *
+   * The Pinterest ad accounts the user who authorized can use (own ones and shared through Business Access), with `connected` for the ones already connected. `grant_id` comes from the connection's return.
+   *
+   * `GET /api/uploadposts/ads/pinterest/grants/{grant_id}/ad-accounts`
+   * @param {ListPinterestAdsGrantAccountsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listPinterestAdsGrantAccounts(options = {}) {
+    return this._op('listPinterestAdsGrantAccounts', options);
+  }
+
+  /**
+   * List connected Pinterest ad accounts.
+   *
+   * The connected ad accounts with their linked profiles and the scopes their authorization granted. Read from Upload-Post only (no Pinterest call).
+   *
+   * `GET /api/uploadposts/ads/pinterest/accounts`
+   * @param {ListPinterestAdsAccountsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPinterestAdsAccounts(options = {}) {
+    return this._op('listPinterestAdsAccounts', options);
+  }
+
+  /**
+   * Connect one Pinterest ad account.
+   *
+   * Connects one ad account an ads authorization reaches (see the grant listing).
+   *
+   * `POST /api/uploadposts/ads/pinterest/accounts`
+   * @param {ConnectPinterestAdsAccountOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async connectPinterestAdsAccount(options = {}) {
+    return this._op('connectPinterestAdsAccount', options);
+  }
+
+  /**
+   * Disconnect a Pinterest ad account.
+   *
+   * Removes the ad account from Upload-Post and unlinks it from every profile; with `profile_username` only that profile is unlinked. Campaigns keep running in Pinterest Ads. The Pinterest publishing connection is not touched.
+   *
+   * `DELETE /api/uploadposts/ads/pinterest/accounts/{ad_account_id}`
+   * @param {DisconnectPinterestAdsAccountOptions} options
+   * @returns {Promise<Object>}
+   */
+  async disconnectPinterestAdsAccount(options = {}) {
+    return this._op('disconnectPinterestAdsAccount', options);
+  }
+
+  /**
+   * Get the Pinterest ad account.
+   *
+   * Live details of the resolved ad account (name, currency, country, owner, your permissions) plus its scopes.
+   *
+   * `GET /api/uploadposts/ads/pinterest/account`
+   * @param {GetPinterestAdsAccountOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getPinterestAdsAccount(options = {}) {
+    return this._op('getPinterestAdsAccount', options);
+  }
+
+  /**
+   * List Pinterest campaigns.
+   *
+   * The ad account's campaigns as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.
+   *
+   * `GET /api/uploadposts/ads/pinterest/campaigns`
+   * @param {ListPinterestCampaignsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPinterestCampaigns(options = {}) {
+    return this._op('listPinterestCampaigns', options);
+  }
+
+  /**
+   * Create Pinterest campaigns.
+   *
+   * Creates one campaign (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.
+   *
+   * `POST /api/uploadposts/ads/pinterest/campaigns`
+   * @param {CreatePinterestCampaignsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async createPinterestCampaigns(options = {}) {
+    return this._op('createPinterestCampaigns', options);
+  }
+
+  /**
+   * Edit a Pinterest campaign.
+   *
+   * Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.
+   *
+   * `PATCH /api/uploadposts/ads/pinterest/campaigns/{campaign_id}`
+   * @param {UpdatePinterestCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updatePinterestCampaign(options = {}) {
+    return this._op('updatePinterestCampaign', options);
+  }
+
+  /**
+   * Pause a Pinterest campaign.
+   *
+   * Sets the campaign to `PAUSED` in Pinterest.
+   *
+   * `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/pause`
+   * @param {PausePinterestCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pausePinterestCampaign(options = {}) {
+    return this._op('pausePinterestCampaign', options);
+  }
+
+  /**
+   * Resume a Pinterest campaign.
+   *
+   * Sets the campaign to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.
+   *
+   * `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/resume`
+   * @param {ResumePinterestCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumePinterestCampaign(options = {}) {
+    return this._op('resumePinterestCampaign', options);
+  }
+
+  /**
+   * Archive a Pinterest campaign.
+   *
+   * Sets the campaign to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.
+   *
+   * `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/archive`
+   * @param {ArchivePinterestCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async archivePinterestCampaign(options = {}) {
+    return this._op('archivePinterestCampaign', options);
+  }
+
+  /**
+   * List Pinterest ad groups.
+   *
+   * The ad account's ad groups as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.
+   *
+   * `GET /api/uploadposts/ads/pinterest/ad-groups`
+   * @param {ListPinterestAdGroupsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPinterestAdGroups(options = {}) {
+    return this._op('listPinterestAdGroups', options);
+  }
+
+  /**
+   * Create Pinterest ad groups.
+   *
+   * Creates one ad group (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ad-groups`
+   * @param {CreatePinterestAdGroupsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async createPinterestAdGroups(options = {}) {
+    return this._op('createPinterestAdGroups', options);
+  }
+
+  /**
+   * Edit a Pinterest ad group.
+   *
+   * Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.
+   *
+   * `PATCH /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}`
+   * @param {UpdatePinterestAdGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updatePinterestAdGroup(options = {}) {
+    return this._op('updatePinterestAdGroup', options);
+  }
+
+  /**
+   * Pause a Pinterest ad group.
+   *
+   * Sets the ad group to `PAUSED` in Pinterest.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/pause`
+   * @param {PausePinterestAdGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pausePinterestAdGroup(options = {}) {
+    return this._op('pausePinterestAdGroup', options);
+  }
+
+  /**
+   * Resume a Pinterest ad group.
+   *
+   * Sets the ad group to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/resume`
+   * @param {ResumePinterestAdGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumePinterestAdGroup(options = {}) {
+    return this._op('resumePinterestAdGroup', options);
+  }
+
+  /**
+   * Archive a Pinterest ad group.
+   *
+   * Sets the ad group to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/archive`
+   * @param {ArchivePinterestAdGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async archivePinterestAdGroup(options = {}) {
+    return this._op('archivePinterestAdGroup', options);
+  }
+
+  /**
+   * List Pinterest ads.
+   *
+   * The ad account's ads as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.
+   *
+   * `GET /api/uploadposts/ads/pinterest/ads`
+   * @param {ListPinterestAdsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPinterestAds(options = {}) {
+    return this._op('listPinterestAds', options);
+  }
+
+  /**
+   * Create Pinterest ads.
+   *
+   * Creates one ad (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ads`
+   * @param {CreatePinterestAdsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async createPinterestAds(options = {}) {
+    return this._op('createPinterestAds', options);
+  }
+
+  /**
+   * Edit a Pinterest ad.
+   *
+   * Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.
+   *
+   * `PATCH /api/uploadposts/ads/pinterest/ads/{ad_id}`
+   * @param {UpdatePinterestAdOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updatePinterestAd(options = {}) {
+    return this._op('updatePinterestAd', options);
+  }
+
+  /**
+   * Pause a Pinterest ad.
+   *
+   * Sets the ad to `PAUSED` in Pinterest.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/pause`
+   * @param {PausePinterestAdOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pausePinterestAd(options = {}) {
+    return this._op('pausePinterestAd', options);
+  }
+
+  /**
+   * Resume a Pinterest ad.
+   *
+   * Sets the ad to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/resume`
+   * @param {ResumePinterestAdOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumePinterestAd(options = {}) {
+    return this._op('resumePinterestAd', options);
+  }
+
+  /**
+   * Archive a Pinterest ad.
+   *
+   * Sets the ad to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.
+   *
+   * `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/archive`
+   * @param {ArchivePinterestAdOptions} options
+   * @returns {Promise<Object>}
+   */
+  async archivePinterestAd(options = {}) {
+    return this._op('archivePinterestAd', options);
+  }
+
+  /**
+   * Pinterest Ads metrics.
+   *
+   * Delivery metrics from Pinterest's analytics endpoints. `level`: `account`, `campaign`, `ad_group` or `ad`; `ids` (comma-separated, not for `account`). Dates default to the last 7 days (max 90). `columns` are Pinterest's own column names (default: spend, impressions, clicks, CTR, CPC, CPM, engagements, conversions). Money columns `*_MICRO_DOLLAR` are in micro-currency. Cached per ad account and query for 5 minutes (`refresh=true` skips it); every write through Upload-Post drops the cache.
+   *
+   * `GET /api/uploadposts/ads/pinterest/insights`
+   * @param {GetPinterestAdsInsightsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getPinterestAdsInsights(options = {}) {
+    return this._op('getPinterestAdsInsights', options);
+  }
+
+  /**
+   * List Pins to promote.
+   *
+   * Pins the ad account can promote (`GET /v5/pins?ad_account_id=`), with a thumbnail. Use an `id` as `pin_id` when creating an ad.
+   *
+   * `GET /api/uploadposts/ads/pinterest/pins`
+   * @param {ListPinterestAdsPinsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listPinterestAdsPins(options = {}) {
+    return this._op('listPinterestAdsPins', options);
+  }
+
+  /**
+   * List the Pinterest Ads API operations.
+   *
+   * Every operation the Pinterest Ads gateway accepts (method, route, Pinterest path, scopes, whether it is beta/restricted at Pinterest and available here). No Pinterest call.
+   *
+   * `GET /api/uploadposts/ads/pinterest/api`
+   * @param {DescribePinterestAdsApiOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async describePinterestAdsApi(options = {}) {
+    return this._op('describePinterestAdsApi', options);
+  }
+
+  /**
+   * Pinterest Ads API v5 GET (110 operations).
+   *
+   * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+   *
+   * `GET /api/uploadposts/ads/pinterest/api/{endpoint}`
+   * @param {GetPinterestAdsApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getPinterestAdsApi(options = {}) {
+    return this._op('getPinterestAdsApi', options);
+  }
+
+  /**
+   * Pinterest Ads API v5 POST (59 operations).
+   *
+   * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+   *
+   * `POST /api/uploadposts/ads/pinterest/api/{endpoint}`
+   * @param {PostPinterestAdsApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async postPinterestAdsApi(options = {}) {
+    return this._op('postPinterestAdsApi', options);
+  }
+
+  /**
+   * Pinterest Ads API v5 PATCH (36 operations).
+   *
+   * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+   *
+   * `PATCH /api/uploadposts/ads/pinterest/api/{endpoint}`
+   * @param {PatchPinterestAdsApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async patchPinterestAdsApi(options = {}) {
+    return this._op('patchPinterestAdsApi', options);
+  }
+
+  /**
+   * Pinterest Ads API v5 DELETE (18 operations).
+   *
+   * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+   *
+   * `DELETE /api/uploadposts/ads/pinterest/api/{endpoint}`
+   * @param {DeletePinterestAdsApiOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deletePinterestAdsApi(options = {}) {
+    return this._op('deletePinterestAdsApi', options);
+  }
+
   // </openapi:methods>
 }
 
@@ -9299,6 +9703,37 @@ UploadPost.OPENAPI_OPERATIONS = {
   listPhoneNumberKycLinks: ["GET", "/uploadposts/phone-numbers/kyc/share", {}],
   createPhoneNumberKycLink: ["POST", "/uploadposts/phone-numbers/kyc/share", {"b": ["profile_username", "country", "number_type", "phone_number", "branding", "redirect_url", "language"]}],
   revokePhoneNumberKycLink: ["DELETE", "/uploadposts/phone-numbers/kyc/share/{link_id}", {}],
+  startPinterestAdsConnection: ["POST", "/uploadposts/ads/pinterest/connect", {"b": ["profile_username", "redirect_url"]}],
+  listPinterestAdsGrantAccounts: ["GET", "/uploadposts/ads/pinterest/grants/{grant_id}/ad-accounts", {}],
+  listPinterestAdsAccounts: ["GET", "/uploadposts/ads/pinterest/accounts", {}],
+  connectPinterestAdsAccount: ["POST", "/uploadposts/ads/pinterest/accounts", {"b": ["grant_id", "ad_account_id", "profile_username", "default"]}],
+  disconnectPinterestAdsAccount: ["DELETE", "/uploadposts/ads/pinterest/accounts/{ad_account_id}", {"q": ["profile_username"]}],
+  getPinterestAdsAccount: ["GET", "/uploadposts/ads/pinterest/account", {"q": ["ad_account_id", "profile_username"]}],
+  listPinterestCampaigns: ["GET", "/uploadposts/ads/pinterest/campaigns", {"q": ["ad_account_id", "profile_username", "campaign_ids", "entity_statuses", "page_size", "order", "bookmark"]}],
+  createPinterestCampaigns: ["POST", "/uploadposts/ads/pinterest/campaigns", {"q": ["ad_account_id"], "b": ["items", "profile_username"]}],
+  updatePinterestCampaign: ["PATCH", "/uploadposts/ads/pinterest/campaigns/{campaign_id}", {"q": ["ad_account_id", "profile_username"]}],
+  pausePinterestCampaign: ["POST", "/uploadposts/ads/pinterest/campaigns/{campaign_id}/pause", {"q": ["ad_account_id", "profile_username"]}],
+  resumePinterestCampaign: ["POST", "/uploadposts/ads/pinterest/campaigns/{campaign_id}/resume", {"q": ["ad_account_id", "profile_username"]}],
+  archivePinterestCampaign: ["POST", "/uploadposts/ads/pinterest/campaigns/{campaign_id}/archive", {"q": ["ad_account_id", "profile_username"]}],
+  listPinterestAdGroups: ["GET", "/uploadposts/ads/pinterest/ad-groups", {"q": ["ad_account_id", "profile_username", "campaign_ids", "ad_group_ids", "entity_statuses", "page_size", "order", "bookmark", "translate_interests_to_names"]}],
+  createPinterestAdGroups: ["POST", "/uploadposts/ads/pinterest/ad-groups", {"q": ["ad_account_id"], "b": ["items", "profile_username"]}],
+  updatePinterestAdGroup: ["PATCH", "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}", {"q": ["ad_account_id", "profile_username"]}],
+  pausePinterestAdGroup: ["POST", "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/pause", {"q": ["ad_account_id", "profile_username"]}],
+  resumePinterestAdGroup: ["POST", "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/resume", {"q": ["ad_account_id", "profile_username"]}],
+  archivePinterestAdGroup: ["POST", "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/archive", {"q": ["ad_account_id", "profile_username"]}],
+  listPinterestAds: ["GET", "/uploadposts/ads/pinterest/ads", {"q": ["ad_account_id", "profile_username", "campaign_ids", "ad_group_ids", "ad_ids", "entity_statuses", "page_size", "order", "bookmark"]}],
+  createPinterestAds: ["POST", "/uploadposts/ads/pinterest/ads", {"q": ["ad_account_id"], "b": ["items", "profile_username"]}],
+  updatePinterestAd: ["PATCH", "/uploadposts/ads/pinterest/ads/{ad_id}", {"q": ["ad_account_id", "profile_username"]}],
+  pausePinterestAd: ["POST", "/uploadposts/ads/pinterest/ads/{ad_id}/pause", {"q": ["ad_account_id", "profile_username"]}],
+  resumePinterestAd: ["POST", "/uploadposts/ads/pinterest/ads/{ad_id}/resume", {"q": ["ad_account_id", "profile_username"]}],
+  archivePinterestAd: ["POST", "/uploadposts/ads/pinterest/ads/{ad_id}/archive", {"q": ["ad_account_id", "profile_username"]}],
+  getPinterestAdsInsights: ["GET", "/uploadposts/ads/pinterest/insights", {"q": ["ad_account_id", "profile_username", "level", "ids", "start_date", "end_date", "granularity", "columns", "refresh"]}],
+  listPinterestAdsPins: ["GET", "/uploadposts/ads/pinterest/pins", {"q": ["ad_account_id", "profile_username", "page_size", "bookmark"]}],
+  describePinterestAdsApi: ["GET", "/uploadposts/ads/pinterest/api", {}],
+  getPinterestAdsApi: ["GET", "/uploadposts/ads/pinterest/api/{endpoint}", {"q": ["ad_account_id", "profile_username", "refresh"]}],
+  postPinterestAdsApi: ["POST", "/uploadposts/ads/pinterest/api/{endpoint}", {"q": ["ad_account_id", "profile_username"]}],
+  patchPinterestAdsApi: ["PATCH", "/uploadposts/ads/pinterest/api/{endpoint}", {"q": ["ad_account_id", "profile_username"]}],
+  deletePinterestAdsApi: ["DELETE", "/uploadposts/ads/pinterest/api/{endpoint}", {"q": ["ad_account_id", "profile_username", "confirm"]}],
 };
 // </openapi:operations>
 

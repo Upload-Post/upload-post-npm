@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.30.0
+
+Pinterest Ads: run ads on your own Pinterest ad account (Pinterest charges the
+spend; Upload-Post never does). Only additions: no existing method changes its
+name, arguments or result.
+
+### Added
+
+- 31 methods under "Pinterest Ads": connect the ad account
+  (`startPinterestAdsConnection`, `listPinterestAdsGrantAccounts`,
+  `connectPinterestAdsAccount`, `listPinterestAdsAccounts`,
+  `getPinterestAdsAccount`, `disconnectPinterestAdsAccount`); campaigns, ad
+  groups and ads (`createPinterestCampaigns`, `createPinterestAdGroups`,
+  `createPinterestAds`, one object or `items`, paused unless an item sets a
+  status; `listPinterest*`, `updatePinterest*`, and `pause*`/`resume*`/`archive*`
+  per level); metrics (`getPinterestAdsInsights`); the Pins an ad can promote
+  (`listPinterestAdsPins`); and the gateway to every other Pinterest API v5 ads
+  operation (`describePinterestAdsApi`, `getPinterestAdsApi`,
+  `postPinterestAdsApi`, `patchPinterestAdsApi`, `deletePinterestAdsApi` with
+  `confirm: true`).
+- The ad account is chosen per call with `adAccountId` (sent as the
+  `ad_account_id` query parameter, which the API reads like the
+  `X-Ads-Account-Id` header) or `profileUsername`.
+- README section "Pinterest Ads".
+- codegen/openapi.json gets only the Pinterest Ads paths, its tag and their
+  parameters and schemas from the published spec
+  (docs.upload-post.com/openapi.json), plus the `ad_account_id` and
+  `profile_username` query parameters on the operations that take the
+  `X-Ads-Account-Id` header (the API reads both; the SDK sends no per-operation
+  headers). Nothing else of the newer spec.
+
 ## 2.29.0
 
 TikTok Ads: run ads on your own TikTok ad account (TikTok charges the spend;

@@ -1124,6 +1124,61 @@ is edited through its ad groups (`campaign_without_budget`), and without an age
 range only people aged 18 and over see the ad. Every method is listed under
 "TikTok Ads" in [Everything else in the API](#everything-else-in-the-api).
 
+### Pinterest Ads
+
+Run Pinterest ads on your own Pinterest ad account
+([guide](https://docs.upload-post.com/api/pinterest-ads)). Pinterest charges the
+ad spend to that ad account; Upload-Post never does. Everything is created
+**paused** unless an item sets `status: 'ACTIVE'`. Money is in micro-currency of
+the ad account (1 EUR = 1000000).
+
+Connect the ad account once with `startPinterestAdsConnection` (open the
+returned `authorize_url` in a browser; the Upload-Post dashboard finishes it).
+Connecting ads does not change the profile's Pinterest publishing connection.
+With several ad accounts, pick one per call with `adAccountId`, or send
+`profileUsername` to use only the account linked to that profile.
+
+```javascript
+const ad_account = { adAccountId: '549755885175' };
+
+const { items: [campaign] } = await client.createPinterestCampaigns({
+  ...ad_account, name: 'Spring sale', objective_type: 'AWARENESS',
+  daily_spend_cap: 25000000,                       // 25 EUR a day; then ad groups carry no budget
+});
+const { items: [adGroup] } = await client.createPinterestAdGroups({
+  ...ad_account, campaign_id: campaign.id, name: 'Spain', billable_event: 'IMPRESSION',
+  targeting_spec: { GEO: ['ES'] },
+});
+const { items: pins } = await client.listPinterestAdsPins({ ...ad_account });
+const { items: [ad], errors } = await client.createPinterestAds({
+  ...ad_account, ad_group_id: adGroup.id, pin_id: pins[0].id, creative_type: 'REGULAR',  // VIDEO for a video Pin
+});
+
+// Start it: the ad, its ad group and its campaign must all be ACTIVE.
+await client.resumePinterestCampaign({ ...ad_account, campaignId: campaign.id });
+
+const report = await client.getPinterestAdsInsights({ ...ad_account, level: 'campaign', ids: campaign.id, granularity: 'DAY' });
+```
+
+`createPinterest*` take one object or `items` (up to 30); Pinterest refuses
+some items with a reason, listed in `errors`. Edit with
+`updatePinterestCampaign`, `updatePinterestAdGroup` and `updatePinterestAd`
+(the status only changes if you send it); `pause*`, `resume*` (can start
+spending right away) and `archive*` (cannot be undone) per level. Lists take
+Pinterest's filters (`entityStatuses`, `campaignIds`, `adGroupIds`, `adIds`,
+`pageSize`, `bookmark`).
+
+Everything else of Pinterest API v5 for ads (audiences, customer lists,
+keywords, conversion tags, targeting values, reports...) goes through the
+gateway: `describePinterestAdsApi` lists the operations, and
+`getPinterestAdsApi`, `postPinterestAdsApi`, `patchPinterestAdsApi` and
+`deletePinterestAdsApi` (`confirm: true`) call them with `endpoint` = the
+Pinterest path without `ad_accounts/{ad_account_id}/` and Pinterest's own query
+parameters and body fields. A body that is a list goes through the
+`createPinterest*` / `updatePinterest*` methods. Operations still in beta at
+Pinterest answer `503`. Every method is listed under "Pinterest Ads" in
+[Everything else in the API](#everything-else-in-the-api).
+
 ### Teams
 
 A team member acts on the owner's account by passing the owner's email:
@@ -2012,6 +2067,42 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `listPhoneNumberKycLinks` | `GET /api/uploadposts/phone-numbers/kyc/share` | List shareable KYC links. |
 | `createPhoneNumberKycLink` | `POST /api/uploadposts/phone-numbers/kyc/share` | Shareable KYC link for an end user. |
 | `revokePhoneNumberKycLink` | `DELETE /api/uploadposts/phone-numbers/kyc/share/{link_id}` | Revoke a shareable KYC link. |
+
+#### Pinterest Ads
+
+| Method | Endpoint | What it does |
+| :-- | :-- | :-- |
+| `startPinterestAdsConnection` | `POST /api/uploadposts/ads/pinterest/connect` | Start connecting a Pinterest ad account. |
+| `listPinterestAdsGrantAccounts` | `GET /api/uploadposts/ads/pinterest/grants/{grant_id}/ad-accounts` | List the ad accounts an ads authorization reaches. |
+| `listPinterestAdsAccounts` | `GET /api/uploadposts/ads/pinterest/accounts` | List connected Pinterest ad accounts. |
+| `connectPinterestAdsAccount` | `POST /api/uploadposts/ads/pinterest/accounts` | Connect one Pinterest ad account. |
+| `disconnectPinterestAdsAccount` | `DELETE /api/uploadposts/ads/pinterest/accounts/{ad_account_id}` | Disconnect a Pinterest ad account. |
+| `getPinterestAdsAccount` | `GET /api/uploadposts/ads/pinterest/account` | Get the Pinterest ad account. |
+| `listPinterestCampaigns` | `GET /api/uploadposts/ads/pinterest/campaigns` | List Pinterest campaigns. |
+| `createPinterestCampaigns` | `POST /api/uploadposts/ads/pinterest/campaigns` | Create Pinterest campaigns. |
+| `updatePinterestCampaign` | `PATCH /api/uploadposts/ads/pinterest/campaigns/{campaign_id}` | Edit a Pinterest campaign. |
+| `pausePinterestCampaign` | `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/pause` | Pause a Pinterest campaign. |
+| `resumePinterestCampaign` | `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/resume` | Resume a Pinterest campaign. |
+| `archivePinterestCampaign` | `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/archive` | Archive a Pinterest campaign. |
+| `listPinterestAdGroups` | `GET /api/uploadposts/ads/pinterest/ad-groups` | List Pinterest ad groups. |
+| `createPinterestAdGroups` | `POST /api/uploadposts/ads/pinterest/ad-groups` | Create Pinterest ad groups. |
+| `updatePinterestAdGroup` | `PATCH /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}` | Edit a Pinterest ad group. |
+| `pausePinterestAdGroup` | `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/pause` | Pause a Pinterest ad group. |
+| `resumePinterestAdGroup` | `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/resume` | Resume a Pinterest ad group. |
+| `archivePinterestAdGroup` | `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/archive` | Archive a Pinterest ad group. |
+| `listPinterestAds` | `GET /api/uploadposts/ads/pinterest/ads` | List Pinterest ads. |
+| `createPinterestAds` | `POST /api/uploadposts/ads/pinterest/ads` | Create Pinterest ads. |
+| `updatePinterestAd` | `PATCH /api/uploadposts/ads/pinterest/ads/{ad_id}` | Edit a Pinterest ad. |
+| `pausePinterestAd` | `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/pause` | Pause a Pinterest ad. |
+| `resumePinterestAd` | `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/resume` | Resume a Pinterest ad. |
+| `archivePinterestAd` | `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/archive` | Archive a Pinterest ad. |
+| `getPinterestAdsInsights` | `GET /api/uploadposts/ads/pinterest/insights` | Pinterest Ads metrics. |
+| `listPinterestAdsPins` | `GET /api/uploadposts/ads/pinterest/pins` | List Pins to promote. |
+| `describePinterestAdsApi` | `GET /api/uploadposts/ads/pinterest/api` | List the Pinterest Ads API operations. |
+| `getPinterestAdsApi` | `GET /api/uploadposts/ads/pinterest/api/{endpoint}` | Pinterest Ads API v5 GET (110 operations). |
+| `postPinterestAdsApi` | `POST /api/uploadposts/ads/pinterest/api/{endpoint}` | Pinterest Ads API v5 POST (59 operations). |
+| `patchPinterestAdsApi` | `PATCH /api/uploadposts/ads/pinterest/api/{endpoint}` | Pinterest Ads API v5 PATCH (36 operations). |
+| `deletePinterestAdsApi` | `DELETE /api/uploadposts/ads/pinterest/api/{endpoint}` | Pinterest Ads API v5 DELETE (18 operations). |
 <!-- /openapi:methods -->
 
 ## What a TikTok connection can do (`capabilities`)

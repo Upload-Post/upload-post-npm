@@ -6994,6 +6994,553 @@ declare module 'upload-post' {
     link?: { id?: string; profile_username?: string; country?: string; number_type?: "local" | "mobile" | "national"; phone_number?: string; status?: "active" | "used" | "expired" | "revoked"; created_at?: string; expires_at?: string; used_at?: string; revoked_at?: string; number_id?: string; [key: string]: any };
   }
 
+  /** Options of `startPinterestAdsConnection` (`POST /api/uploadposts/ads/pinterest/connect`). Any other API field is sent as well. */
+  export interface StartPinterestAdsConnectionOptions extends ApiParams {
+    /** Link the ad account to this profile when it connects. */
+    profileUsername?: string;
+    /** Where the dashboard returns after connecting (http/https). On success it adds `grant_id`, `ad_accounts_count` and, when the only ad account was connected right away, `ad_account_id` (parameters of yours with those names... */
+    redirectUrl?: string;
+  }
+
+  /** Answer of `startPinterestAdsConnection`. */
+  export interface StartPinterestAdsConnectionResponse extends ApiResponse {
+    success?: boolean;
+    authorize_url?: string;
+    scopes?: string[];
+    expires_in?: number;
+  }
+
+  /** Options of `listPinterestAdsGrantAccounts` (`GET /api/uploadposts/ads/pinterest/grants/{grant_id}/ad-accounts`). Any other API field is sent as well. */
+  export interface ListPinterestAdsGrantAccountsOptions extends ApiParams {
+    /** Authorization id returned after connecting. */
+    grantId: string;
+  }
+
+  /** Answer of `listPinterestAdsGrantAccounts`. */
+  export interface ListPinterestAdsGrantAccountsResponse extends ApiResponse {
+    success?: boolean;
+    grant_id?: string;
+    ad_accounts?: (Record<string, any>)[];
+    count?: number;
+  }
+
+  /** Options of `listPinterestAdsAccounts` (`GET /api/uploadposts/ads/pinterest/accounts`). Any other API field is sent as well. */
+  export interface ListPinterestAdsAccountsOptions extends ApiParams {
+  }
+
+  /** Answer of `listPinterestAdsAccounts`. */
+  export interface ListPinterestAdsAccountsResponse extends ApiResponse {
+    success?: boolean;
+    accounts?: (Record<string, any>)[];
+    count?: number;
+  }
+
+  /** Options of `connectPinterestAdsAccount` (`POST /api/uploadposts/ads/pinterest/accounts`). Any other API field is sent as well. */
+  export interface ConnectPinterestAdsAccountOptions extends ApiParams {
+    grantId?: string;
+    adAccountId?: string;
+    /** Link it to this profile. */
+    profileUsername?: string;
+    /** Make it the default ad account. */
+    default?: boolean;
+  }
+
+  /** Answer of `connectPinterestAdsAccount`. */
+  export interface ConnectPinterestAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    account?: Record<string, any>;
+  }
+
+  /** Options of `disconnectPinterestAdsAccount` (`DELETE /api/uploadposts/ads/pinterest/accounts/{ad_account_id}`). Any other API field is sent as well. */
+  export interface DisconnectPinterestAdsAccountOptions extends ApiParams {
+    /** Pinterest ad account id. */
+    adAccountId: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `disconnectPinterestAdsAccount`. */
+  export interface DisconnectPinterestAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `getPinterestAdsAccount` (`GET /api/uploadposts/ads/pinterest/account`). Any other API field is sent as well. */
+  export interface GetPinterestAdsAccountOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getPinterestAdsAccount`. */
+  export interface GetPinterestAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    account?: Record<string, any>;
+  }
+
+  /** Options of `listPinterestCampaigns` (`GET /api/uploadposts/ads/pinterest/campaigns`). Any other API field is sent as well. */
+  export interface ListPinterestCampaignsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    campaignIds?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    entityStatuses?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    pageSize?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    order?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    bookmark?: string;
+  }
+
+  /** Answer of `listPinterestCampaigns`. */
+  export interface ListPinterestCampaignsResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+    bookmark?: string;
+  }
+
+  /** Options of `createPinterestCampaigns` (`POST /api/uploadposts/ads/pinterest/campaigns`). Any other API field is sent as well. */
+  export interface CreatePinterestCampaignsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    items?: (Record<string, any>)[];
+    profileUsername?: string;
+  }
+
+  /** Answer of `createPinterestCampaigns`. */
+  export interface CreatePinterestCampaignsResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+    errors?: (Record<string, any>)[];
+    born_paused?: number;
+  }
+
+  /** Options of `updatePinterestCampaign` (`PATCH /api/uploadposts/ads/pinterest/campaigns/{campaign_id}`). Any other API field is sent as well. */
+  export interface UpdatePinterestCampaignOptions extends ApiParams {
+    /** Pinterest campaign id. */
+    campaignId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `updatePinterestCampaign`. */
+  export interface UpdatePinterestCampaignResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+  }
+
+  /** Options of `pausePinterestCampaign` (`POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/pause`). Any other API field is sent as well. */
+  export interface PausePinterestCampaignOptions extends ApiParams {
+    /** Pinterest campaign id. */
+    campaignId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pausePinterestCampaign`. */
+  export interface PausePinterestCampaignResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `resumePinterestCampaign` (`POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/resume`). Any other API field is sent as well. */
+  export interface ResumePinterestCampaignOptions extends ApiParams {
+    /** Pinterest campaign id. */
+    campaignId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumePinterestCampaign`. */
+  export interface ResumePinterestCampaignResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `archivePinterestCampaign` (`POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/archive`). Any other API field is sent as well. */
+  export interface ArchivePinterestCampaignOptions extends ApiParams {
+    /** Pinterest campaign id. */
+    campaignId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `archivePinterestCampaign`. */
+  export interface ArchivePinterestCampaignResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `listPinterestAdGroups` (`GET /api/uploadposts/ads/pinterest/ad-groups`). Any other API field is sent as well. */
+  export interface ListPinterestAdGroupsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    campaignIds?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    adGroupIds?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    entityStatuses?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    pageSize?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    order?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    bookmark?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    translateInterestsToNames?: string;
+  }
+
+  /** Answer of `listPinterestAdGroups`. */
+  export interface ListPinterestAdGroupsResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+    bookmark?: string;
+  }
+
+  /** Options of `createPinterestAdGroups` (`POST /api/uploadposts/ads/pinterest/ad-groups`). Any other API field is sent as well. */
+  export interface CreatePinterestAdGroupsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    items?: (Record<string, any>)[];
+    profileUsername?: string;
+  }
+
+  /** Answer of `createPinterestAdGroups`. */
+  export interface CreatePinterestAdGroupsResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+    errors?: (Record<string, any>)[];
+    born_paused?: number;
+  }
+
+  /** Options of `updatePinterestAdGroup` (`PATCH /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}`). Any other API field is sent as well. */
+  export interface UpdatePinterestAdGroupOptions extends ApiParams {
+    /** Pinterest ad group id. */
+    adGroupId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `updatePinterestAdGroup`. */
+  export interface UpdatePinterestAdGroupResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+  }
+
+  /** Options of `pausePinterestAdGroup` (`POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/pause`). Any other API field is sent as well. */
+  export interface PausePinterestAdGroupOptions extends ApiParams {
+    /** Pinterest ad group id. */
+    adGroupId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pausePinterestAdGroup`. */
+  export interface PausePinterestAdGroupResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `resumePinterestAdGroup` (`POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/resume`). Any other API field is sent as well. */
+  export interface ResumePinterestAdGroupOptions extends ApiParams {
+    /** Pinterest ad group id. */
+    adGroupId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumePinterestAdGroup`. */
+  export interface ResumePinterestAdGroupResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `archivePinterestAdGroup` (`POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/archive`). Any other API field is sent as well. */
+  export interface ArchivePinterestAdGroupOptions extends ApiParams {
+    /** Pinterest ad group id. */
+    adGroupId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `archivePinterestAdGroup`. */
+  export interface ArchivePinterestAdGroupResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `listPinterestAds` (`GET /api/uploadposts/ads/pinterest/ads`). Any other API field is sent as well. */
+  export interface ListPinterestAdsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    campaignIds?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    adGroupIds?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    adIds?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    entityStatuses?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    pageSize?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    order?: string;
+    /** Pinterest's own filter (comma-separated for lists). */
+    bookmark?: string;
+  }
+
+  /** Answer of `listPinterestAds`. */
+  export interface ListPinterestAdsResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+    bookmark?: string;
+  }
+
+  /** Options of `createPinterestAds` (`POST /api/uploadposts/ads/pinterest/ads`). Any other API field is sent as well. */
+  export interface CreatePinterestAdsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    items?: (Record<string, any>)[];
+    profileUsername?: string;
+  }
+
+  /** Answer of `createPinterestAds`. */
+  export interface CreatePinterestAdsResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+    errors?: (Record<string, any>)[];
+    born_paused?: number;
+  }
+
+  /** Options of `updatePinterestAd` (`PATCH /api/uploadposts/ads/pinterest/ads/{ad_id}`). Any other API field is sent as well. */
+  export interface UpdatePinterestAdOptions extends ApiParams {
+    /** Pinterest ad id. */
+    adId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `updatePinterestAd`. */
+  export interface UpdatePinterestAdResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+  }
+
+  /** Options of `pausePinterestAd` (`POST /api/uploadposts/ads/pinterest/ads/{ad_id}/pause`). Any other API field is sent as well. */
+  export interface PausePinterestAdOptions extends ApiParams {
+    /** Pinterest ad id. */
+    adId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pausePinterestAd`. */
+  export interface PausePinterestAdResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `resumePinterestAd` (`POST /api/uploadposts/ads/pinterest/ads/{ad_id}/resume`). Any other API field is sent as well. */
+  export interface ResumePinterestAdOptions extends ApiParams {
+    /** Pinterest ad id. */
+    adId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumePinterestAd`. */
+  export interface ResumePinterestAdResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `archivePinterestAd` (`POST /api/uploadposts/ads/pinterest/ads/{ad_id}/archive`). Any other API field is sent as well. */
+  export interface ArchivePinterestAdOptions extends ApiParams {
+    /** Pinterest ad id. */
+    adId: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `archivePinterestAd`. */
+  export interface ArchivePinterestAdResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `getPinterestAdsInsights` (`GET /api/uploadposts/ads/pinterest/insights`). Any other API field is sent as well. */
+  export interface GetPinterestAdsInsightsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+    level?: "account" | "campaign" | "ad_group" | "ad" | (string & {});
+    /** Comma-separated ids of the level. */
+    ids?: string;
+    startDate?: string;
+    endDate?: string;
+    granularity?: "TOTAL" | "DAY" | "HOUR" | "WEEK" | "MONTH" | (string & {});
+    /** Comma-separated Pinterest columns. */
+    columns?: string;
+    refresh?: boolean;
+  }
+
+  /** Answer of `getPinterestAdsInsights`. */
+  export interface GetPinterestAdsInsightsResponse extends ApiResponse {
+    success?: boolean;
+    level?: string;
+    rows?: (Record<string, any>)[];
+    cached?: boolean;
+  }
+
+  /** Options of `listPinterestAdsPins` (`GET /api/uploadposts/ads/pinterest/pins`). Any other API field is sent as well. */
+  export interface ListPinterestAdsPinsOptions extends ApiParams {
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+    pageSize?: number;
+    bookmark?: string;
+  }
+
+  /** Answer of `listPinterestAdsPins`. */
+  export interface ListPinterestAdsPinsResponse extends ApiResponse {
+    success?: boolean;
+    items?: (Record<string, any>)[];
+    bookmark?: string;
+  }
+
+  /** Options of `describePinterestAdsApi` (`GET /api/uploadposts/ads/pinterest/api`). Any other API field is sent as well. */
+  export interface DescribePinterestAdsApiOptions extends ApiParams {
+  }
+
+  /** Answer of `describePinterestAdsApi`. */
+  export interface DescribePinterestAdsApiResponse extends ApiResponse {
+    success?: boolean;
+    spec_version?: string;
+    count?: number;
+    operations?: (Record<string, any>)[];
+  }
+
+  /** Options of `getPinterestAdsApi` (`GET /api/uploadposts/ads/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface GetPinterestAdsApiOptions extends ApiParams {
+    /** Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`. */
+    endpoint: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+    refresh?: boolean;
+  }
+
+  /** Answer of `getPinterestAdsApi`. */
+  export interface GetPinterestAdsApiResponse extends ApiResponse {
+    success?: boolean;
+    operation?: string;
+    ad_account_id?: string;
+    /** Pinterest's answer as is. */
+    data?: any;
+    cached?: boolean;
+    born_paused?: number;
+  }
+
+  /** Options of `postPinterestAdsApi` (`POST /api/uploadposts/ads/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface PostPinterestAdsApiOptions extends ApiParams {
+    /** Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`. */
+    endpoint: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `postPinterestAdsApi`. */
+  export interface PostPinterestAdsApiResponse extends ApiResponse {
+    success?: boolean;
+    operation?: string;
+    ad_account_id?: string;
+    /** Pinterest's answer as is. */
+    data?: any;
+    cached?: boolean;
+    born_paused?: number;
+  }
+
+  /** Options of `patchPinterestAdsApi` (`PATCH /api/uploadposts/ads/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface PatchPinterestAdsApiOptions extends ApiParams {
+    /** Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`. */
+    endpoint: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `patchPinterestAdsApi`. */
+  export interface PatchPinterestAdsApiResponse extends ApiResponse {
+    success?: boolean;
+    operation?: string;
+    ad_account_id?: string;
+    /** Pinterest's answer as is. */
+    data?: any;
+    cached?: boolean;
+    born_paused?: number;
+  }
+
+  /** Options of `deletePinterestAdsApi` (`DELETE /api/uploadposts/ads/pinterest/api/{endpoint}`). Any other API field is sent as well. */
+  export interface DeletePinterestAdsApiOptions extends ApiParams {
+    /** Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`. */
+    endpoint: string;
+    /** The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    adAccountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent. */
+    profileUsername?: string;
+    confirm: boolean;
+  }
+
+  /** Answer of `deletePinterestAdsApi`. */
+  export interface DeletePinterestAdsApiResponse extends ApiResponse {
+    success?: boolean;
+    operation?: string;
+    ad_account_id?: string;
+    /** Pinterest's answer as is. */
+    data?: any;
+    cached?: boolean;
+    born_paused?: number;
+  }
+
   // </openapi:types>
 
   export class UploadPost {
@@ -11663,6 +12210,287 @@ declare module 'upload-post' {
      * `DELETE /api/uploadposts/phone-numbers/kyc/share/{link_id}`
      */
     revokePhoneNumberKycLink(options: RevokePhoneNumberKycLinkOptions): Promise<RevokePhoneNumberKycLinkResponse>;
+
+    // ---- Pinterest Ads ----
+
+    /**
+     * Start connecting a Pinterest ad account.
+     *
+     * Returns `authorize_url`, Pinterest's authorization page for Upload-Post's Pinterest app with the ads permissions (`ads:read`, `ads:write`, `billing:read`, `biz_access:read`, `biz_access:write`, `catalogs:read`, `user_accounts:read`, `pins:read`, `boards:read`). The user approves it on Pinterest and is sent back to the Upload-Post dashboard, which finishes the connection. This authorization is separate from the Pinterest connection used to publish: that one, its permissions and its token never change. Spend always runs on the customer's own Pinterest ad account: Upload-Post never charges it.
+     *
+     * `POST /api/uploadposts/ads/pinterest/connect`
+     */
+    startPinterestAdsConnection(options?: StartPinterestAdsConnectionOptions): Promise<StartPinterestAdsConnectionResponse>;
+
+    /**
+     * List the ad accounts an ads authorization reaches.
+     *
+     * The Pinterest ad accounts the user who authorized can use (own ones and shared through Business Access), with `connected` for the ones already connected. `grant_id` comes from the connection's return.
+     *
+     * `GET /api/uploadposts/ads/pinterest/grants/{grant_id}/ad-accounts`
+     */
+    listPinterestAdsGrantAccounts(options: ListPinterestAdsGrantAccountsOptions): Promise<ListPinterestAdsGrantAccountsResponse>;
+
+    /**
+     * List connected Pinterest ad accounts.
+     *
+     * The connected ad accounts with their linked profiles and the scopes their authorization granted. Read from Upload-Post only (no Pinterest call).
+     *
+     * `GET /api/uploadposts/ads/pinterest/accounts`
+     */
+    listPinterestAdsAccounts(options?: ListPinterestAdsAccountsOptions): Promise<ListPinterestAdsAccountsResponse>;
+
+    /**
+     * Connect one Pinterest ad account.
+     *
+     * Connects one ad account an ads authorization reaches (see the grant listing).
+     *
+     * `POST /api/uploadposts/ads/pinterest/accounts`
+     */
+    connectPinterestAdsAccount(options?: ConnectPinterestAdsAccountOptions): Promise<ConnectPinterestAdsAccountResponse>;
+
+    /**
+     * Disconnect a Pinterest ad account.
+     *
+     * Removes the ad account from Upload-Post and unlinks it from every profile; with `profile_username` only that profile is unlinked. Campaigns keep running in Pinterest Ads. The Pinterest publishing connection is not touched.
+     *
+     * `DELETE /api/uploadposts/ads/pinterest/accounts/{ad_account_id}`
+     */
+    disconnectPinterestAdsAccount(options: DisconnectPinterestAdsAccountOptions): Promise<DisconnectPinterestAdsAccountResponse>;
+
+    /**
+     * Get the Pinterest ad account.
+     *
+     * Live details of the resolved ad account (name, currency, country, owner, your permissions) plus its scopes.
+     *
+     * `GET /api/uploadposts/ads/pinterest/account`
+     */
+    getPinterestAdsAccount(options?: GetPinterestAdsAccountOptions): Promise<GetPinterestAdsAccountResponse>;
+
+    /**
+     * List Pinterest campaigns.
+     *
+     * The ad account's campaigns as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.
+     *
+     * `GET /api/uploadposts/ads/pinterest/campaigns`
+     */
+    listPinterestCampaigns(options?: ListPinterestCampaignsOptions): Promise<ListPinterestCampaignsResponse>;
+
+    /**
+     * Create Pinterest campaigns.
+     *
+     * Creates one campaign (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.
+     *
+     * `POST /api/uploadposts/ads/pinterest/campaigns`
+     */
+    createPinterestCampaigns(options?: CreatePinterestCampaignsOptions): Promise<CreatePinterestCampaignsResponse>;
+
+    /**
+     * Edit a Pinterest campaign.
+     *
+     * Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.
+     *
+     * `PATCH /api/uploadposts/ads/pinterest/campaigns/{campaign_id}`
+     */
+    updatePinterestCampaign(options: UpdatePinterestCampaignOptions): Promise<UpdatePinterestCampaignResponse>;
+
+    /**
+     * Pause a Pinterest campaign.
+     *
+     * Sets the campaign to `PAUSED` in Pinterest.
+     *
+     * `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/pause`
+     */
+    pausePinterestCampaign(options: PausePinterestCampaignOptions): Promise<PausePinterestCampaignResponse>;
+
+    /**
+     * Resume a Pinterest campaign.
+     *
+     * Sets the campaign to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.
+     *
+     * `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/resume`
+     */
+    resumePinterestCampaign(options: ResumePinterestCampaignOptions): Promise<ResumePinterestCampaignResponse>;
+
+    /**
+     * Archive a Pinterest campaign.
+     *
+     * Sets the campaign to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.
+     *
+     * `POST /api/uploadposts/ads/pinterest/campaigns/{campaign_id}/archive`
+     */
+    archivePinterestCampaign(options: ArchivePinterestCampaignOptions): Promise<ArchivePinterestCampaignResponse>;
+
+    /**
+     * List Pinterest ad groups.
+     *
+     * The ad account's ad groups as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.
+     *
+     * `GET /api/uploadposts/ads/pinterest/ad-groups`
+     */
+    listPinterestAdGroups(options?: ListPinterestAdGroupsOptions): Promise<ListPinterestAdGroupsResponse>;
+
+    /**
+     * Create Pinterest ad groups.
+     *
+     * Creates one ad group (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ad-groups`
+     */
+    createPinterestAdGroups(options?: CreatePinterestAdGroupsOptions): Promise<CreatePinterestAdGroupsResponse>;
+
+    /**
+     * Edit a Pinterest ad group.
+     *
+     * Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.
+     *
+     * `PATCH /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}`
+     */
+    updatePinterestAdGroup(options: UpdatePinterestAdGroupOptions): Promise<UpdatePinterestAdGroupResponse>;
+
+    /**
+     * Pause a Pinterest ad group.
+     *
+     * Sets the ad group to `PAUSED` in Pinterest.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/pause`
+     */
+    pausePinterestAdGroup(options: PausePinterestAdGroupOptions): Promise<PausePinterestAdGroupResponse>;
+
+    /**
+     * Resume a Pinterest ad group.
+     *
+     * Sets the ad group to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/resume`
+     */
+    resumePinterestAdGroup(options: ResumePinterestAdGroupOptions): Promise<ResumePinterestAdGroupResponse>;
+
+    /**
+     * Archive a Pinterest ad group.
+     *
+     * Sets the ad group to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/archive`
+     */
+    archivePinterestAdGroup(options: ArchivePinterestAdGroupOptions): Promise<ArchivePinterestAdGroupResponse>;
+
+    /**
+     * List Pinterest ads.
+     *
+     * The ad account's ads as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.
+     *
+     * `GET /api/uploadposts/ads/pinterest/ads`
+     */
+    listPinterestAds(options?: ListPinterestAdsOptions): Promise<ListPinterestAdsResponse>;
+
+    /**
+     * Create Pinterest ads.
+     *
+     * Creates one ad (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ads`
+     */
+    createPinterestAds(options?: CreatePinterestAdsOptions): Promise<CreatePinterestAdsResponse>;
+
+    /**
+     * Edit a Pinterest ad.
+     *
+     * Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.
+     *
+     * `PATCH /api/uploadposts/ads/pinterest/ads/{ad_id}`
+     */
+    updatePinterestAd(options: UpdatePinterestAdOptions): Promise<UpdatePinterestAdResponse>;
+
+    /**
+     * Pause a Pinterest ad.
+     *
+     * Sets the ad to `PAUSED` in Pinterest.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/pause`
+     */
+    pausePinterestAd(options: PausePinterestAdOptions): Promise<PausePinterestAdResponse>;
+
+    /**
+     * Resume a Pinterest ad.
+     *
+     * Sets the ad to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/resume`
+     */
+    resumePinterestAd(options: ResumePinterestAdOptions): Promise<ResumePinterestAdResponse>;
+
+    /**
+     * Archive a Pinterest ad.
+     *
+     * Sets the ad to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.
+     *
+     * `POST /api/uploadposts/ads/pinterest/ads/{ad_id}/archive`
+     */
+    archivePinterestAd(options: ArchivePinterestAdOptions): Promise<ArchivePinterestAdResponse>;
+
+    /**
+     * Pinterest Ads metrics.
+     *
+     * Delivery metrics from Pinterest's analytics endpoints. `level`: `account`, `campaign`, `ad_group` or `ad`; `ids` (comma-separated, not for `account`). Dates default to the last 7 days (max 90). `columns` are Pinterest's own column names (default: spend, impressions, clicks, CTR, CPC, CPM, engagements, conversions). Money columns `*_MICRO_DOLLAR` are in micro-currency. Cached per ad account and query for 5 minutes (`refresh=true` skips it); every write through Upload-Post drops the cache.
+     *
+     * `GET /api/uploadposts/ads/pinterest/insights`
+     */
+    getPinterestAdsInsights(options?: GetPinterestAdsInsightsOptions): Promise<GetPinterestAdsInsightsResponse>;
+
+    /**
+     * List Pins to promote.
+     *
+     * Pins the ad account can promote (`GET /v5/pins?ad_account_id=`), with a thumbnail. Use an `id` as `pin_id` when creating an ad.
+     *
+     * `GET /api/uploadposts/ads/pinterest/pins`
+     */
+    listPinterestAdsPins(options?: ListPinterestAdsPinsOptions): Promise<ListPinterestAdsPinsResponse>;
+
+    /**
+     * List the Pinterest Ads API operations.
+     *
+     * Every operation the Pinterest Ads gateway accepts (method, route, Pinterest path, scopes, whether it is beta/restricted at Pinterest and available here). No Pinterest call.
+     *
+     * `GET /api/uploadposts/ads/pinterest/api`
+     */
+    describePinterestAdsApi(options?: DescribePinterestAdsApiOptions): Promise<DescribePinterestAdsApiResponse>;
+
+    /**
+     * Pinterest Ads API v5 GET (110 operations).
+     *
+     * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+     *
+     * `GET /api/uploadposts/ads/pinterest/api/{endpoint}`
+     */
+    getPinterestAdsApi(options: GetPinterestAdsApiOptions): Promise<GetPinterestAdsApiResponse>;
+
+    /**
+     * Pinterest Ads API v5 POST (59 operations).
+     *
+     * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+     *
+     * `POST /api/uploadposts/ads/pinterest/api/{endpoint}`
+     */
+    postPinterestAdsApi(options: PostPinterestAdsApiOptions): Promise<PostPinterestAdsApiResponse>;
+
+    /**
+     * Pinterest Ads API v5 PATCH (36 operations).
+     *
+     * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+     *
+     * `PATCH /api/uploadposts/ads/pinterest/api/{endpoint}`
+     */
+    patchPinterestAdsApi(options: PatchPinterestAdsApiOptions): Promise<PatchPinterestAdsApiResponse>;
+
+    /**
+     * Pinterest Ads API v5 DELETE (18 operations).
+     *
+     * Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`).
+     *
+     * `DELETE /api/uploadposts/ads/pinterest/api/{endpoint}`
+     */
+    deletePinterestAdsApi(options: DeletePinterestAdsApiOptions): Promise<DeletePinterestAdsApiResponse>;
 
     // </openapi:methods>
 

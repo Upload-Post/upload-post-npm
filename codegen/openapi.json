@@ -99,6 +99,10 @@
     {
       "name": "Phone Numbers",
       "description": "Buy your own phone number inside Upload-Post and use it for WhatsApp, SMS and calls. Paid plans only. No emergency calls."
+    },
+    {
+      "name": "Pinterest Ads",
+      "description": "Pinterest ads through the customer's own Pinterest ad account (Pinterest API v5): connection apart from the publishing one, campaigns, ad groups, ads, metrics, and a gateway to every ads operation of the API (audiences, keywords, conversions, reports, targeting, shopping product group promotions, billing, Business Access...). Everything Upload-Post creates is born PAUSED. Errors carry their reason in `code`, not `error_code`. Spend runs on the customer's ad account; Upload-Post never charges it."
     }
   ],
   "security": [
@@ -91274,6 +91278,4043 @@
           }
         }
       }
+    },
+    "/uploadposts/ads/pinterest/connect": {
+      "post": {
+        "operationId": "startPinterestAdsConnection",
+        "summary": "Start connecting a Pinterest ad account",
+        "description": "Returns `authorize_url`, Pinterest's authorization page for Upload-Post's Pinterest app with the ads permissions (`ads:read`, `ads:write`, `billing:read`, `biz_access:read`, `biz_access:write`, `catalogs:read`, `user_accounts:read`, `pins:read`, `boards:read`). The user approves it on Pinterest and is sent back to the Upload-Post dashboard, which finishes the connection. This authorization is separate from the Pinterest connection used to publish: that one, its permissions and its token never change. Spend always runs on the customer's own Pinterest ad account: Upload-Post never charges it.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profile_username": {
+                    "type": "string",
+                    "description": "Link the ad account to this profile when it connects."
+                  },
+                  "redirect_url": {
+                    "type": "string",
+                    "description": "Where the dashboard returns after connecting (http/https). On success it adds `grant_id`, `ad_accounts_count` and, when the only ad account was connected right away, `ad_account_id` (parameters of yours with those names are replaced). With several ad accounts, list them with GET /uploadposts/ads/pinterest/grants/{grant_id}/ad-accounts and connect one with POST /uploadposts/ads/pinterest/accounts."
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorize URL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "authorize_url": {
+                      "type": "string"
+                    },
+                    "scopes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "expires_in": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "example": {
+                  "success": true,
+                  "authorize_url": "https://www.pinterest.com/oauth/?client_id=...&scope=ads:read,...&state=...",
+                  "scopes": [
+                    "ads:read",
+                    "ads:write"
+                  ],
+                  "expires_in": 3600
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/grants/{grant_id}/ad-accounts": {
+      "get": {
+        "operationId": "listPinterestAdsGrantAccounts",
+        "summary": "List the ad accounts an ads authorization reaches",
+        "description": "The Pinterest ad accounts the user who authorized can use (own ones and shared through Business Access), with `connected` for the ones already connected. `grant_id` comes from the connection's return.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "grant_id",
+            "in": "path",
+            "required": true,
+            "description": "Authorization id returned after connecting.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ad accounts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "grant_id": {
+                      "type": "string"
+                    },
+                    "ad_accounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/accounts": {
+      "get": {
+        "operationId": "listPinterestAdsAccounts",
+        "summary": "List connected Pinterest ad accounts",
+        "description": "The connected ad accounts with their linked profiles and the scopes their authorization granted. Read from Upload-Post only (no Pinterest call).",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "responses": {
+          "200": {
+            "description": "Accounts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "connectPinterestAdsAccount",
+        "summary": "Connect one Pinterest ad account",
+        "description": "Connects one ad account an ads authorization reaches (see the grant listing).",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant_id": {
+                    "type": "string"
+                  },
+                  "ad_account_id": {
+                    "type": "string",
+                    "pattern": "^\\d{1,25}$"
+                  },
+                  "profile_username": {
+                    "type": "string",
+                    "description": "Link it to this profile."
+                  },
+                  "default": {
+                    "type": "boolean",
+                    "description": "Make it the default ad account."
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Connected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "account": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/accounts/{ad_account_id}": {
+      "delete": {
+        "operationId": "disconnectPinterestAdsAccount",
+        "summary": "Disconnect a Pinterest ad account",
+        "description": "Removes the ad account from Upload-Post and unlinks it from every profile; with `profile_username` only that profile is unlinked. Campaigns keep running in Pinterest Ads. The Pinterest publishing connection is not touched.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_account_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad account id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/account": {
+      "get": {
+        "operationId": "getPinterestAdsAccount",
+        "summary": "Get the Pinterest ad account",
+        "description": "Live details of the resolved ad account (name, currency, country, owner, your permissions) plus its scopes.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "account": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/campaigns": {
+      "get": {
+        "operationId": "listPinterestCampaigns",
+        "summary": "List Pinterest campaigns",
+        "description": "The ad account's campaigns as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          },
+          {
+            "name": "campaign_ids",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_statuses",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookmark",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Campaigns.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "bookmark": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPinterestCampaigns",
+        "summary": "Create Pinterest campaigns",
+        "description": "Creates one campaign (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "maxItems": 30,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "profile_username": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "name": "Spring sale",
+                "objective_type": "AWARENESS",
+                "daily_spend_cap": 5000000
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "born_paused": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/campaigns/{campaign_id}": {
+      "patch": {
+        "operationId": "updatePinterestCampaign",
+        "summary": "Edit a Pinterest campaign",
+        "description": "Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest campaign id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/campaigns/{campaign_id}/pause": {
+      "post": {
+        "operationId": "pausePinterestCampaign",
+        "summary": "Pause a Pinterest campaign",
+        "description": "Sets the campaign to `PAUSED` in Pinterest.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest campaign id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/campaigns/{campaign_id}/resume": {
+      "post": {
+        "operationId": "resumePinterestCampaign",
+        "summary": "Resume a Pinterest campaign",
+        "description": "Sets the campaign to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest campaign id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/campaigns/{campaign_id}/archive": {
+      "post": {
+        "operationId": "archivePinterestCampaign",
+        "summary": "Archive a Pinterest campaign",
+        "description": "Sets the campaign to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest campaign id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ad-groups": {
+      "get": {
+        "operationId": "listPinterestAdGroups",
+        "summary": "List Pinterest ad groups",
+        "description": "The ad account's ad groups as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          },
+          {
+            "name": "campaign_ids",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ad_group_ids",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_statuses",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookmark",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "translate_interests_to_names",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ad groups.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "bookmark": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPinterestAdGroups",
+        "summary": "Create Pinterest ad groups",
+        "description": "Creates one ad group (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "maxItems": 30,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "profile_username": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "born_paused": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}": {
+      "patch": {
+        "operationId": "updatePinterestAdGroup",
+        "summary": "Edit a Pinterest ad group",
+        "description": "Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_group_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad group id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/pause": {
+      "post": {
+        "operationId": "pausePinterestAdGroup",
+        "summary": "Pause a Pinterest ad group",
+        "description": "Sets the ad group to `PAUSED` in Pinterest.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_group_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad group id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/resume": {
+      "post": {
+        "operationId": "resumePinterestAdGroup",
+        "summary": "Resume a Pinterest ad group",
+        "description": "Sets the ad group to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_group_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad group id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ad-groups/{ad_group_id}/archive": {
+      "post": {
+        "operationId": "archivePinterestAdGroup",
+        "summary": "Archive a Pinterest ad group",
+        "description": "Sets the ad group to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_group_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad group id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ads": {
+      "get": {
+        "operationId": "listPinterestAds",
+        "summary": "List Pinterest ads",
+        "description": "The ad account's ads as Pinterest returns them (all fields), including the ones created outside Upload-Post. Paginate with `bookmark`.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          },
+          {
+            "name": "campaign_ids",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ad_group_ids",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ad_ids",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_statuses",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bookmark",
+            "in": "query",
+            "description": "Pinterest's own filter (comma-separated for lists).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "bookmark": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPinterestAds",
+        "summary": "Create Pinterest ads",
+        "description": "Creates one ad (the body is the object, with Pinterest's own fields) or up to 30 (`items`). **Created PAUSED** unless an item sets `status` itself (`ACTIVE` starts spending). Money fields are in micro-currency of the ad account (1 EUR = 1000000). `items` in the answer are the created objects; `errors` lists the items Pinterest refused (with their index); `born_paused` counts the items Upload-Post set to PAUSED.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "maxItems": 30,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  },
+                  "profile_username": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "born_paused": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ads/{ad_id}": {
+      "patch": {
+        "operationId": "updatePinterestAd",
+        "summary": "Edit a Pinterest ad",
+        "description": "Sends the fields Pinterest accepts on update (name, budget, dates, targeting...). The status only changes if the body sets `status`.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ads/{ad_id}/pause": {
+      "post": {
+        "operationId": "pausePinterestAd",
+        "summary": "Pause a Pinterest ad",
+        "description": "Sets the ad to `PAUSED` in Pinterest.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ads/{ad_id}/resume": {
+      "post": {
+        "operationId": "resumePinterestAd",
+        "summary": "Resume a Pinterest ad",
+        "description": "Sets the ad to `ACTIVE` in Pinterest. Resuming starts delivery (and spend) if its parents are active too.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/ads/{ad_id}/archive": {
+      "post": {
+        "operationId": "archivePinterestAd",
+        "summary": "Archive a Pinterest ad",
+        "description": "Sets the ad to `ARCHIVED` in Pinterest. Archived objects cannot be resumed.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "ad_id",
+            "in": "path",
+            "required": true,
+            "description": "Pinterest ad id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,25}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/insights": {
+      "get": {
+        "operationId": "getPinterestAdsInsights",
+        "summary": "Pinterest Ads metrics",
+        "description": "Delivery metrics from Pinterest's analytics endpoints. `level`: `account`, `campaign`, `ad_group` or `ad`; `ids` (comma-separated, not for `account`). Dates default to the last 7 days (max 90). `columns` are Pinterest's own column names (default: spend, impressions, clicks, CTR, CPC, CPM, engagements, conversions). Money columns `*_MICRO_DOLLAR` are in micro-currency. Cached per ad account and query for 5 minutes (`refresh=true` skips it); every write through Upload-Post drops the cache.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "account",
+                "campaign",
+                "ad_group",
+                "ad"
+              ],
+              "default": "campaign"
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "Comma-separated ids of the level.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TOTAL",
+                "DAY",
+                "HOUR",
+                "WEEK",
+                "MONTH"
+              ],
+              "default": "DAY"
+            }
+          },
+          {
+            "name": "columns",
+            "in": "query",
+            "description": "Comma-separated Pinterest columns.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rows as Pinterest returns them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "level": {
+                      "type": "string"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/pins": {
+      "get": {
+        "operationId": "listPinterestAdsPins",
+        "summary": "List Pins to promote",
+        "description": "Pins the ad account can promote (`GET /v5/pins?ad_account_id=`), with a thumbnail. Use an `id` as `pin_id` when creating an ad.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 250,
+              "default": 25
+            }
+          },
+          {
+            "name": "bookmark",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pins.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "bookmark": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/api": {
+      "get": {
+        "operationId": "describePinterestAdsApi",
+        "summary": "List the Pinterest Ads API operations",
+        "description": "Every operation the Pinterest Ads gateway accepts (method, route, Pinterest path, scopes, whether it is beta/restricted at Pinterest and available here). No Pinterest call.",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "spec_version": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "operations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploadposts/ads/pinterest/api/{endpoint}": {
+      "get": {
+        "operationId": "getPinterestAdsApi",
+        "summary": "Pinterest Ads API v5 GET (110 operations)",
+        "description": "Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.\n\nCampaigns, ad groups, ads and product group promotions created here (also in `bulk/upsert`) are **created PAUSED** unless the item sets `status`. Deletes need `confirm=true`. Writes are sent once and never retried. Analytics, reports and targeting reads are cached 5 minutes per ad account (`refresh=true` skips it). Operations Pinterest marks as beta or restricted answer `503` `pinterest_ads_feature_disabled` until Pinterest approves them for Upload-Post.\n\n| route | Pinterest path | permissions | notes |\n|---|---|---|---|\n| ab_tests | /ad_accounts/{ad_account_id}/ab_tests | ads:read | - |\n| ab_tests/{ab_test_id} | /ad_accounts/{ad_account_id}/ab_tests/{ab_test_id} | ads:read | - |\n| ad_account | /ad_accounts/{ad_account_id} | ads:read | - |\n| ad_accounts | /ad_accounts | ads:read | - |\n| ad_accounts/entity_history | /ad_accounts/entity_history | ads:read | beta/restricted at Pinterest: not available yet |\n| ad_groups | /ad_accounts/{ad_account_id}/ad_groups | ads:read | - |\n| ad_groups/analytics | /ad_accounts/{ad_account_id}/ad_groups/analytics | ads:read | - |\n| ad_groups/targeting_analytics | /ad_accounts/{ad_account_id}/ad_groups/targeting_analytics | ads:read | - |\n| ad_groups/{ad_group_id} | /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id} | ads:read | - |\n| ad_groups/{ad_group_id}/dynamic_titles/csv | /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id}/dynamic_titles/csv | ads:read | - |\n| ad_groups/{ad_group_id}/dynamic_titles/status | /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id}/dynamic_titles/status | ads:read | - |\n| ad_groups/{ad_group_id}/dynamic_titles/uploads | /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id}/dynamic_titles/uploads | ads:read | - |\n| ad_groups/{ad_group_id}/publisher_blocklists | /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id}/publisher_blocklists | ads:read | beta/restricted at Pinterest: not available yet |\n| ads | /ad_accounts/{ad_account_id}/ads | ads:read | - |\n| ads/analytics | /ad_accounts/{ad_account_id}/ads/analytics | ads:read | - |\n| ads/targeting_analytics | /ad_accounts/{ad_account_id}/ads/targeting_analytics | ads:read | - |\n| ads/{ad_id} | /ad_accounts/{ad_account_id}/ads/{ad_id} | ads:read | - |\n| ads_credit/discounts | /ad_accounts/{ad_account_id}/ads_credit/discounts | ads:read, billing:read | beta/restricted at Pinterest: not available yet |\n| advertiser_defined_events | /ad_accounts/{ad_account_id}/advertiser_defined_events | ads:read | - |\n| allowed_domains | /ad_accounts/{ad_account_id}/allowed_domains | ads:read | - |\n| analytics | /ad_accounts/{ad_account_id}/analytics | ads:read | - |\n| audience_insights | /ad_accounts/{ad_account_id}/audience_insights | ads:read | - |\n| audiences | /ad_accounts/{ad_account_id}/audiences | ads:read | - |\n| audiences/shared/accounts | /ad_accounts/{ad_account_id}/audiences/shared/accounts | ads:read | - |\n| audiences/{audience_id} | /ad_accounts/{ad_account_id}/audiences/{audience_id} | ads:read | - |\n| billing_invoice/{billing_invoice_id}/download | /ad_accounts/{ad_account_id}/billing_invoice/{billing_invoice_id}/download | ads:read, billing:read | - |\n| billing_invoices | /ad_accounts/{ad_account_id}/billing_invoices | ads:read, billing:read | - |\n| billing_profiles | /ad_accounts/{ad_account_id}/billing_profiles | ads:read, billing:read | beta/restricted at Pinterest: not available yet |\n| bulk/{bulk_request_id} | /ad_accounts/{ad_account_id}/bulk/{bulk_request_id} | ads:read | - |\n| businesses/employers | /businesses/employers | biz_access:read | - |\n| businesses/{business_id}/ad_account_requests | /businesses/{business_id}/ad_account_requests | biz_access:read | - |\n| businesses/{business_id}/analytics | /businesses/{business_id}/analytics | ads:read | beta/restricted at Pinterest: not available yet |\n| businesses/{business_id}/analytics/aggregated_timeline | /businesses/{business_id}/analytics/aggregated_timeline | ads:read | beta/restricted at Pinterest: not available yet |\n| businesses/{business_id}/assets | /businesses/{business_id}/assets | biz_access:read | - |\n| businesses/{business_id}/assets/{asset_id}/members | /businesses/{business_id}/assets/{asset_id}/members | biz_access:read | - |\n| businesses/{business_id}/assets/{asset_id}/partners | /businesses/{business_id}/assets/{asset_id}/partners | biz_access:read | - |\n| businesses/{business_id}/audiences | /businesses/{business_id}/audiences | biz_access:read | - |\n| businesses/{business_id}/audiences/shared/accounts | /businesses/{business_id}/audiences/shared/accounts | biz_access:read | - |\n| businesses/{business_id}/invites | /businesses/{business_id}/invites | biz_access:read | - |\n| businesses/{business_id}/members | /businesses/{business_id}/members | biz_access:read | - |\n| businesses/{business_id}/members/{member_id}/assets | /businesses/{business_id}/members/{member_id}/assets | biz_access:read | - |\n| businesses/{business_id}/partners | /businesses/{business_id}/partners | biz_access:read | - |\n| businesses/{business_id}/partners/{partner_id}/assets | /businesses/{business_id}/partners/{partner_id}/assets | biz_access:read | - |\n| businesses/{business_id}/rmn/contracts/{contract_id} | /businesses/{business_id}/rmn/contracts/{contract_id} | biz_access:read | beta/restricted at Pinterest: not available yet |\n| businesses/{business_id}/rmn/partners/{partner_id}/allowed_domains | /businesses/{business_id}/rmn/partners/{partner_id}/allowed_domains | biz_access:read | beta/restricted at Pinterest: not available yet |\n| businesses/{business_id}/rmn/partners/{partner_id}/contracts/history | /businesses/{business_id}/rmn/partners/{partner_id}/contracts/history | biz_access:read | - |\n| campaign_ad_preview | /ad_accounts/{ad_account_id}/campaign_ad_preview | ads:read | - |\n| campaigns | /ad_accounts/{ad_account_id}/campaigns | ads:read | - |\n| campaigns/analytics | /ad_accounts/{ad_account_id}/campaigns/analytics | ads:read | - |\n| campaigns/targeting_analytics | /ad_accounts/{ad_account_id}/campaigns/targeting_analytics | ads:read | - |\n| campaigns/{campaign_id} | /ad_accounts/{ad_account_id}/campaigns/{campaign_id} | ads:read | - |\n| conversion_deletion_requests | /ad_accounts/{ad_account_id}/conversion_deletion_requests | ads:read | beta/restricted at Pinterest: not available yet |\n| conversion_deletion_requests/{request_id} | /ad_accounts/{ad_account_id}/conversion_deletion_requests/{request_id} | ads:read | beta/restricted at Pinterest: not available yet |\n| conversion_eqs | /ad_accounts/{ad_account_id}/conversion_eqs | ads:read | - |\n| conversion_tags | /ad_accounts/{ad_account_id}/conversion_tags | ads:read | - |\n| conversion_tags/ocpm_eligible | /ad_accounts/{ad_account_id}/conversion_tags/ocpm_eligible | ads:read | - |\n| conversion_tags/page_visit | /ad_accounts/{ad_account_id}/conversion_tags/page_visit | ads:read | - |\n| conversion_tags/{conversion_tag_id} | /ad_accounts/{ad_account_id}/conversion_tags/{conversion_tag_id} | ads:read | - |\n| customer_lists | /ad_accounts/{ad_account_id}/customer_lists | ads:read | - |\n| customer_lists/{customer_list_id} | /ad_accounts/{ad_account_id}/customer_lists/{customer_list_id} | ads:read | - |\n| customer_lists/{customer_list_id}/uploads/{customer_list_upload_id} | /ad_accounts/{ad_account_id}/customer_lists/{customer_list_id}/uploads/{customer_list_upload_id} | ads:read | - |\n| customer_segments | /ad_accounts/{ad_account_id}/customer_segments | ads:read | - |\n| insights/audiences | /ad_accounts/{ad_account_id}/insights/audiences | ads:read | - |\n| integrations | /integrations | ads:read | beta/restricted at Pinterest: not available yet |\n| integrations/commerce/{external_business_id} | /integrations/commerce/{external_business_id} | ads:read | beta/restricted at Pinterest: not available yet |\n| integrations/{id} | /integrations/{id} | ads:read | beta/restricted at Pinterest: not available yet |\n| keywords | /ad_accounts/{ad_account_id}/keywords | ads:read | - |\n| keywords/metrics | /ad_accounts/{ad_account_id}/keywords/metrics | ads:read | - |\n| labels | /ad_accounts/{ad_account_id}/labels | ads:read | beta/restricted at Pinterest: not available yet |\n| lead_forms | /ad_accounts/{ad_account_id}/lead_forms | ads:read | beta/restricted at Pinterest: not available yet |\n| lead_forms/{lead_form_id} | /ad_accounts/{ad_account_id}/lead_forms/{lead_form_id} | ads:read | beta/restricted at Pinterest: not available yet |\n| leads/subscriptions | /ad_accounts/{ad_account_id}/leads/subscriptions | ads:read | - |\n| leads/subscriptions/{subscription_id} | /ad_accounts/{ad_account_id}/leads/subscriptions/{subscription_id} | ads:read | - |\n| leads_export/{leads_export_id} | /ad_accounts/{ad_account_id}/leads_export/{leads_export_id} | ads:read | beta/restricted at Pinterest: not available yet |\n| media_library/businesses/{business_id}/assets | /media_library/businesses/{business_id}/assets | ads:read | - |\n| media_library/businesses/{business_id}/assets/{asset_id} | /media_library/businesses/{business_id}/assets/{asset_id} | ads:read | - |\n| mmm_reports | /ad_accounts/{ad_account_id}/mmm_reports | ads:read | - |\n| order_lines | /ad_accounts/{ad_account_id}/order_lines | ads:read | - |\n| order_lines/{order_line_id} | /ad_accounts/{ad_account_id}/order_lines/{order_line_id} | ads:read | - |\n| overlay_assignment_rules | /overlay_assignment_rules | ads:read | - |\n| overlay_assignment_rules/{id} | /overlay_assignment_rules/{id} | ads:read | - |\n| overlays | /overlays | ads:read | - |\n| overlays/{id} | /overlays/{id} | ads:read | - |\n| pins/analytics | /ad_accounts/{ad_account_id}/pins/analytics | ads:read | - |\n| product_group_promotions | /ad_accounts/{ad_account_id}/product_group_promotions | ads:read | - |\n| product_group_promotions/{product_group_promotion_id} | /ad_accounts/{ad_account_id}/product_group_promotions/{product_group_promotion_id} | ads:read | - |\n| product_groups/analytics | /ad_accounts/{ad_account_id}/product_groups/analytics | ads:read | - |\n| promotion_applied_entities | /ad_accounts/{ad_account_id}/promotion_applied_entities | ads:read | - |\n| promotions | /ad_accounts/{ad_account_id}/promotions | ads:read | - |\n| promotions/{promotion_id} | /ad_accounts/{ad_account_id}/promotions/{promotion_id} | ads:read | - |\n| publisher_blocklists | /ad_accounts/{ad_account_id}/publisher_blocklists | ads:read | beta/restricted at Pinterest: not available yet |\n| reports | /ad_accounts/{ad_account_id}/reports | ads:read | - |\n| reports/brand_category_sku | /ad_accounts/{ad_account_id}/reports/brand_category_sku | ads:read | beta/restricted at Pinterest: not available yet |\n| resources/ad_account_countries | /resources/ad_account_countries | ads:read | - |\n| resources/delivery_metrics | /resources/delivery_metrics | ads:read, pins:read, user_accounts:read | - |\n| resources/lead_form_questions | /resources/lead_form_questions | ads:read | beta/restricted at Pinterest: not available yet |\n| resources/metrics_ready_state | /resources/metrics_ready_state | ads:read | - |\n| resources/targeting/interests/{interest_id} | /resources/targeting/interests/{interest_id} | ads:read | - |\n| resources/targeting/{targeting_type} | /resources/targeting/{targeting_type} | ads:read | - |\n| schedules | /ad_accounts/{ad_account_id}/schedules | ads:read | - |\n| ssio/accounts | /ad_accounts/{ad_account_id}/ssio/accounts | ads:read | - |\n| ssio/insertion_orders/status | /ad_accounts/{ad_account_id}/ssio/insertion_orders/status | ads:read | - |\n| ssio/insertion_orders/{pin_order_id}/status | /ad_accounts/{ad_account_id}/ssio/insertion_orders/{pin_order_id}/status | ads:read | - |\n| ssio/order_lines | /ad_accounts/{ad_account_id}/ssio/order_lines | ads:read | - |\n| targeting_analytics | /ad_accounts/{ad_account_id}/targeting_analytics | ads:read | - |\n| targeting_templates | /ad_accounts/{ad_account_id}/targeting_templates | ads:read | - |\n| templates | /ad_accounts/{ad_account_id}/templates | ads:read | - |\n| terms/related | /terms/related | ads:read | - |\n| terms/suggested | /terms/suggested | ads:read | - |\n| terms_of_service | /ad_accounts/{ad_account_id}/terms_of_service | ads:read | - |",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "endpoint",
+            "in": "path",
+            "required": true,
+            "description": "Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pinterest's answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "operation": {
+                      "type": "string"
+                    },
+                    "ad_account_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "Pinterest's answer as is."
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "born_paused": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postPinterestAdsApi",
+        "summary": "Pinterest Ads API v5 POST (59 operations)",
+        "description": "Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.\n\nCampaigns, ad groups, ads and product group promotions created here (also in `bulk/upsert`) are **created PAUSED** unless the item sets `status`. Deletes need `confirm=true`. Writes are sent once and never retried. Analytics, reports and targeting reads are cached 5 minutes per ad account (`refresh=true` skips it). Operations Pinterest marks as beta or restricted answer `503` `pinterest_ads_feature_disabled` until Pinterest approves them for Upload-Post.\n\n| route | Pinterest path | permissions | notes |\n|---|---|---|---|\n| ab_tests | /ad_accounts/{ad_account_id}/ab_tests | ads:write | - |\n| ad_accounts | /ad_accounts | ads:write | - |\n| ad_groups | /ad_accounts/{ad_account_id}/ad_groups | ads:write | created PAUSED |\n| ad_groups/audience_sizing | /ad_accounts/{ad_account_id}/ad_groups/audience_sizing | ads:read | - |\n| ad_groups/{ad_group_id}/dynamic_titles | /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id}/dynamic_titles | ads:write | - |\n| ad_previews | /ad_accounts/{ad_account_id}/ad_previews | ads:write | - |\n| ads | /ad_accounts/{ad_account_id}/ads | ads:write | created PAUSED |\n| ads_credit/redeem | /ad_accounts/{ad_account_id}/ads_credit/redeem | ads:write, billing:write | beta/restricted at Pinterest: not available yet |\n| advanced_auction/items/get | /advanced_auction/items/get | ads:read, catalogs:read | beta/restricted at Pinterest: not available yet |\n| advanced_auction/items/submit | /advanced_auction/items/submit | ads:write, catalogs:read | beta/restricted at Pinterest: not available yet |\n| advertiser_defined_events | /ad_accounts/{ad_account_id}/advertiser_defined_events | ads:write | - |\n| audiences | /ad_accounts/{ad_account_id}/audiences | ads:write | - |\n| bid_floor | /ad_accounts/{ad_account_id}/bid_floor | ads:read | - |\n| bulk/download | /ad_accounts/{ad_account_id}/bulk/download | ads:read | - |\n| bulk/upsert | /ad_accounts/{ad_account_id}/bulk/upsert | ads:write | created PAUSED |\n| business_access/business_hierarchy/{business_hierarchy_id}/brand_accounts | /business_access/business_hierarchy/{business_hierarchy_id}/brand_accounts | biz_access:read, biz_access:write | - |\n| business_access/business_rmn_invites/{business_relationship_invite_id}/auth_process_action | /business_access/business_rmn_invites/{business_relationship_invite_id}/auth_process_action | biz_access:write | beta/restricted at Pinterest: not available yet |\n| businesses/{business_id}/ad_account_requests/accept | /businesses/{business_id}/ad_account_requests/accept | biz_access:write | - |\n| businesses/{business_id}/ad_account_requests/reject | /businesses/{business_id}/ad_account_requests/reject | biz_access:write | - |\n| businesses/{business_id}/asset_groups | /businesses/{business_id}/asset_groups | biz_access:read, biz_access:write | - |\n| businesses/{business_id}/invites | /businesses/{business_id}/invites | biz_access:write | - |\n| businesses/{business_id}/invites/assets/access | /businesses/{business_id}/invites/assets/access | biz_access:read, biz_access:write | - |\n| businesses/{business_id}/partners/{partner_id}/ad_account_request | /businesses/{business_id}/partners/{partner_id}/ad_account_request | biz_access:write | - |\n| businesses/{business_id}/requests/assets/access | /businesses/{business_id}/requests/assets/access | biz_access:read, biz_access:write | - |\n| businesses/{business_id}/rmn/partners/{partner_id}/invite | /businesses/{business_id}/rmn/partners/{partner_id}/invite | biz_access:write | beta/restricted at Pinterest: not available yet |\n| campaign_ad_preview | /ad_accounts/{ad_account_id}/campaign_ad_preview | ads:write | - |\n| campaigns | /ad_accounts/{ad_account_id}/campaigns | ads:write | created PAUSED |\n| campaigns/delivery_estimates | /ad_accounts/{ad_account_id}/campaigns/delivery_estimates | ads:read | beta/restricted at Pinterest: not available yet |\n| conversion_deletion_requests | /ad_accounts/{ad_account_id}/conversion_deletion_requests | ads:write | beta/restricted at Pinterest: not available yet |\n| conversion_segments | /ad_accounts/{ad_account_id}/conversion_segments | ads:write | beta/restricted at Pinterest: not available yet |\n| conversion_tags | /ad_accounts/{ad_account_id}/conversion_tags | ads:write | - |\n| customer_lists | /ad_accounts/{ad_account_id}/customer_lists | ads:write | - |\n| customer_lists/{customer_list_id}/uploads | /ad_accounts/{ad_account_id}/customer_lists/{customer_list_id}/uploads | ads:write | - |\n| customer_lists/{customer_list_id}/uploads/{customer_list_upload_id}/run | /ad_accounts/{ad_account_id}/customer_lists/{customer_list_id}/uploads/{customer_list_upload_id}/run | ads:write | - |\n| customer_segments | /ad_accounts/{ad_account_id}/customer_segments | ads:write | - |\n| events | /ad_accounts/{ad_account_id}/events | ads:write | - |\n| integrations/commerce | /integrations/commerce | ads:write | beta/restricted at Pinterest: not available yet |\n| integrations/logs | /integrations/logs | ads:write | beta/restricted at Pinterest: not available yet |\n| keywords | /ad_accounts/{ad_account_id}/keywords | ads:write | - |\n| labels | /ad_accounts/{ad_account_id}/labels | ads:write | beta/restricted at Pinterest: not available yet |\n| labels/{label_id}/apply | /ad_accounts/{ad_account_id}/labels/{label_id}/apply | ads:write | beta/restricted at Pinterest: not available yet |\n| labels/{label_id}/remove | /ad_accounts/{ad_account_id}/labels/{label_id}/remove | ads:write | beta/restricted at Pinterest: not available yet |\n| lead_forms | /ad_accounts/{ad_account_id}/lead_forms | ads:write | beta/restricted at Pinterest: not available yet |\n| lead_forms/{lead_form_id}/test | /ad_accounts/{ad_account_id}/lead_forms/{lead_form_id}/test | ads:write | - |\n| leads/subscriptions | /ad_accounts/{ad_account_id}/leads/subscriptions | ads:write | - |\n| leads_export | /ad_accounts/{ad_account_id}/leads_export | ads:write | beta/restricted at Pinterest: not available yet |\n| media_library/businesses/{business_id}/assets | /media_library/businesses/{business_id}/assets | ads:write | - |\n| mmm_reports | /ad_accounts/{ad_account_id}/mmm_reports | ads:read | beta/restricted at Pinterest: not available yet |\n| msot/events | /ad_accounts/{ad_account_id}/msot/events | msot:write | beta/restricted at Pinterest: not available yet |\n| overlay_assignment_rules | /overlay_assignment_rules | ads:write | - |\n| overlays | /overlays | ads:write | - |\n| product_group_promotions | /ad_accounts/{ad_account_id}/product_group_promotions | ads:write | created PAUSED |\n| promotions | /ad_accounts/{ad_account_id}/promotions | ads:write | - |\n| reports | /ad_accounts/{ad_account_id}/reports | ads:read | - |\n| reports/brand_category_sku | /ad_accounts/{ad_account_id}/reports/brand_category_sku | ads:read | beta/restricted at Pinterest: not available yet |\n| schedules | /ad_accounts/{ad_account_id}/schedules | ads:write | - |\n| ssio/insertion_orders | /ad_accounts/{ad_account_id}/ssio/insertion_orders | ads:write | - |\n| targeting_templates | /ad_accounts/{ad_account_id}/targeting_templates | ads:write | - |\n| templates/{template_id}/reports | /ad_accounts/{ad_account_id}/templates/{template_id}/reports | ads:read | - |",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "endpoint",
+            "in": "path",
+            "required": true,
+            "description": "Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Pinterest's own request body for the operation (object or array).",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pinterest's answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "operation": {
+                      "type": "string"
+                    },
+                    "ad_account_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "Pinterest's answer as is."
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "born_paused": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchPinterestAdsApi",
+        "summary": "Pinterest Ads API v5 PATCH (36 operations)",
+        "description": "Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.\n\nCampaigns, ad groups, ads and product group promotions created here (also in `bulk/upsert`) are **created PAUSED** unless the item sets `status`. Deletes need `confirm=true`. Writes are sent once and never retried. Analytics, reports and targeting reads are cached 5 minutes per ad account (`refresh=true` skips it). Operations Pinterest marks as beta or restricted answer `503` `pinterest_ads_feature_disabled` until Pinterest approves them for Upload-Post.\n\n| route | Pinterest path | permissions | notes |\n|---|---|---|---|\n| ab_tests | /ad_accounts/{ad_account_id}/ab_tests | ads:write | - |\n| ad_groups | /ad_accounts/{ad_account_id}/ad_groups | ads:write | - |\n| ad_groups/{ad_group_id}/publisher_blocklists | /ad_accounts/{ad_account_id}/ad_groups/{ad_group_id}/publisher_blocklists | ads:write | beta/restricted at Pinterest: not available yet |\n| ads | /ad_accounts/{ad_account_id}/ads | ads:write | - |\n| advertiser_defined_events | /ad_accounts/{ad_account_id}/advertiser_defined_events | ads:write | - |\n| audiences/ad_accounts/shared | /ad_accounts/{ad_account_id}/audiences/ad_accounts/shared | ads:write | beta/restricted at Pinterest: not available yet |\n| audiences/businesses/shared | /ad_accounts/{ad_account_id}/audiences/businesses/shared | ads:write | beta/restricted at Pinterest: not available yet |\n| audiences/{audience_id} | /ad_accounts/{ad_account_id}/audiences/{audience_id} | ads:write | - |\n| business_access/business_hierarchy/{business_hierarchy_id}/brand_accounts/{brand_account_id} | /business_access/business_hierarchy/{business_hierarchy_id}/brand_accounts/{brand_account_id} | biz_access:read, biz_access:write | - |\n| businesses/invites | /businesses/invites | biz_access:read, biz_access:write | - |\n| businesses/{business_id}/asset_groups | /businesses/{business_id}/asset_groups | biz_access:read, biz_access:write | - |\n| businesses/{business_id}/audiences/ad_accounts/shared | /businesses/{business_id}/audiences/ad_accounts/shared | biz_access:write | beta/restricted at Pinterest: not available yet |\n| businesses/{business_id}/audiences/businesses/shared | /businesses/{business_id}/audiences/businesses/shared | biz_access:write | beta/restricted at Pinterest: not available yet |\n| businesses/{business_id}/members | /businesses/{business_id}/members | biz_access:write | - |\n| businesses/{business_id}/members/assets/access | /businesses/{business_id}/members/assets/access | biz_access:write | - |\n| businesses/{business_id}/partners/assets | /businesses/{business_id}/partners/assets | biz_access:write | - |\n| businesses/{business_id}/partners/{partner_id}/ad_account_requests/{agency_owned_ad_account_request_id} | /businesses/{business_id}/partners/{partner_id}/ad_account_requests/{agency_owned_ad_account_request_id} | biz_access:write | - |\n| businesses/{business_id}/rmn/contracts/{contract_id}/process | /businesses/{business_id}/rmn/contracts/{contract_id}/process | biz_access:write | - |\n| businesses/{business_id}/system_users/{system_user_id} | /businesses/{business_id}/system_users/{system_user_id} | biz_access:read, biz_access:write | - |\n| campaigns | /ad_accounts/{ad_account_id}/campaigns | ads:write | - |\n| conversion_segments/{conversion_segment_id} | /ad_accounts/{ad_account_id}/conversion_segments/{conversion_segment_id} | ads:write | - |\n| customer_lists/{customer_list_id} | /ad_accounts/{ad_account_id}/customer_lists/{customer_list_id} | ads:write | - |\n| customer_segments | /ad_accounts/{ad_account_id}/customer_segments | ads:write | - |\n| integrations/commerce/{external_business_id} | /integrations/commerce/{external_business_id} | ads:write | beta/restricted at Pinterest: not available yet |\n| keywords | /ad_accounts/{ad_account_id}/keywords | ads:write | - |\n| labels | /ad_accounts/{ad_account_id}/labels | ads:write | beta/restricted at Pinterest: not available yet |\n| lead_forms | /ad_accounts/{ad_account_id}/lead_forms | ads:write | beta/restricted at Pinterest: not available yet |\n| media_library/businesses/{business_id}/assets | /media_library/businesses/{business_id}/assets | ads:write | - |\n| overlay_assignment_rules/{id} | /overlay_assignment_rules/{id} | ads:write | - |\n| overlays/{id} | /overlays/{id} | ads:write | - |\n| product_group_promotions | /ad_accounts/{ad_account_id}/product_group_promotions | ads:write | - |\n| promotions | /ad_accounts/{ad_account_id}/promotions | ads:write | - |\n| publisher_blocklists | /ad_accounts/{ad_account_id}/publisher_blocklists | ads:write | beta/restricted at Pinterest: not available yet |\n| schedules | /ad_accounts/{ad_account_id}/schedules | ads:write | - |\n| ssio/insertion_orders | /ad_accounts/{ad_account_id}/ssio/insertion_orders | ads:write | - |\n| targeting_templates | /ad_accounts/{ad_account_id}/targeting_templates | ads:write | - |",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "endpoint",
+            "in": "path",
+            "required": true,
+            "description": "Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Pinterest's own request body for the operation (object or array).",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pinterest's answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "operation": {
+                      "type": "string"
+                    },
+                    "ad_account_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "Pinterest's answer as is."
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "born_paused": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePinterestAdsApi",
+        "summary": "Pinterest Ads API v5 DELETE (18 operations)",
+        "description": "Calls Pinterest API v5 (ads) with the connected ad account: `{endpoint}` is the operation's route = the path of Pinterest's own reference (developers.pinterest.com/docs/api/v5) without the leading slash and without `ad_accounts/{ad_account_id}/` (the ad account goes in the `X-Ads-Account-Id` header; the account itself is `ad_account`). Same query parameters and JSON body as Pinterest; where Pinterest takes an `ad_account_id` query parameter it is filled in. Only the operations below are accepted (Pinterest's official OpenAPI description 5.32.0) and every parameter and body field is checked against it before calling Pinterest (`invalid_parameter` / `invalid_body`). `data` is Pinterest's answer as is.\n\nCampaigns, ad groups, ads and product group promotions created here (also in `bulk/upsert`) are **created PAUSED** unless the item sets `status`. Deletes need `confirm=true`. Writes are sent once and never retried. Analytics, reports and targeting reads are cached 5 minutes per ad account (`refresh=true` skips it). Operations Pinterest marks as beta or restricted answer `503` `pinterest_ads_feature_disabled` until Pinterest approves them for Upload-Post.\n\n| route | Pinterest path | permissions | notes |\n|---|---|---|---|\n| advertiser_defined_events | /ad_accounts/{ad_account_id}/advertiser_defined_events | ads:write | confirm=true |\n| businesses/{business_id}/asset_groups | /businesses/{business_id}/asset_groups | biz_access:read, biz_access:write | confirm=true |\n| businesses/{business_id}/invites | /businesses/{business_id}/invites | biz_access:write | confirm=true |\n| businesses/{business_id}/members | /businesses/{business_id}/members | biz_access:read, biz_access:write | confirm=true |\n| businesses/{business_id}/members/assets/access | /businesses/{business_id}/members/assets/access | biz_access:write | confirm=true |\n| businesses/{business_id}/partners | /businesses/{business_id}/partners | biz_access:write | confirm=true |\n| businesses/{business_id}/partners/assets | /businesses/{business_id}/partners/assets | biz_access:write | confirm=true |\n| businesses/{business_id}/partners/{partner_id}/ad_account_requests/{agency_owned_ad_account_request_id} | /businesses/{business_id}/partners/{partner_id}/ad_account_requests/{agency_owned_ad_account_request_id} | biz_access:write | confirm=true |\n| campaign_ad_preview | /ad_accounts/{ad_account_id}/campaign_ad_preview | ads:write | confirm=true |\n| conversion_deletion_requests/{request_id} | /ad_accounts/{ad_account_id}/conversion_deletion_requests/{request_id} | ads:write | beta/restricted at Pinterest: not available yet; confirm=true |\n| conversion_segments/{conversion_segment_id} | /ad_accounts/{ad_account_id}/conversion_segments/{conversion_segment_id} | ads:write | confirm=true |\n| integrations/commerce/{external_business_id} | /integrations/commerce/{external_business_id} | ads:write | beta/restricted at Pinterest: not available yet; confirm=true |\n| leads/subscriptions/{subscription_id} | /ad_accounts/{ad_account_id}/leads/subscriptions/{subscription_id} | ads:write | confirm=true |\n| media_library/businesses/{business_id}/assets | /media_library/businesses/{business_id}/assets | ads:write | confirm=true |\n| overlay_assignment_rules/{id} | /overlay_assignment_rules/{id} | ads:write | confirm=true |\n| overlays/{id} | /overlays/{id} | ads:write | confirm=true |\n| promotions/{promotion_id} | /ad_accounts/{ad_account_id}/promotions/{promotion_id} | ads:write | confirm=true |\n| sandbox | /ad_accounts/{ad_account_id}/sandbox | ads:write | confirm=true |",
+        "tags": [
+          "Pinterest Ads"
+        ],
+        "parameters": [
+          {
+            "name": "endpoint",
+            "in": "path",
+            "required": true,
+            "description": "Operation route, e.g. `campaigns`, `ad_groups/analytics`, `audiences/{audience_id}`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsAccountQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PinterestAdsProfile"
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pinterest's answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "operation": {
+                      "type": "string"
+                    },
+                    "ad_account_id": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "description": "Pinterest's answer as is."
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "born_paused": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input (`invalid_parameter` / `invalid_body`, checked against Pinterest's description before calling it), several ad accounts connected and none chosen, or Pinterest rejected the request (`code`: `pinterest_ads_error`, with Pinterest's message and `details.pinterest_code`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or Pinterest no longer accepts the ads authorization (`code`: `pinterest_ads_reauth_required`): reconnect the ad account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Pinterest refused the operation for this ad account (`code`: `pinterest_ads_permission_denied`), or the ads connection lacks a scope the operation needs (`code`: `pinterest_ads_scope_missing`, with `details.missing_scopes`; reconnect the ad account, the publishing connection is not affected).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Pinterest ad account connected, the `X-Ads-Account-Id` account is not connected, the profile has no linked account, or the object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Upload-Post's daily Pinterest Ads budget or Pinterest's own rate limit (`code`: `pinterest_ads_rate_limited`, with `Retry-After`). Retry later.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Pinterest is unavailable, or a write was sent and Pinterest did not answer (`code`: `write_outcome_unknown`): check Pinterest Ads Manager before retrying, it may be applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no Pinterest app configured (`code`: `pinterest_ads_not_configured`), or the operation is beta/restricted at Pinterest (`code`: `pinterest_ads_feature_disabled`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinterestAdsError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -91400,6 +95441,32 @@
         "description": "Use the ad account linked to this profile, and only that one (404 if the profile has none linked; never falls back to the default account).",
         "schema": {
           "type": "string"
+        }
+      },
+      "PinterestAdsAccountHeader": {
+        "name": "X-Ads-Account-Id",
+        "in": "header",
+        "description": "The connected Pinterest ad account to use. Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400).",
+        "schema": {
+          "type": "string",
+          "pattern": "^\\d{1,25}$"
+        }
+      },
+      "PinterestAdsProfile": {
+        "name": "profile_username",
+        "in": "query",
+        "description": "Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when `X-Ads-Account-Id` is sent.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "PinterestAdsAccountQuery": {
+        "name": "ad_account_id",
+        "in": "query",
+        "description": "The connected Pinterest ad account to use (same as the `X-Ads-Account-Id` header). Without it: the account linked to `profile_username`, the only one, or the default one (several and no default = 400).",
+        "schema": {
+          "type": "string",
+          "pattern": "^\\d{1,25}$"
         }
       }
     },
@@ -95663,6 +99730,36 @@
             "type": "string",
             "nullable": true,
             "description": "The number bought through the link (`pn_...`)."
+          }
+        }
+      },
+      "PinterestAdsError": {
+        "type": "object",
+        "description": "Pinterest Ads error. The machine-readable reason is in `code` (Pinterest Ads does not use `error_code`); on a 400 Pinterest rejected, `message` is Pinterest's own and `details.pinterest_code` its code.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "example": {
+          "success": false,
+          "code": "pinterest_ads_error",
+          "message": "Invalid budget.",
+          "details": {
+            "code": "pinterest_ads_error",
+            "pinterest_status": 400,
+            "pinterest_code": 2639
           }
         }
       }
