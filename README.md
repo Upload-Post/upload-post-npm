@@ -369,7 +369,8 @@ const fbPages = await client.getFacebookPages('my-profile');
 // Get LinkedIn pages for a profile
 const liPages = await client.getLinkedinPages('my-profile');
 
-// Get Pinterest boards for a profile
+// Get Pinterest boards for a profile (sent as `user`; with several Pinterest
+// accounts and no profile, the API returns the first one's boards + `warning`)
 const boards = await client.getPinterestBoards('my-profile');
 
 // TikTok: trending Commercial Music Library tracks

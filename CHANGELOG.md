@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.30.1
+
+Fixes for API changes; no method is renamed and no argument removed.
+
+### Changed
+
+- `getPinterestBoards()` sends the profile as `user` (the name every other
+  endpoint uses) and as `profile`, so both the current and older API versions
+  read it; it also takes `{ user }`. With several Pinterest accounts and no
+  profile, the API answers with the first one's boards and a `warning`
+  (typed on `BoardsResponse`, with `pinterest_account_used`).
+- `sendDm()` sends `recipientId` as a string: a safe-integer number is
+  converted with `String()`, a bigger one throws (it has already lost digits;
+  Instagram ids are larger than 2^53).
+- Uploads forward `instagramDescription` (`instagram_description`), the
+  Instagram caption. The caption is `instagram_description`, else
+  `instagram_title` (unless it is a copy of `title` and a description is
+  sent), else `description`, else `title`; they are never joined.
+- `commentAction()` types accept every platform the endpoint supports
+  (`facebook`, `instagram`, `youtube`, `threads`, `bluesky`, `x`), not only
+  `tiktok`.
+
+### Docs
+
+- `deleteComment()` and `commentAction()`: on Facebook pass `postId` as
+  `{pageId}_{postId}`, as the comment listing returns it, so the API finds
+  the comment's Page.
+- `sendDm()`: the daily DM limit resets at 00:00 UTC and every attempt counts,
+  AutoDM replies and private replies to comments included.
+
 ## 2.30.0
 
 Pinterest Ads: run ads on your own Pinterest ad account (Pinterest charges the

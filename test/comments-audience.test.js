@@ -87,6 +87,45 @@ describe('comments through the multi-platform endpoints', () => {
   });
 });
 
+describe('Facebook comments, Pinterest boards, DM recipient', () => {
+  test('deleteComment on Facebook sends post_id', async () => {
+    await client().deleteComment({ user: 'my-profile', platform: 'facebook', commentId: '1221_9876', postId: '1045_1221' });
+    assert.deepEqual(body(), {
+      platform: 'facebook', user: 'my-profile', comment_id: '1221_9876', post_id: '1045_1221'
+    });
+  });
+
+  test('commentAction hide on Facebook sends post_id', async () => {
+    await client().commentAction({ user: 'my-profile', platform: 'facebook', commentId: '1221_9876', action: 'hide', postId: '1045_1221' });
+    assert.equal(body().post_id, '1045_1221');
+  });
+
+  test('getPinterestBoards sends user and profile', async () => {
+    await client().getPinterestBoards('my-profile');
+    assert.deepEqual(last().params, { user: 'my-profile', profile: 'my-profile' });
+    await client().getPinterestBoards({ user: 'other' });
+    assert.deepEqual(last().params, { user: 'other', profile: 'other' });
+  });
+
+  test('sendDm sends a numeric recipientId as a string and refuses an unsafe one', async () => {
+    await client().sendDm({ user: 'my-profile', platform: 'instagram', recipientId: 1784140012, message: 'hi' });
+    assert.equal(body().recipient_id, '1784140012');
+    await assert.rejects(
+      client().sendDm({ user: 'my-profile', platform: 'instagram', recipientId: 17841400123456789, message: 'hi' }),
+      /must be a string/
+    );
+    await client().sendDm({ user: 'my-profile', platform: 'instagram', recipientId: '17841400123456789012', message: 'hi' });
+    assert.equal(body().recipient_id, '17841400123456789012');
+  });
+
+  test('uploads forward instagramDescription', async () => {
+    await client().upload('https://example.com/v.mp4', { user: 'u', title: 't', platforms: ['instagram'], description: 'd', instagramDescription: 'ig caption' });
+    const fields = formFields(last().data);
+    assert.equal(fields.instagram_description, 'ig caption');
+    assert.equal(fields.description, 'd');
+  });
+});
+
 describe('first comment', () => {
   test('tiktokFirstComment travels like every other per-platform override', () => {
     const form = new FormData();

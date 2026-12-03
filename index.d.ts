@@ -122,6 +122,11 @@ declare module 'upload-post' {
     facebookDescription?: string;
     tiktokDescription?: string;
     pinterestDescription?: string;
+    /**
+     * Instagram caption. Order: instagramDescription > instagramTitle (unless it
+     * is a copy of title and a description is sent) > description > title.
+     */
+    instagramDescription?: string;
 
     // Platform-specific first comment overrides
     instagramFirstComment?: string;
@@ -1261,6 +1266,10 @@ declare module 'upload-post' {
   export interface BoardsResponse {
     success: boolean;
     boards?: Array<{ id: string; name?: string }>;
+    /** Pinterest account whose boards were returned */
+    pinterest_account_used?: string;
+    /** Several Pinterest accounts and no profile sent: the first one was used */
+    warning?: string;
     [key: string]: any;
   }
 
@@ -1769,7 +1778,8 @@ declare module 'upload-post' {
     user: string;
     /**
      * Platform id of the person. WhatsApp: phone number in international format.
-     * Bluesky: handle, `@handle`, DID or profile link
+     * Bluesky: handle, `@handle`, DID or profile link. Always a string:
+     * Instagram ids are larger than 2^53 and lose digits as a number.
      */
     recipientId?: string;
     /** Bluesky: send into this conversation (also groups) instead of recipientId */
@@ -8096,7 +8106,11 @@ declare module 'upload-post' {
       user: string;
       platform: 'instagram' | 'facebook' | 'youtube' | 'linkedin' | 'tiktok';
       commentId: string;
-      /** Post identifier (the post URN for LinkedIn) */
+      /**
+       * Post identifier (the post URN for LinkedIn). Recommended on Facebook:
+       * `{pageId}_{postId}`, as the comment listing returns it, so the API
+       * finds the comment's Page.
+       */
       postId?: string;
     }): Promise<{
       success: boolean;
@@ -8115,10 +8129,13 @@ declare module 'upload-post' {
      */
     commentAction(options: {
       user: string;
-      platform: 'tiktok';
+      platform: 'tiktok' | 'facebook' | 'instagram' | 'youtube' | 'threads' | 'bluesky' | 'x';
       commentId: string;
       action: CommentActionValue;
-      /** Required for hide/unhide and pin/unpin; never sent for like/unlike. */
+      /**
+       * Required for hide/unhide and pin/unpin; never sent for like/unlike.
+       * Facebook: `{pageId}_{postId}`, as the comment listing returns it.
+       */
       postId?: string;
     }): Promise<CommentActionResponse>;
 
@@ -9557,7 +9574,7 @@ declare module 'upload-post' {
      * Get Pinterest boards for a profile
      * @param profile - Profile username
      */
-    getPinterestBoards(profile?: string): Promise<BoardsResponse>;
+    getPinterestBoards(profile?: string | { user?: string; profile?: string }): Promise<BoardsResponse>;
 
     /**
      * Get analytics for a post published outside Upload-Post, by its native platform ID

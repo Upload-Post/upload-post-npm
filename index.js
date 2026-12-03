@@ -253,6 +253,9 @@ export class UploadPost {
     if (options.facebookDescription) form.append('facebook_description', options.facebookDescription);
     if (options.tiktokDescription) form.append('tiktok_description', options.tiktokDescription);
     if (options.pinterestDescription) form.append('pinterest_description', options.pinterestDescription);
+    // Instagram caption: instagram_description > instagram_title (unless a copy
+    // of title with a description sent) > description > title; never joined.
+    this._appendField(form, 'instagram_description', this._pick(options, 'instagramDescription', 'instagram_description'));
 
     // Platform-specific first comment overrides
     if (options.instagramFirstComment) form.append('instagram_first_comment', options.instagramFirstComment);
@@ -2213,7 +2216,9 @@ export class UploadPost {
    * @param {string} options.user - Profile username
    * @param {string} options.platform - Platform (instagram, facebook, youtube, linkedin, tiktok)
    * @param {string} options.commentId - Comment ID to delete
-   * @param {string} [options.postId] - Post identifier (the post URN for LinkedIn)
+   * @param {string} [options.postId] - Post identifier (the post URN for LinkedIn).
+   *   Recommended on Facebook: the post as `{pageId}_{postId}`, as the comment
+   *   listing returns it, so the API finds the comment's Page.
    * @returns {Promise<Object>} Deletion result
    */
   async deleteComment(options) {
@@ -2243,11 +2248,13 @@ export class UploadPost {
    *
    * @param {Object} options - Action options
    * @param {string} options.user - Profile username
-   * @param {string} options.platform - Platform (tiktok)
+   * @param {string} options.platform - Platform (tiktok, facebook, instagram, youtube, threads, bluesky, x)
    * @param {string} options.commentId - Comment to act on
    * @param {('hide'|'unhide'|'like'|'unlike'|'pin'|'unpin')} options.action - What to do
    * @param {string} [options.postId] - Native post ID. Required for hide/unhide and
-   *   pin/unpin; never sent for like/unlike.
+   *   pin/unpin; never sent for like/unlike. Facebook: the post as
+   *   `{pageId}_{postId}`, as the comment listing returns it, so the API finds
+   *   the comment's Page.
    *
    * X (`platform: 'x'`, `commentId` = the reply's post id): `like`/`unlike` and
    * `hide`/`unhide` of a reply in the account's own conversations. Each call counts
@@ -2481,6 +2488,11 @@ export class UploadPost {
    * A `504 bluesky_send_unconfirmed` (`retryable: false`) means the DM may have
    * gone out: check the conversation before sending it again.
    *
+   * `recipientId` is always sent as a string (Instagram ids are larger than
+   * 2^53): a safe-integer number is converted, a bigger one throws. Every send
+   * attempt counts towards the daily DM limit (shared with AutoDM replies and
+   * private replies to comments), which resets at 00:00 UTC.
+   *
    * Telegram (`platform: 'telegram'`) sends from your own connected bot to a
    * person who started it (`recipientId` = their user id): text, media, buttons
    * (`reply_markup`) and sender actions. Reading Telegram conversations needs
@@ -2554,6 +2566,16 @@ export class UploadPost {
    * @returns {Promise<Object>} Send result (Bluesky: `conversation_id`, `message_id`)
    */
   async sendDm(options) {
+    // Ids go as strings: Instagram ids are larger than 2^53, so a JS number has
+    // already lost digits. A safe integer is converted; a bigger one is refused.
+    const recipient = options && options.recipientId !== undefined ? options.recipientId : options && options.recipient_id;
+    if (typeof recipient === 'number' || typeof recipient === 'bigint') {
+      if (typeof recipient === 'number' && !Number.isSafeInteger(recipient)) {
+        throw new Error('recipientId must be a string: this number is larger than 2^53 and has lost digits. Pass the id as a string.');
+      }
+      const key = options.recipientId !== undefined ? 'recipientId' : 'recipient_id';
+      options = { ...options, [key]: String(recipient) };
+    }
     const body = this._dmBody(options, {
       recipientId: 'recipient_id',
       conversationId: 'conversation_id',
@@ -5255,12 +5277,18 @@ export class UploadPost {
 
   /**
    * Get Pinterest boards for a profile
-   * 
-   * @param {string} [profile] - Profile username
-   * @returns {Promise<Object>} List of Pinterest boards
+   *
+   * The profile is sent as `user` (the name every other endpoint uses) and as
+   * `profile`, its older name, so older API versions read it too. With several
+   * Pinterest accounts and no profile, the API returns the first one's boards
+   * and a `warning`: pass the profile to choose.
+   *
+   * @param {string|{user?: string, profile?: string}} [profile] - Profile username, or `{ user }`
+   * @returns {Promise<Object>} `{ success, boards, pinterest_account_used, warning? }`
    */
   async getPinterestBoards(profile) {
-    const params = profile ? { profile } : {};
+    const name = profile && typeof profile === 'object' ? (profile.user || profile.profile) : profile;
+    const params = name ? { user: name, profile: name } : {};
     return this._request('/uploadposts/pinterest/boards', 'GET', params);
   }
 
