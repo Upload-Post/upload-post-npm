@@ -454,6 +454,8 @@ declare module 'upload-post' {
     facebookVideoState?: FacebookVideoState;
     /** Media type */
     facebookMediaType?: FacebookMediaType;
+    /** Reel longer than 90 s: 'video' (default) publishes it whole as a regular Page video (facebookMediaType becomes VIDEO, with a warning; facebookCollaborators and facebookIsAiGenerated are then ignored); 'trim' cuts it to 90 s and keeps it a Reel */
+    facebookLongReel?: 'video' | 'trim';
     /** Custom video cover URL. Generic API field: X, YouTube, LinkedIn and Facebook (only when facebookMediaType is 'VIDEO') read it */
     thumbnailUrl?: string;
     /** Facebook Place ID */

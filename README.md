@@ -2288,6 +2288,7 @@ for those options.
 - `facebookPageId` - Facebook Page ID (required)
 - `facebookVideoState` - PUBLISHED, DRAFT
 - `facebookMediaType` - REELS, STORIES, VIDEO (VIDEO for normal page videos with no 9:16 restriction)
+- `facebookLongReel` - Reel longer than 90 s: `video` (default: published whole as a Page video, `facebook_media_type` becomes VIDEO, with a warning; collaborators and the AI label are then ignored) or `trim` (cut to 90 s, stays a Reel)
 - `thumbnailUrl` - URL for custom video cover (generic field, also read by X, YouTube and LinkedIn; on Facebook only when facebookMediaType is VIDEO)
 - `facebookLinkUrl` - URL for text posts
 - `facebookAltText` - Alt text per photo

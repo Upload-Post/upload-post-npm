@@ -2029,6 +2029,15 @@
                   "facebook_media_type": {
                     "$ref": "#/components/schemas/FacebookVideoMediaType"
                   },
+                  "facebook_long_reel": {
+                    "type": "string",
+                    "description": "[Facebook] What to do with a Reel longer than 90 s (Meta's Reels API only takes 3-90 s). `video` publishes the whole video as a regular Page video (facebook_media_type=VIDEO, up to 4 h) and says so in the platform result's `warnings` and `changes`; `trim` cuts it to 90 s and keeps it a Reel. Stories and videos under 3 s are not affected.",
+                    "default": "video",
+                    "enum": [
+                      "video",
+                      "trim"
+                    ]
+                  },
                   "video_state": {
                     "type": "string",
                     "description": "[Facebook] Desired state of the video.",
@@ -95915,9 +95924,10 @@
         "type": "string",
         "enum": [
           "REELS",
-          "STORIES"
+          "STORIES",
+          "VIDEO"
         ],
-        "description": "[Facebook] Type of video media.",
+        "description": "[Facebook] Type of video media. REELS (3-90 s; a longer Reel goes out as a Page video unless facebook_long_reel=trim), STORIES (up to 60 s) or VIDEO (regular Page video, up to 4 h).",
         "default": "REELS"
       },
       "FacebookPhotoMediaType": {

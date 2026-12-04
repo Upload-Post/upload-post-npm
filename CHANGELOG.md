@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.30.2
+
+### Added
+
+- Video uploads forward `facebookLongReel` (`facebook_long_reel`): what
+  Facebook does with a Reel longer than 90 s. `'video'` (the API default)
+  publishes it whole as a regular Page video (`facebook_media_type` becomes
+  `VIDEO`, with a warning in the result; collaborators and the AI label are
+  then ignored); `'trim'` cuts it to 90 s and keeps it a Reel, as before.
+
 ## 2.30.1
 
 Fixes for API changes; no method is renamed and no argument removed.

@@ -554,6 +554,8 @@ export class UploadPost {
     if (isVideo) {
       if (options.facebookVideoState) form.append('video_state', options.facebookVideoState);
       if (options.facebookMediaType) form.append('facebook_media_type', options.facebookMediaType);
+      // Reel over 90 s: 'video' (default, published whole as a Page video) or 'trim' (cut to 90 s, stays a Reel).
+      this._appendField(form, 'facebook_long_reel', this._pick(options, 'facebookLongReel', 'facebook_long_reel'));
       if (options.thumbnailUrl) form.append('thumbnail_url', options.thumbnailUrl);
       this._appendField(form, 'facebook_is_ai_generated', this._pick(options, 'facebookIsAiGenerated', 'facebook_is_ai_generated'));
       this._appendField(form, 'facebook_unpublished_content_type', this._pick(options, 'facebookUnpublishedContentType', 'facebook_unpublished_content_type'));
@@ -1101,6 +1103,7 @@ export class UploadPost {
    * @param {string} [options.facebookPageId] - Facebook Page ID
    * @param {string} [options.facebookVideoState] - PUBLISHED or DRAFT
    * @param {string} [options.facebookMediaType] - REELS, STORIES, or VIDEO
+   * @param {string} [options.facebookLongReel] - Reel over 90 s: 'video' (default, published whole as a Page video with a warning) or 'trim' (cut to 90 s, stays a Reel)
    * @param {string} [options.thumbnailUrl] - Thumbnail URL for normal page videos (VIDEO type only)
    *
    * Pinterest options:
