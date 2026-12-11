@@ -2377,7 +2377,8 @@ export class UploadPost {
   }
 
   /**
-   * Create an account-wide AutoDM rule on Instagram: it answers comments on
+   * Create an account-wide AutoDM rule on Instagram (or a Facebook Page with
+   * `platform: 'facebook'`): on Instagram it answers comments on
    * every post and reel (present and future), story replies, story mentions
    * and keyword DMs, with no expiry. Up to 10 rules per Instagram account; they
    * do not count towards the 2 monitors/day. Rules work only from Meta's
@@ -2397,6 +2398,13 @@ export class UploadPost {
    * @param {Array<{title: string, url: string}>} [options.buttons] - Up to 3 link buttons
    * @param {number} [options.perUserCooldownHours] - Whole number 0-720 (default 24): one DM per person
    *   per rule in this window. Story/DM triggers never go below 24 (`message_cooldown_hours`).
+   * @param {('instagram'|'facebook')} [options.platform='instagram'] - `facebook` watches every post of
+   *   the profile's Facebook Page and answers each new top-level comment (only the `comment` trigger)
+   * @param {('private_reply'|'public_reply'|'both')} [options.replyMode] - Facebook only: one private
+   *   Messenger message per comment (default), a public reply, or both
+   * @param {string} [options.publicReplyMessage] - Facebook `both`: the public reply under the comment
+   * @param {string} [options.pageId] - Facebook only: numeric Page id (from getFacebookPages), needed
+   *   when the connection manages several Pages (`messenger_page_unresolved` otherwise)
    * @returns {Promise<Object>} `{ success, rule }` with `status`, `stats`, `pending` and `webhook`
    */
   async createAutodmRule(options) {
@@ -2409,6 +2417,9 @@ export class UploadPost {
     if (options.triggerKeywords !== undefined) body.trigger_keywords = options.triggerKeywords;
     if (options.buttons) body.buttons = options.buttons;
     if (options.perUserCooldownHours !== undefined) body.per_user_cooldown_hours = options.perUserCooldownHours;
+    if (options.replyMode) body.reply_mode = options.replyMode;
+    if (options.publicReplyMessage !== undefined) body.public_reply_message = options.publicReplyMessage;
+    if (options.pageId !== undefined && options.pageId !== null) body.page_id = String(options.pageId);
     return this._request('/uploadposts/autodms/rules', 'POST', body);
   }
 

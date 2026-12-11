@@ -1673,9 +1673,9 @@ declare module 'upload-post' {
   export type AutodmRuleTrigger = 'comment' | 'story_reply' | 'story_mention' | 'dm_keyword';
 
   export interface CreateAutodmRuleOptions {
-    /** Profile with the Instagram account connected */
+    /** Profile with the Instagram account or Facebook Page connected */
     profileUsername: string;
-    /** Max 1,000 characters; 640 with buttons */
+    /** Instagram: max 1,000 characters; Facebook: max 2,000; 640 with buttons */
     replyMessage: string;
     /** Default `['comment']` */
     triggers?: AutodmRuleTrigger[] | AutodmRuleTrigger;
@@ -1685,14 +1685,20 @@ declare module 'upload-post' {
     buttons?: Array<{ title: string; url: string }>;
     /** Whole number 0-720, default 24. Story/DM triggers never go below 24 */
     perUserCooldownHours?: number;
-    /** Only `instagram` is supported */
-    platform?: 'instagram';
+    /** `instagram` (default) or `facebook` (every post of the profile's Facebook Page, `comment` trigger only) */
+    platform?: 'instagram' | 'facebook';
+    /** Facebook only: one private Messenger message per comment (default), a public reply, or both */
+    replyMode?: 'private_reply' | 'public_reply' | 'both';
+    /** Facebook `both`: the public reply posted under the comment */
+    publicReplyMessage?: string;
+    /** Facebook only: numeric Page id (from getFacebookPages) when the connection manages several Pages */
+    pageId?: string;
   }
 
   export interface AutodmRule {
     rule_id: string;
     scope: 'account';
-    platform: 'instagram';
+    platform: 'instagram' | 'facebook';
     profile_username: string;
     triggers: AutodmRuleTrigger[];
     trigger_keywords: string[];

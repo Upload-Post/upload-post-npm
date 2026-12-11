@@ -123,6 +123,25 @@ describe('AutoDM', () => {
     });
   });
 
+  test('createAutodmRule maps the Facebook Page fields', async () => {
+    await client().createAutodmRule({
+      profileUsername: 'p1',
+      platform: 'facebook',
+      replyMessage: 'Here you go',
+      replyMode: 'both',
+      publicReplyMessage: 'Sent you a DM!',
+      pageId: '117525757986852',
+    });
+    assert.deepEqual(body(), {
+      profile_username: 'p1',
+      reply_message: 'Here you go',
+      platform: 'facebook',
+      reply_mode: 'both',
+      public_reply_message: 'Sent you a DM!',
+      page_id: '117525757986852',
+    });
+  });
+
   test('createAutodmRule with an explicit empty keyword list still sends it', async () => {
     await client().createAutodmRule({ profileUsername: 'p1', replyMessage: 'x', triggerKeywords: [] });
     assert.deepEqual(body().trigger_keywords, []);

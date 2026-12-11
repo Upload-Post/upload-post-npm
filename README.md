@@ -829,7 +829,7 @@ await client.getAutodmLogs(monitor.monitor_id);
 await client.pauseAutodm(monitor.monitor_id);   // resumeAutodm, stopAutodm, deleteAutodm
 ```
 
-**Account-wide rules (Instagram)** watch the whole account instead: every post
+**Account-wide rules (Instagram, Facebook Pages)** watch the whole account instead: every post
 and reel, present and future, plus story replies, story mentions and DMs with a
 keyword. They never expire, up to 10 per Instagram account, and do not count
 towards the 2 monitors per day.
@@ -850,6 +850,23 @@ for (const r of rules) {
 }
 
 await client.pauseAutodmRule(rule.rule_id);   // resumeAutodmRule, deleteAutodmRule
+```
+
+**Facebook Pages** take `platform: 'facebook'`: the rule answers each new
+top-level comment on any post of the Page with one private Messenger message
+(`replyMode: 'private_reply'`, the default), a public reply (`'public_reply'`)
+or both (`'both'` plus `publicReplyMessage`). Pass `pageId` (from
+`getFacebookPages`) when the Facebook connection manages several Pages.
+
+```javascript
+await client.createAutodmRule({
+  profileUsername: 'my-profile',
+  platform: 'facebook',
+  replyMessage: 'Here is your free guide!',
+  replyMode: 'both',
+  publicReplyMessage: 'Sent you the link by DM!',
+  pageId: '1234567890',                // only if the connection has several Pages
+});
 ```
 
 - Rules work only from Meta's webhooks. If Meta refuses the subscription the

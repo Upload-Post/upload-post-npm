@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.31.1
+
+### Added
+
+- `createAutodmRule()` covers Facebook Pages: `platform: 'facebook'`,
+  `replyMode` (`private_reply` by Messenger, the default; `public_reply`;
+  `both` with `publicReplyMessage`) and `pageId` for Facebook connections that
+  manage several Pages. `AutodmRule.platform` can be `'facebook'`.
+
 ## 2.31.0
 
 ### Added
