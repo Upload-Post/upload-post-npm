@@ -1740,7 +1740,8 @@ declare module 'upload-post' {
 
   // ==================== Direct messages ====================
 
-  export type DmPlatform = 'instagram' | 'whatsapp' | 'bluesky' | 'telegram';
+  /** `facebook` = Facebook Messenger (DMs of the profile's Facebook Page) */
+  export type DmPlatform = 'instagram' | 'whatsapp' | 'facebook' | 'bluesky' | 'telegram';
 
   /** Any API field, by its API name (top-level camelCase keys are sent as snake_case). */
   export interface ApiParams {
@@ -1764,6 +1765,14 @@ declare module 'upload-post' {
     [key: string]: any;
   }
 
+  /** Messenger attachment: an https `url` or an `attachment_id` from `uploadDmMedia({ platform: 'facebook' })`. */
+  export interface MessengerDmAttachment {
+    type: 'image' | 'video' | 'audio' | 'file';
+    url?: string;
+    attachment_id?: string;
+    [key: string]: any;
+  }
+
   /** WhatsApp approved template (the only message allowed outside the 24 h window). */
   export interface WhatsappDmTemplate {
     name: string;
@@ -1780,6 +1789,7 @@ declare module 'upload-post' {
     user: string;
     /**
      * Platform id of the person. WhatsApp: phone number in international format.
+     * Messenger: the PSID (`sender.id` of the `dm_received` webhook).
      * Bluesky: handle, `@handle`, DID or profile link. Always a string:
      * Instagram ids are larger than 2^53 and lose digits as a number.
      */
@@ -1790,31 +1800,39 @@ declare module 'upload-post' {
      * Optional with attachments, templates or senderAction. WhatsApp: max 4,096
      * (1,024 as the body of an interactive message); free text only inside the
      * 24 h customer-service window, else `meta_error_code` 131047: send a `template`.
+     * Messenger: max 2,000, inside Meta's 24 h window (400 `dm_window_blocked` outside it).
      * Bluesky: max 1,000 characters, 10 mentions
      */
     message?: string;
     /**
      * Media / attachments. WhatsApp: one or up to 10 `{ type, url | media_id, caption?, filename? }`.
+     * Messenger: `{ type: 'image' | 'video' | 'audio' | 'file', url | attachment_id }`.
      * Bluesky: only a shared post, `{ type: 'post', url }` or `{ type: 'post', uri }`
      */
-    attachments?: WhatsappDmAttachment | WhatsappDmAttachment[] | Record<string, any> | Array<Record<string, any>>;
-    /** Instagram: link buttons `{ title, url }`. WhatsApp: up to 3 reply buttons `{ title (<= 20), id? }` or strings */
-    buttons?: Array<{ title: string; url?: string; id?: string; [key: string]: any } | string>;
-    /** Instagram */
-    quickReplies?: Array<Record<string, any>>;
+    attachments?: WhatsappDmAttachment | WhatsappDmAttachment[] | MessengerDmAttachment | MessengerDmAttachment[] | Record<string, any> | Array<Record<string, any>>;
+    /**
+     * Instagram: link buttons `{ title, url }`. WhatsApp: up to 3 reply buttons `{ title (<= 20), id? }` or strings.
+     * Messenger: up to 3 `{ title, url }` or `{ title, payload }` (needs `message`, max 640)
+     */
+    buttons?: Array<{ title: string; url?: string; id?: string; payload?: string; [key: string]: any } | string>;
+    /** Instagram. Messenger: up to 13, strings or `{ title, payload }` */
+    quickReplies?: Array<Record<string, any> | string>;
+    /** Messenger: send from this connected Page instead of the profile's */
+    pageId?: string;
     /** Instagram generic template */
     genericTemplate?: Record<string, any> | Array<Record<string, any>>;
     /**
      * Instagram: typing_on, typing_off, mark_seen, react, unreact.
      * Bluesky: mark_seen / mark_read, react, unreact, delete, accept, mute, unmute, leave.
      * WhatsApp: mark_read, typing_on (on the inbound `messageId`; no DM allowance used).
+     * Messenger: typing_on, typing_off, mark_seen.
      */
     senderAction?: string;
     /** Emoji for react/unreact (Bluesky: exactly one emoji). WhatsApp: emoji with `messageId`, or `{ message_id, emoji }`; `''` removes it */
     reaction?: string | { message_id?: string; emoji: string; [key: string]: any };
     /** Message to react to, mark read or delete (WhatsApp: the inbound wamid) */
     messageId?: string;
-    /** Message to reply to (WhatsApp: wamid) */
+    /** Message to reply to (WhatsApp: wamid; Messenger: message id) */
     replyTo?: string;
     /** WhatsApp approved template */
     template?: WhatsappDmTemplate | Record<string, any>;
@@ -1849,10 +1867,12 @@ declare module 'upload-post' {
     user: string;
     /** Local path, Buffer or readable stream */
     file: string | Buffer | NodeJS.ReadableStream;
-    /** Default `whatsapp` */
-    platform?: 'whatsapp';
-    /** Force the media type (default: from the file type; anything else is a document) */
-    type?: 'image' | 'video' | 'audio' | 'document' | 'sticker';
+    /** Default `whatsapp`; `facebook` = Messenger (up to 25 MB, returns `attachment_id`) */
+    platform?: 'whatsapp' | 'facebook';
+    /** Force the media type (default: from the file type; anything else is a document). Messenger: image, video, audio or file */
+    type?: 'image' | 'video' | 'audio' | 'document' | 'sticker' | 'file';
+    /** Messenger: a connected Page other than the profile's */
+    pageId?: string;
     /** Name of the file part. Give a Buffer/stream one with an extension (`photo.jpg`) */
     filename?: string;
     /** MIME type of the file part (e.g. `image/jpeg`) */
@@ -1865,8 +1885,12 @@ declare module 'upload-post' {
     success: boolean;
     platform: string;
     type: 'image' | 'video' | 'audio' | 'document' | 'sticker' | (string & {});
-    /** Pass `{ type, media_id }` in `sendDm` attachments */
+    /** WhatsApp: pass `{ type, media_id }` in `sendDm` attachments (Messenger answers `attachment_id` instead) */
     media_id: string;
+    /** Messenger: pass `{ type, attachment_id }` in `sendDm` attachments */
+    attachment_id?: string;
+    /** Messenger: the Page the attachment belongs to */
+    page_id?: string;
     mime_type?: string;
     filename?: string;
     size?: number;
@@ -1981,6 +2005,8 @@ declare module 'upload-post' {
     status?: 'request' | 'accepted';
     /** Bluesky only */
     readState?: 'unread';
+    /** Messenger: read this connected Page instead of the profile's */
+    pageId?: string;
     [key: string]: any;
   }
 

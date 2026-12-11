@@ -57,7 +57,7 @@ A timed-out upload may still have reached the API. Retry it with the same
 - ✅ **Analytics** - Get engagement metrics
 - ✅ **Audience** - Who follows a profile, per platform
 - ✅ **Comments** - Read, reply, moderate; replies under a comment on TikTok, Threads, YouTube, Instagram, Facebook and LinkedIn
-- ✅ **Direct messages** - Instagram, WhatsApp (messaging only: WhatsApp does not publish posts), Bluesky and Telegram bot DMs
+- ✅ **Direct messages** - Instagram, Facebook Messenger, WhatsApp (messaging only: WhatsApp does not publish posts), Bluesky and Telegram bot DMs
 - ✅ **AutoDM** - Per-post monitors and account-wide Instagram rules (every post, story replies, story mentions, keyword DMs)
 - ✅ **Webhooks** - Delivery log, retries and redelivery
 - ✅ **Phone numbers** - Buy a number for WhatsApp, SMS and calls (paid plans; no emergency calls)
@@ -610,7 +610,7 @@ Asking a platform a question it cannot answer fails with
 
 ### Direct messages
 
-`sendDm()` and `getDmConversations()` cover Instagram, WhatsApp and Bluesky.
+`sendDm()` and `getDmConversations()` cover Instagram, Facebook Messenger, WhatsApp and Bluesky.
 `sendDm()` also sends from your
 own Telegram bot (`platform: 'telegram'`) to people who started it, and
 `getDmConversations({ platform: 'telegram' })` reads them once the bot's updates
@@ -712,6 +712,50 @@ Errors come as `err.code`: 400 `whatsapp_invalid_request`, 401
 `whatsapp_reauth_required` (reconnect the number). Meta's own code is in
 `err.response.meta_error_code`: 131047 outside the window (send a template),
 131026 undeliverable, 131030 recipient not allowed on a test number.
+
+#### Facebook Messenger DMs
+
+`platform: 'facebook'` is Messenger: it writes from the profile's connected
+Facebook Page (`pageId` picks another connected Page). `recipientId` is the
+person's PSID, the `sender.id` of the `dm_received` webhook. As on Instagram,
+you can only answer inside **Meta's 24-hour window** after the person's last
+message; outside it the API answers 400 `dm_window_blocked`.
+
+```javascript
+// Inbox of the Page: conversations with the customer's name and picture
+const { conversations } = await client.getDmConversations({ platform: 'facebook', user: 'my-profile' });
+
+// Text with buttons (up to 3: { title, url } or { title, payload }) and quick replies (up to 13)
+await client.sendDm({
+  platform: 'facebook', user: 'my-profile', recipientId: '24680135792468013',
+  message: 'Your order is ready. Anything else?',
+  buttons: [{ title: 'Track order', url: 'https://example.com/track' }],
+});
+await client.sendDm({
+  platform: 'facebook', user: 'my-profile', recipientId: '24680135792468013',
+  message: 'How was it?', quickReplies: ['Great', { title: 'Not good', payload: 'BAD' }],
+});
+
+// Media: an https url, or upload a file once and reuse its attachment_id
+const media = await client.uploadDmMedia({ platform: 'facebook', user: 'my-profile', file: './menu.pdf', type: 'file' });
+await client.sendDm({
+  platform: 'facebook', user: 'my-profile', recipientId: '24680135792468013',
+  attachments: { type: 'file', attachment_id: media.attachment_id },
+});
+
+// Typing indicator / mark as seen
+await client.sendDm({ platform: 'facebook', user: 'my-profile', recipientId: '24680135792468013', senderAction: 'typing_on' });
+```
+
+- `message`: up to 2,000 characters (640 with `buttons`). `replyTo` quotes a
+  message by its id. `senderAction`: `typing_on`, `typing_off` or `mark_seen`.
+- `attachments`: `{ type: 'image' | 'video' | 'audio' | 'file', url (https) |
+  attachment_id }`; `uploadDmMedia({ platform: 'facebook' })` takes files up to 25 MB.
+- Facebook accounts connected before Messenger was available must **reconnect
+  Facebook once** to grant the Messenger permissions. Until then the DM calls
+  fail with 403 `messenger_reconnect_required`; the link to do it is in
+  `err.response.reconnect_url`.
+- New Messenger messages reach your webhook as `dm_received`.
 
 #### Bluesky DMs
 

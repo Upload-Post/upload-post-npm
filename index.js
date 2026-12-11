@@ -2477,8 +2477,8 @@ export class UploadPost {
   }
 
   /**
-   * Send a direct message, or a DM action, on Instagram,
-   * WhatsApp or Bluesky. One endpoint for every platform, chosen with `platform`.
+   * Send a direct message, or a DM action, on Instagram, WhatsApp, Facebook
+   * Messenger or Bluesky. One endpoint for every platform, chosen with `platform`.
    *
    * Bluesky needs an app password created with "Allow access to your direct
    * messages" (else `403 bluesky_dm_scope_missing`: reconnect). There
@@ -2537,23 +2537,40 @@ export class UploadPost {
    *   a template), 131026 (undeliverable), 131030 (recipient not allowed on a
    *   test number).
    *
+   * Facebook Messenger (`platform: 'facebook'`) writes from the profile's
+   * connected Facebook Page (`pageId`: another connected Page). `recipientId`
+   * is the person's PSID (`sender.id` of the `dm_received` webhook). Only inside
+   * Meta's 24-hour window after the person's last message (400
+   * `dm_window_blocked` outside it). Messenger fields:
+   * - `message`: up to 2,000 characters.
+   * - `attachments`: `{ type: 'image'|'video'|'audio'|'file', url (https) |
+   *   attachment_id (from `uploadDmMedia({ platform: 'facebook' })`) }`.
+   * - `buttons`: up to 3, `{ title, url }` or `{ title, payload }` (needs `message`,
+   *   up to 640 characters); `quickReplies`: up to 13, strings or `{ title, payload }`.
+   * - `replyTo`: id of the message to quote; `senderAction`: `typing_on`,
+   *   `typing_off` or `mark_seen`.
+   * - Facebook accounts connected before Messenger was available must reconnect
+   *   Facebook once: 403 `messenger_reconnect_required`, with the link in
+   *   `err.response.reconnect_url`.
+   *
    * Known options are camelCase and mapped to the API names; any other key is
    * sent as given.
    *
    * @param {Object} options
-   * @param {('instagram'|'whatsapp'|'bluesky'|'telegram')} options.platform
+   * @param {('instagram'|'whatsapp'|'facebook'|'bluesky'|'telegram')} options.platform - `facebook` = Messenger
    * @param {string} options.user - Profile username
-   * @param {string} [options.recipientId] - Platform id of the person (WhatsApp: phone number; Bluesky: handle/DID)
+   * @param {string} [options.recipientId] - Platform id of the person (WhatsApp: phone number; Messenger: PSID; Bluesky: handle/DID)
    * @param {string} [options.conversationId] - Bluesky: send into this conversation
    * @param {string} [options.message] - Text (optional with attachments, templates or senderAction)
-   * @param {Object|Object[]} [options.attachments] - Media/attachments (WhatsApp: `{ type, url | media_id, caption?, filename? }`; Bluesky: a shared post)
-   * @param {Array<Object|string>} [options.buttons] - Instagram link buttons `{ title, url }`; WhatsApp reply buttons `{ title, id? }` (max 3)
-   * @param {Object[]} [options.quickReplies] - Instagram quick replies
+   * @param {Object|Object[]} [options.attachments] - Media/attachments (WhatsApp: `{ type, url | media_id, caption?, filename? }`; Messenger: `{ type, url | attachment_id }`; Bluesky: a shared post)
+   * @param {Array<Object|string>} [options.buttons] - Instagram link buttons `{ title, url }`; WhatsApp reply buttons `{ title, id? }`; Messenger `{ title, url }` or `{ title, payload }` (max 3)
+   * @param {Array<Object|string>} [options.quickReplies] - Instagram quick replies; Messenger: up to 13, strings or `{ title, payload }`
+   * @param {string} [options.pageId] - Messenger: send from this connected Page instead of the profile's
    * @param {Object|Object[]} [options.genericTemplate] - Instagram generic template
-   * @param {string} [options.senderAction] - e.g. `typing_on`, `mark_seen`, `react`; WhatsApp: `mark_read`, `typing_on`
+   * @param {string} [options.senderAction] - e.g. `typing_on`, `mark_seen`, `react`; WhatsApp: `mark_read`, `typing_on`; Messenger: `typing_on`, `typing_off`, `mark_seen`
    * @param {string|Object} [options.reaction] - Emoji for `react`; WhatsApp: emoji (with `messageId`) or `{ message_id, emoji }`
    * @param {string} [options.messageId] - Message to react to / mark read / delete (WhatsApp: the inbound wamid)
-   * @param {string} [options.replyTo] - Message to reply to (WhatsApp: wamid)
+   * @param {string} [options.replyTo] - Message to reply to (WhatsApp: wamid; Messenger: message id)
    * @param {Object} [options.template] - WhatsApp approved template `{ name, language, components }` (works outside the 24 h window)
    * @param {Object} [options.location] - WhatsApp location `{ latitude, longitude, name?, address? }`
    * @param {Object[]} [options.contacts] - WhatsApp contacts (1-10)
@@ -2598,7 +2615,7 @@ export class UploadPost {
 
   /**
    * List DM conversations with their latest messages, on Instagram,
-   * WhatsApp or Bluesky. Each message has `from`/`to`/`message`/
+   * WhatsApp, Facebook Messenger or Bluesky. Each message has `from`/`to`/`message`/
    * `direction`; Bluesky adds `reactions`, `reply_to`, `status`
    * (`request`/`accepted`), `unread_count`, `muted`, `kind` (`direct`/`group`).
    * On Bluesky at most 25 conversations come per page; ones past the time
@@ -2606,9 +2623,14 @@ export class UploadPost {
    * WhatsApp: the stored inbox of the connected number (`participantId` = a
    * phone number); inbound media carry a `media_id` to fetch with
    * `downloadDmMedia({ platform: 'whatsapp', user, mediaId })`.
+   * Messenger (`platform: 'facebook'`): the conversations of the profile's
+   * Facebook Page (`pageId`: another connected Page), with the customer's name
+   * and picture; a Facebook account connected before Messenger was available
+   * gets 403 `messenger_reconnect_required` (with `reconnect_url`) until it
+   * reconnects Facebook once.
    *
    * @param {Object} options
-   * @param {('instagram'|'whatsapp'|'bluesky'|'telegram')} options.platform
+   * @param {('instagram'|'whatsapp'|'facebook'|'bluesky'|'telegram')} options.platform - `facebook` = Messenger
    * @param {string} options.user - Profile username
    * @param {number} [options.limit] - Conversations per page (Bluesky max 25)
    * @param {string} [options.cursor] - `pagination.next_cursor` of the previous page
@@ -2619,6 +2641,7 @@ export class UploadPost {
    * @param {string} [options.messagesCursor] - Bluesky: older messages of `conversationId`
    * @param {('request'|'accepted')} [options.status] - Bluesky: requests or accepted chats
    * @param {'unread'} [options.readState] - Bluesky: only unread conversations
+   * @param {string} [options.pageId] - Messenger: read this connected Page instead of the profile's
    * @returns {Promise<Object>} `{ success, conversations, pagination, ... }`
    */
   async getDmConversations(options) {
@@ -2680,9 +2703,12 @@ export class UploadPost {
   }
 
   /**
-   * Upload a file to send it in a WhatsApp DM (`POST /dms/media`, multipart).
+   * Upload a file to send it in a WhatsApp or Messenger DM (`POST /dms/media`, multipart).
    * Returns `{ success, platform, type, media_id, mime_type, filename, size }`:
    * send it with `sendDm({ platform: 'whatsapp', ..., attachments: { type, media_id } })`.
+   * Messenger (`platform: 'facebook'`, up to 25 MB; `type` image, video, audio
+   * or file) stores a reusable attachment of the Page and returns
+   * `attachment_id`: send it as `attachments: { type, attachment_id }`.
    * A file that is already at a public https URL does not need this: put the
    * `url` in the attachment instead.
    *
@@ -2693,11 +2719,12 @@ export class UploadPost {
    * @param {Object} options
    * @param {string} options.user - Profile username
    * @param {string|Buffer|import('stream').Readable} options.file - Local path, Buffer or stream
-   * @param {('whatsapp')} [options.platform] - Default `whatsapp`
-   * @param {('image'|'video'|'audio'|'document'|'sticker')} [options.type] - Force the media type
+   * @param {('whatsapp'|'facebook')} [options.platform] - Default `whatsapp`; `facebook` = Messenger
+   * @param {('image'|'video'|'audio'|'document'|'sticker'|'file')} [options.type] - Force the media type (Messenger: image, video, audio, file)
+   * @param {string} [options.pageId] - Messenger: a connected Page other than the profile's
    * @param {string} [options.filename] - Name of the part (Buffer/stream: give it an extension)
    * @param {string} [options.contentType] - MIME type of the part (e.g. `image/jpeg`)
-   * @returns {Promise<Object>} `{ success, platform, type, media_id, mime_type, filename, size }`
+   * @returns {Promise<Object>} `{ success, platform, type, media_id, mime_type, filename, size }` (Messenger: `attachment_id`, `page_id`)
    */
   async uploadDmMedia(options = {}) {
     const { file, filename, contentType, ...rest } = options || {};

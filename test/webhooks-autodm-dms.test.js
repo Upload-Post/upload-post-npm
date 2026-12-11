@@ -237,6 +237,29 @@ describe('direct messages', () => {
     });
   });
 
+  test('sendDm and getDmConversations send the Messenger (platform facebook) fields', async () => {
+    await client().sendDm({
+      platform: 'facebook', user: 'p1', recipientId: '2468', message: 'Ready?', pageId: '111',
+      buttons: [{ title: 'Track', url: 'https://e.com/t' }, { title: 'Help', payload: 'HELP' }],
+      quickReplies: ['Yes', { title: 'No', payload: 'NO' }], replyTo: 'm_1',
+      attachments: { type: 'file', attachment_id: 'att1' },
+    });
+    assert.equal(path(), '/uploadposts/dms/send');
+    assert.deepEqual(body(), {
+      platform: 'facebook', user: 'p1', recipient_id: '2468', message: 'Ready?', page_id: '111',
+      buttons: [{ title: 'Track', url: 'https://e.com/t' }, { title: 'Help', payload: 'HELP' }],
+      quick_replies: ['Yes', { title: 'No', payload: 'NO' }], reply_to: 'm_1',
+      attachments: { type: 'file', attachment_id: 'att1' },
+    });
+
+    await client().sendDm({ platform: 'facebook', user: 'p1', recipientId: '2468', senderAction: 'typing_on' });
+    assert.deepEqual(body(), { platform: 'facebook', user: 'p1', recipient_id: '2468', sender_action: 'typing_on' });
+
+    await client().getDmConversations({ platform: 'facebook', user: 'p1', pageId: '111', limit: 5 });
+    assert.equal(path(), '/uploadposts/dms/conversations');
+    assert.deepEqual(last().params, { platform: 'facebook', user: 'p1', page_id: '111', limit: 5 });
+  });
+
   test('getDmConversations maps the Bluesky filters', async () => {
     await client().getDmConversations({
       platform: 'bluesky', user: 'p1', limit: 25, cursor: 'c1', participantId: 'alice.bsky.social',
@@ -431,6 +454,19 @@ describe('errors carry the machine-readable details', () => {
       assert.equal(err.retryAfter, 30);
       assert.equal(err.message, 'Upload-Post API error: Bluesky is rate limiting');
       assert.equal(err.response.error_code, 'bluesky_rate_limited');
+      return true;
+    });
+  });
+
+  test('messenger_reconnect_required exposes the reconnect_url', async () => {
+    failWith(403, {
+      success: false, code: 'messenger_reconnect_required', reconnect_url: 'https://app.example.com/connect',
+      message: 'Reconnect Facebook to grant the Messenger permissions.',
+    });
+    await assert.rejects(client().sendDm({ platform: 'facebook', user: 'p1', recipientId: '2468', message: 'x' }), (err) => {
+      assert.equal(err.status, 403);
+      assert.equal(err.code, 'messenger_reconnect_required');
+      assert.equal(err.response.reconnect_url, 'https://app.example.com/connect');
       return true;
     });
   });

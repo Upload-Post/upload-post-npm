@@ -11875,7 +11875,7 @@
       "get": {
         "operationId": "getDmConversations",
         "summary": "Get DM conversations (Instagram, Bluesky, Telegram)",
-        "description": "Retrieve the DM conversations of the account connected to the profile, including participants and recent messages. Bluesky (platform=bluesky) needs an app password created with access to direct messages (403 bluesky_dm_scope_missing otherwise), returns at most 25 conversations per page and adds status, unread_count, muted, kind, account and per-message direction, type, attachments, reactions and reply_to. Bluesky also takes kind, lock_status, view (summary: up to 100 per page; requests: experimental) and include (unread_counts, members); group conversations add a group block. Anything Bluesky marks as under development answers with experimental: true (403 bluesky_dm_experimental_disabled while not enabled). Telegram (platform=telegram) lists only the private chats of your own bot, and needs the bot's updates turned on with POST /uploadposts/telegram/updates (409 telegram_updates_not_enabled while they are off for that bot). X (not generally available yet; until then platform=x answers as before): the last 30 days of classic X direct messages, grouped by conversation (participant_id filters by the numeric X id). X bills $0.010 per message event read: Upload-Post keeps a copy per account, asks X at most every 5 minutes and only for what is new; include_users=true adds names and pictures ($0.010 per user); cursor=older reads one older page. The answer carries a billing estimate. Errors as the X endpoints: `x_reconnect_required` (dm.read), `x_daily_read_budget`, `x_read_plan_required`.",
+        "description": "Retrieve the DM conversations of the account connected to the profile, including participants and recent messages. Bluesky (platform=bluesky) needs an app password created with access to direct messages (403 bluesky_dm_scope_missing otherwise), returns at most 25 conversations per page and adds status, unread_count, muted, kind, account and per-message direction, type, attachments, reactions and reply_to. Bluesky also takes kind, lock_status, view (summary: up to 100 per page; requests: experimental) and include (unread_counts, members); group conversations add a group block. Anything Bluesky marks as under development answers with experimental: true (403 bluesky_dm_experimental_disabled while not enabled). Telegram (platform=telegram) lists only the private chats of your own bot, and needs the bot's updates turned on with POST /uploadposts/telegram/updates (409 telegram_updates_not_enabled while they are off for that bot). X (not generally available yet; until then platform=x answers as before): the last 30 days of classic X direct messages, grouped by conversation (participant_id filters by the numeric X id). X bills $0.010 per message event read: Upload-Post keeps a copy per account, asks X at most every 5 minutes and only for what is new; include_users=true adds names and pictures ($0.010 per user); cursor=older reads one older page. The answer carries a billing estimate. Errors as the X endpoints: `x_reconnect_required` (dm.read), `x_daily_read_budget`, `x_read_plan_required`. Messenger (platform=facebook): the conversations of the profile's Facebook Page (or page_id), with the customer's name and picture; Facebook accounts connected before Messenger was available must be reconnected once to grant the Messenger permissions (403 messenger_reconnect_required with reconnect_url).",
         "tags": [
           "Instagram Interactions"
         ],
@@ -11891,10 +11891,11 @@
                 "bluesky",
                 "telegram",
                 "whatsapp",
+                "facebook",
                 "x"
               ]
             },
-            "description": "'instagram', 'bluesky', 'telegram' (Telegram needs the bot's updates turned on) or 'whatsapp' (stored conversations of the connected number)."
+            "description": "'instagram', 'bluesky', 'telegram' (Telegram needs the bot's updates turned on), 'whatsapp' (stored conversations of the connected number) or 'facebook' (Messenger)."
           },
           {
             "name": "business_connection_id",
@@ -12081,6 +12082,15 @@
               "type": "boolean"
             },
             "description": "X: expand sender and participant profiles (billed by X per user)."
+          },
+          {
+            "name": "page_id",
+            "in": "query",
+            "required": false,
+            "description": "Messenger: read this connected Page instead of the profile's.",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -12180,8 +12190,8 @@
     "/uploadposts/dms/send": {
       "post": {
         "operationId": "sendDm",
-        "summary": "Send a DM (Instagram, Bluesky, Telegram, WhatsApp)",
-        "description": "Instagram: send a direct message to a user by IGSID; the recipient must have messaged your account first (24-hour messaging window policy enforced by Meta). Bluesky: recipient_id is a handle, DID or bsky.app profile link (or pass conversation_id); text up to 1000 characters (400 bluesky_message_too_long), up to 10 @handle mentions linked, one shared Bluesky post as attachment, reply_to, and sender_action (mark_seen, react, unreact, delete, accept, mute, unmute, leave). Buttons and templates are refused with 400. 504 bluesky_send_unconfirmed means the DM may have gone out: read the conversation before sending again. Telegram (your own bot): recipient_id is the numeric chat id; text up to 4096 characters, attachments by url or media_id (file_id), inline buttons (url or callback_data), reply_to, location, contact, business_connection_id (send as your Business account), checklist (Business), and sender_action (typing and the other chat actions, react, unreact, delete, mark_read and edit_checklist in Business chats). 403 telegram_recipient_not_started / telegram_recipient_blocked; 504 telegram_send_unconfirmed: it may have been sent. WhatsApp (the number connected to the profile, Cloud API): recipient_id is the phone number in international format (34600111222), or the business-scoped user id (BSUID, e.g. US.13491208655302741918) of a user who only came with one (sender.id of dm_received); authentication templates cannot go to a BSUID (whatsapp_bsuid_not_supported. Free text only inside the 24-hour customer service window (the customer's last message); outside it send an approved template (400 whatsapp_template_required). Also attachments (url or media_id from POST /dms/media; one image/video/document takes message as its caption), location, contacts, interactive buttons / list / cta_url (with message as the body, optional header and footer), reaction (with message_id; an empty emoji removes it) and sender_action mark_read / typing_on (blue ticks on message_id; sent together with a message it marks and then sends). Reactions and read receipts do not use the DM quota. Meta bills conversations to your WhatsApp Business account. X (not generally available yet; until then platform=x answers as before): classic X direct messages. recipient_id is the numeric X user id, or conversation_id, or participant_ids (2-49 numeric ids) to start a group; message and/or attachments [{\"media_id\": \"<X media id>\"}] (one); sender_action delete + message_id deletes a message for the account. Needs the X permissions dm.read and dm.write (403 x_reconnect_required until the account reconnects). X bills $0.015 per message and allows 15 per 15 min per account and 1,440 a day for all Upload-Post customers together (429 x_dm_app_daily_limit). Encrypted X Chat conversations are not reachable through this API.",
+        "summary": "Send a DM (Instagram, Bluesky, Telegram, WhatsApp, Messenger)",
+        "description": "Instagram: send a direct message to a user by IGSID; the recipient must have messaged your account first (24-hour messaging window policy enforced by Meta). Bluesky: recipient_id is a handle, DID or bsky.app profile link (or pass conversation_id); text up to 1000 characters (400 bluesky_message_too_long), up to 10 @handle mentions linked, one shared Bluesky post as attachment, reply_to, and sender_action (mark_seen, react, unreact, delete, accept, mute, unmute, leave). Buttons and templates are refused with 400. 504 bluesky_send_unconfirmed means the DM may have gone out: read the conversation before sending again. Telegram (your own bot): recipient_id is the numeric chat id; text up to 4096 characters, attachments by url or media_id (file_id), inline buttons (url or callback_data), reply_to, location, contact, business_connection_id (send as your Business account), checklist (Business), and sender_action (typing and the other chat actions, react, unreact, delete, mark_read and edit_checklist in Business chats). 403 telegram_recipient_not_started / telegram_recipient_blocked; 504 telegram_send_unconfirmed: it may have been sent. WhatsApp (the number connected to the profile, Cloud API): recipient_id is the phone number in international format (34600111222), or the business-scoped user id (BSUID, e.g. US.13491208655302741918) of a user who only came with one (sender.id of dm_received); authentication templates cannot go to a BSUID (whatsapp_bsuid_not_supported. Free text only inside the 24-hour customer service window (the customer's last message); outside it send an approved template (400 whatsapp_template_required). Also attachments (url or media_id from POST /dms/media; one image/video/document takes message as its caption), location, contacts, interactive buttons / list / cta_url (with message as the body, optional header and footer), reaction (with message_id; an empty emoji removes it) and sender_action mark_read / typing_on (blue ticks on message_id; sent together with a message it marks and then sends). Reactions and read receipts do not use the DM quota. Meta bills conversations to your WhatsApp Business account. X (not generally available yet; until then platform=x answers as before): classic X direct messages. recipient_id is the numeric X user id, or conversation_id, or participant_ids (2-49 numeric ids) to start a group; message and/or attachments [{\"media_id\": \"<X media id>\"}] (one); sender_action delete + message_id deletes a message for the account. Needs the X permissions dm.read and dm.write (403 x_reconnect_required until the account reconnects). X bills $0.015 per message and allows 15 per 15 min per account and 1,440 a day for all Upload-Post customers together (429 x_dm_app_daily_limit). Encrypted X Chat conversations are not reachable through this API. Messenger (platform=facebook, from the profile's Facebook Page or page_id): recipient_id is the PSID of dm_received; text up to 2000 characters, attachments (https url or attachment_id from POST /dms/media), buttons (with message), quick_replies, reply_to and sender_action (typing_on, typing_off, mark_seen), inside Meta's 24-hour window after the customer's last message (400 dm_window_blocked outside it). Facebook accounts connected before Messenger was available must be reconnected once to grant the Messenger permissions: 403 messenger_reconnect_required with reconnect_url.",
         "tags": [
           "Instagram Interactions"
         ],
@@ -12203,9 +12213,10 @@
                       "bluesky",
                       "telegram",
                       "whatsapp",
+                      "facebook",
                       "x"
                     ],
-                    "description": "'instagram', 'bluesky', 'telegram' or 'whatsapp'."
+                    "description": "'instagram', 'bluesky', 'telegram', 'whatsapp' or 'facebook' (Messenger)."
                   },
                   "user": {
                     "type": "string",
@@ -12213,11 +12224,11 @@
                   },
                   "recipient_id": {
                     "type": "string",
-                    "description": "Instagram: IGSID of the recipient. Bluesky: handle, DID or bsky.app profile link. Required unless conversation_id is sent (Bluesky). Telegram: numeric chat id of a person (sender.id of dm_received); groups and channels are refused (telegram_private_chats_only). WhatsApp: phone number in international format, digits only (34600111222), or the user's BSUID (US.13491208655302741918) when there is no phone."
+                    "description": "Instagram: IGSID of the recipient. Bluesky: handle, DID or bsky.app profile link. Required unless conversation_id is sent (Bluesky). Telegram: numeric chat id of a person (sender.id of dm_received); groups and channels are refused (telegram_private_chats_only). WhatsApp: phone number in international format, digits only (34600111222), or the user's BSUID (US.13491208655302741918) when there is no phone. Messenger: the PSID (sender.id of dm_received)."
                   },
                   "message": {
                     "type": "string",
-                    "description": "The text message to send. Required unless a Bluesky post is shared or a sender_action is sent. Bluesky: up to 1000 characters. WhatsApp: up to 4096 characters."
+                    "description": "The text message to send. Required unless a Bluesky post is shared or a sender_action is sent. Bluesky: up to 1000 characters. WhatsApp: up to 4096 characters. Messenger: up to 2000."
                   },
                   "conversation_id": {
                     "type": "string",
@@ -12236,15 +12247,15 @@
                         }
                       }
                     ],
-                    "description": "Bluesky: one post to share, {\"type\": \"post\", \"url\": \"https://bsky.app/profile/<handle>/post/<id>\"} or {\"type\": \"post\", \"uri\": \"at://...\"}. Experimental: a group invitation {\"type\": \"join_link\", \"code\": \"...\"}. WhatsApp: up to 10 of {\"type\": \"image|video|audio|document|sticker\", \"url\": \"https://...\" or \"media_id\": \"...\"[, \"caption\", \"filename\"]}."
+                    "description": "Bluesky: one post to share, {\"type\": \"post\", \"url\": \"https://bsky.app/profile/<handle>/post/<id>\"} or {\"type\": \"post\", \"uri\": \"at://...\"}. Experimental: a group invitation {\"type\": \"join_link\", \"code\": \"...\"}. WhatsApp: up to 10 of {\"type\": \"image|video|audio|document|sticker\", \"url\": \"https://...\" or \"media_id\": \"...\"[, \"caption\", \"filename\"]}. Messenger: {\"type\": \"image|video|audio|file\", \"url\": \"https://...\" or \"attachment_id\": \"...\"}."
                   },
                   "reply_to": {
                     "type": "string",
-                    "description": "Bluesky: id of a message in the same conversation to reply to. WhatsApp: id of the message to quote."
+                    "description": "Bluesky: id of a message in the same conversation to reply to. WhatsApp and Messenger: id of the message to quote."
                   },
                   "sender_action": {
                     "type": "string",
-                    "description": "Bluesky: mark_seen (mark_read), mark_all_read (every conversation; only without recipient_id / conversation_id / message; optional status), react, unreact, delete, accept, mute, unmute or leave. Does not consume the daily DM quota. WhatsApp: mark_read or typing_on (both need message_id, the inbound message; with a message, attachments or template it marks first and then sends)."
+                    "description": "Bluesky: mark_seen (mark_read), mark_all_read (every conversation; only without recipient_id / conversation_id / message; optional status), react, unreact, delete, accept, mute, unmute or leave. Does not consume the daily DM quota. WhatsApp: mark_read or typing_on (both need message_id, the inbound message; with a message, attachments or template it marks first and then sends). Messenger: typing_on, typing_off or mark_seen."
                   },
                   "message_id": {
                     "type": "string",
@@ -12304,7 +12315,7 @@
                   "buttons": {
                     "type": "array",
                     "maxItems": 3,
-                    "description": "Instagram: up to 3 web_url buttons {title, url}. WhatsApp: up to 3 reply buttons {title[, id]} (needs message, the body).",
+                    "description": "Instagram: up to 3 web_url buttons {title, url}. WhatsApp: up to 3 reply buttons {title[, id]} (needs message, the body). Messenger: up to 3 {title, url} or {title, payload} (needs message, up to 640 characters).",
                     "items": {
                       "type": "object",
                       "properties": {
@@ -12320,6 +12331,10 @@
                         "id": {
                           "type": "string",
                           "description": "WhatsApp: reply id (default btn_N)."
+                        },
+                        "payload": {
+                          "type": "string",
+                          "description": "Messenger: postback payload."
                         }
                       }
                     }
@@ -12494,6 +12509,15 @@
                     "minItems": 2,
                     "maxItems": 49,
                     "description": "X: numeric user ids to start a group conversation."
+                  },
+                  "quick_replies": {
+                    "type": "array",
+                    "items": {},
+                    "description": "Messenger: up to 13 quick replies (strings or {title, payload})."
+                  },
+                  "page_id": {
+                    "type": "string",
+                    "description": "Messenger: send from this connected Page instead of the profile's."
                   }
                 }
               }
@@ -12552,10 +12576,10 @@
             "description": "Missing fields or invalid account. Bluesky: bluesky_message_too_long, bluesky_rejected (bluesky_error carries Bluesky's error name), or an unsupported field. WhatsApp: whatsapp_template_required (outside the 24-hour window: send a template), whatsapp_invalid_recipient, whatsapp_invalid_request, whatsapp_undeliverable, whatsapp_not_connected."
           },
           "401": {
-            "description": "Bluesky: bluesky_reauth_required. WhatsApp: whatsapp_reauth_required."
+            "description": "Bluesky: bluesky_reauth_required. WhatsApp: whatsapp_reauth_required. Messenger: messenger_reauth_required."
           },
           "403": {
-            "description": "Bluesky: bluesky_dm_scope_missing, bluesky_recipient_unavailable (with reason), bluesky_dm_experimental_disabled or bluesky_dm_batch_disabled."
+            "description": "Bluesky: bluesky_dm_scope_missing, bluesky_recipient_unavailable (with reason), bluesky_dm_experimental_disabled or bluesky_dm_batch_disabled. Messenger: messenger_reconnect_required (reconnect Facebook to grant the Messenger permissions; reconnect_url included)."
           },
           "404": {
             "description": "Bluesky: bluesky_recipient_not_found, bluesky_conversation_not_found or bluesky_post_not_found."
@@ -41884,8 +41908,8 @@
       },
       "post": {
         "operationId": "uploadDmMedia",
-        "summary": "Upload a file for a WhatsApp DM",
-        "description": "Uploads a file to WhatsApp (/{phone_number_id}/media) and returns the id to send it with POST /dms/send. WhatsApp limits: image 5 MB (JPEG, PNG), video 16 MB (MP4, 3GPP), audio 16 MB, document 100 MB, sticker 500 KB (WebP); the type is guessed from the MIME type unless given.",
+        "summary": "Upload a file for a WhatsApp or Messenger DM",
+        "description": "Uploads a file to WhatsApp (/{phone_number_id}/media) or Messenger (reusable attachment of the Page) and returns the id to send it with POST /dms/send. WhatsApp limits: image 5 MB (JPEG, PNG), video 16 MB (MP4, 3GPP), audio 16 MB, document 100 MB, sticker 500 KB (WebP); the type is guessed from the MIME type unless given. Messenger: up to 25 MB.",
         "tags": [
           "Instagram Interactions"
         ],
@@ -41904,7 +41928,8 @@
                   "platform": {
                     "type": "string",
                     "enum": [
-                      "whatsapp"
+                      "whatsapp",
+                      "facebook"
                     ]
                   },
                   "user": {
@@ -41917,7 +41942,11 @@
                   },
                   "type": {
                     "type": "string",
-                    "description": "WhatsApp: image, video, audio, document or sticker."
+                    "description": "WhatsApp: image, video, audio, document or sticker. Messenger: image, video, audio or file."
+                  },
+                  "page_id": {
+                    "type": "string",
+                    "description": "Messenger: a Page other than the profile's."
                   }
                 }
               }
@@ -41953,6 +41982,14 @@
                     },
                     "size": {
                       "type": "integer"
+                    },
+                    "attachment_id": {
+                      "type": "string",
+                      "description": "Messenger: pass it as attachments[].attachment_id."
+                    },
+                    "page_id": {
+                      "type": "string",
+                      "description": "Messenger."
                     }
                   }
                 }
@@ -41966,10 +42003,13 @@
             "description": "File too large for its type (whatsapp_media_too_large, dm_media_too_large)."
           },
           "401": {
-            "description": "Missing or invalid API key, or the number must be reconnected (whatsapp_reauth_required)."
+            "description": "Missing or invalid API key, or the number/Page must be reconnected (whatsapp_reauth_required, messenger_reauth_required)."
           },
           "502": {
-            "description": "Meta did not answer (whatsapp_unreachable) or failed (5xx)."
+            "description": "Meta did not answer (whatsapp_unreachable, messenger_unreachable) or failed (5xx)."
+          },
+          "403": {
+            "description": "Messenger: messenger_reconnect_required (reconnect Facebook to grant the Messenger permissions; reconnect_url included)."
           }
         }
       }
