@@ -2378,7 +2378,7 @@ export class UploadPost {
 
   /**
    * Create an account-wide AutoDM rule on Instagram (or a Facebook Page with
-   * `platform: 'facebook'`): on Instagram it answers comments on
+   * `platform: 'facebook'`, or TikTok, YouTube, Threads, Bluesky): on Instagram it answers comments on
    * every post and reel (present and future), story replies, story mentions
    * and keyword DMs, with no expiry. Up to 10 rules per Instagram account; they
    * do not count towards the 2 monitors/day. Rules work only from Meta's
@@ -2398,14 +2398,32 @@ export class UploadPost {
    * @param {Array<{title: string, url: string}>} [options.buttons] - Up to 3 link buttons
    * @param {number} [options.perUserCooldownHours] - Whole number 0-720 (default 24): one DM per person
    *   per rule in this window. Story/DM triggers never go below 24 (`message_cooldown_hours`).
-   * @param {('instagram'|'facebook')} [options.platform='instagram'] - `facebook` watches every post of
-   *   the profile's Facebook Page and answers each new top-level comment (only the `comment` trigger)
+   * @param {('instagram'|'facebook'|'tiktok'|'youtube'|'threads'|'bluesky')} [options.platform='instagram'] -
+   *   `facebook` watches every post of the profile's Facebook Page and answers each new top-level
+   *   comment (only the `comment` trigger); `tiktok`, `youtube`, `threads`, `bluesky`: see below
    * @param {('private_reply'|'public_reply'|'both')} [options.replyMode] - Facebook only: one private
    *   Messenger message per comment (default), a public reply, or both
    * @param {string} [options.publicReplyMessage] - Facebook `both`: the public reply under the comment
    * @param {string} [options.pageId] - Facebook only: numeric Page id (from getFacebookPages), needed
    *   when the connection manages several Pages (`messenger_page_unresolved` otherwise)
-   * @returns {Promise<Object>} `{ success, rule }` with `status`, `stats`, `pending` and `webhook`
+   *
+   * TikTok (Business connection with comment access), YouTube, Threads and Bluesky
+   * (`platform: 'tiktok' | 'youtube' | 'threads' | 'bluesky'`) have no comment
+   * webhooks: the rule polls the account every `monitoringInterval` minutes and
+   * answers each new comment with a PUBLIC reply under it (`comment` trigger and
+   * `public_reply` only, no buttons). TikTok, Threads and Bluesky watch the
+   * account's posts of the last 7 days (newest 10; posts older than 48 h at most
+   * hourly); YouTube reads the newest 50 comment threads of the channel. Only
+   * comments written after the rule was created (or resumed) and less than 7 days
+   * old are answered. Reply max length: TikTok 150, YouTube 1,000, Threads 500,
+   * Bluesky 300. Errors: `400 reconnect_required`, `threads_read_replies_required`.
+   * The returned rule carries a `polling` block.
+   *
+   * @param {string[]} [options.replyMessages] - TikTok/YouTube/Threads/Bluesky: extra public
+   *   reply texts, rotated with `replyMessage` (up to 5 texts in total)
+   * @param {number} [options.monitoringInterval] - TikTok/YouTube/Threads/Bluesky: minutes between
+   *   two reads of the account, 15-1440 (default and minimum 15, YouTube 30; lower values are raised)
+   * @returns {Promise<Object>} `{ success, rule }` with `status`, `stats`, `pending` and `webhook` (or `polling`)
    */
   async createAutodmRule(options) {
     const body = {
@@ -2420,6 +2438,8 @@ export class UploadPost {
     if (options.replyMode) body.reply_mode = options.replyMode;
     if (options.publicReplyMessage !== undefined) body.public_reply_message = options.publicReplyMessage;
     if (options.pageId !== undefined && options.pageId !== null) body.page_id = String(options.pageId);
+    if (options.replyMessages !== undefined) body.reply_messages = options.replyMessages;
+    if (options.monitoringInterval !== undefined) body.monitoring_interval = options.monitoringInterval;
     return this._request('/uploadposts/autodms/rules', 'POST', body);
   }
 

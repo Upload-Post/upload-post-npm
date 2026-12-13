@@ -142,6 +142,25 @@ describe('AutoDM', () => {
     });
   });
 
+  test('createAutodmRule maps the polled-network fields (TikTok, YouTube, Threads, Bluesky)', async () => {
+    await client().createAutodmRule({
+      profileUsername: 'p1',
+      platform: 'tiktok',
+      replyMessage: 'Link in bio!',
+      replyMessages: ['Check the bio', 'Bio has it'],
+      replyMode: 'public_reply',
+      monitoringInterval: 30,
+    });
+    assert.deepEqual(body(), {
+      profile_username: 'p1',
+      reply_message: 'Link in bio!',
+      platform: 'tiktok',
+      reply_mode: 'public_reply',
+      reply_messages: ['Check the bio', 'Bio has it'],
+      monitoring_interval: 30,
+    });
+  });
+
   test('createAutodmRule with an explicit empty keyword list still sends it', async () => {
     await client().createAutodmRule({ profileUsername: 'p1', replyMessage: 'x', triggerKeywords: [] });
     assert.deepEqual(body().trigger_keywords, []);

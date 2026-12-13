@@ -869,6 +869,31 @@ await client.createAutodmRule({
 });
 ```
 
+**TikTok, YouTube, Threads and Bluesky** take `platform: 'tiktok' | 'youtube' |
+'threads' | 'bluesky'`. These networks have no comment webhooks, so the rule
+reads the account every `monitoringInterval` minutes (default and minimum 15,
+YouTube 30, max 1440) and answers each new comment with a public reply
+(`comment` trigger and `public_reply` only, no buttons). TikTok, Threads and
+Bluesky watch the account's posts of the last 7 days (newest 10); YouTube reads
+the newest comment threads of the whole channel. Only comments written after
+the rule was created (or resumed) are answered. Reply max length: TikTok 150,
+YouTube 1,000, Threads 500, Bluesky 300. `replyMessages` adds texts rotated
+with `replyMessage` (up to 5 in total). TikTok needs a TikTok Business
+connection with comment access (`reconnect_required` otherwise); Threads needs
+permission to read replies (`threads_read_replies_required`). The rule's
+`polling` block shows `last_poll_at`, `next_poll_at` and `last_error`.
+
+```javascript
+await client.createAutodmRule({
+  profileUsername: 'my-profile',
+  platform: 'tiktok',
+  replyMessage: 'Link in bio!',
+  replyMessages: ['Check my bio for the link', 'The link is in my bio'],
+  triggerKeywords: ['link'],
+  monitoringInterval: 30,
+});
+```
+
 - Rules work only from Meta's webhooks. If Meta refuses the subscription the
   rule is not created: `webhook_subscription_failed` (502), reconnect Instagram.
 - `status` is `active`, `paused`, `reconnect_required`, `stopped` (with

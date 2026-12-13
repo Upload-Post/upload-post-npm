@@ -1673,9 +1673,9 @@ declare module 'upload-post' {
   export type AutodmRuleTrigger = 'comment' | 'story_reply' | 'story_mention' | 'dm_keyword';
 
   export interface CreateAutodmRuleOptions {
-    /** Profile with the Instagram account or Facebook Page connected */
+    /** Profile with the account connected (Instagram, Facebook Page, TikTok, YouTube, Threads or Bluesky) */
     profileUsername: string;
-    /** Instagram: max 1,000 characters; Facebook: max 2,000; 640 with buttons */
+    /** Instagram: max 1,000 characters; Facebook: max 2,000; 640 with buttons. Public reply on TikTok 150, YouTube 1,000, Threads 500, Bluesky 300 */
     replyMessage: string;
     /** Default `['comment']` */
     triggers?: AutodmRuleTrigger[] | AutodmRuleTrigger;
@@ -1685,20 +1685,39 @@ declare module 'upload-post' {
     buttons?: Array<{ title: string; url: string }>;
     /** Whole number 0-720, default 24. Story/DM triggers never go below 24 */
     perUserCooldownHours?: number;
-    /** `instagram` (default) or `facebook` (every post of the profile's Facebook Page, `comment` trigger only) */
-    platform?: 'instagram' | 'facebook';
-    /** Facebook only: one private Messenger message per comment (default), a public reply, or both */
+    /** `instagram` (default), `facebook` (every post of the profile's Facebook Page, `comment` trigger only), or `tiktok` / `youtube` / `threads` / `bluesky` (polled; public reply under each new comment, `comment` trigger only) */
+    platform?: AutodmRulePlatform;
+    /** Facebook: one private Messenger message per comment (default), a public reply, or both. TikTok/YouTube/Threads/Bluesky: `public_reply` only */
     replyMode?: 'private_reply' | 'public_reply' | 'both';
     /** Facebook `both`: the public reply posted under the comment */
     publicReplyMessage?: string;
     /** Facebook only: numeric Page id (from getFacebookPages) when the connection manages several Pages */
     pageId?: string;
+    /** TikTok/YouTube/Threads/Bluesky: extra public reply texts, rotated with `replyMessage` (up to 5 in total) */
+    replyMessages?: string[];
+    /** TikTok/YouTube/Threads/Bluesky: minutes between two reads, 15-1440 (default and minimum 15, YouTube 30; lower values are raised) */
+    monitoringInterval?: number;
+  }
+
+  export type AutodmRulePlatform = 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'threads' | 'bluesky';
+
+  export interface AutodmRulePolling {
+    /** `recent_posts` (TikTok, Threads, Bluesky) or `channel` (YouTube) */
+    mode: 'recent_posts' | 'channel';
+    interval_minutes: number;
+    lookback_days: number;
+    max_posts: number;
+    watched_posts: number;
+    last_poll_at: string | null;
+    next_poll_at: string | null;
+    last_error: string | null;
+    [key: string]: any;
   }
 
   export interface AutodmRule {
     rule_id: string;
     scope: 'account';
-    platform: 'instagram' | 'facebook';
+    platform: AutodmRulePlatform;
     profile_username: string;
     triggers: AutodmRuleTrigger[];
     trigger_keywords: string[];
@@ -1708,7 +1727,7 @@ declare module 'upload-post' {
     /** Effective cooldown for story/DM triggers (at least 24) */
     message_cooldown_hours: number;
     status: 'active' | 'paused' | 'reconnect_required' | 'stopped' | 'disabled';
-    /** Set when `status` is `stopped`: account_moved, account_disconnected, profile_unlinked, profile_deleted, user_missing */
+    /** Set when `status` is `stopped`: account_moved, account_disconnected, profile_unlinked, profile_deleted, user_missing, reconnect_required */
     stop_reason: string | null;
     is_paused: boolean;
     created_at: string;
@@ -1728,6 +1747,10 @@ declare module 'upload-post' {
       hint: string | null;
       error: string | null;
     };
+    /** TikTok, YouTube, Threads and Bluesky rules */
+    polling?: AutodmRulePolling;
+    reply_messages?: string[];
+    monitoring_interval?: number;
     [key: string]: any;
   }
 
