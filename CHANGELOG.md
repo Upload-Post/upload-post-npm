@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.32.0
 
 ### Added
 
@@ -24,6 +24,18 @@
   objects are paused; deletes and money operations need `confirm: true`.
 - Query fields the API reads as JSON (e.g. `metricsFields`, `filtering`) take
   the list or object itself; the SDK JSON-encodes it.
+- Methods whose answer is JSON or a file (`getTiktokAdsBusinessCenterInvoiceTask`,
+  `downloadTiktokAdsReportTask`, `downloadTiktokAdsMmmRequest`,
+  `downloadTiktokAdsChangeLogTask`) and `tiktokAdsApi('GET', ...)` return the
+  parsed JSON, or the file as a Buffer (a string for a text file), by the
+  answer's `Content-Type`. A finished invoice task (`BILLING_REPORT`) answers
+  the `.xlsx` file itself.
+- The typed TikTok Ads options follow the API: `getTiktokAdsGmvMaxReport`
+  needs `storeIds` and `dimensions`; audience apply, rule audiences, audience
+  insights and hashtag date ranges take their enums; `listTiktokAdsPixels`
+  events carry `event_id` and `event_code`; identity ids of TikTok accounts
+  are UUIDs; `uploadTiktokAdsHtmlFile`'s `fileName` must end in `.html`
+  (default: the uploaded file's name).
 
 ## 2.31.2
 
