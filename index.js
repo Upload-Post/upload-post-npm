@@ -5449,6 +5449,131 @@ export class UploadPost {
     return this._request('/uploadposts/tiktok/settings', 'GET', { profile });
   }
 
+  // ---- TikTok Ads: any TikTok Marketing API endpoint ----
+
+  /**
+   * Call any operation of TikTok's Marketing API (v1.3) with the connected ad
+   * account. `endpoint` is TikTok's path without `/open_api/v1.3/` (for example
+   * `campaign/get` or `/report/integrated/get/`); the parameter names, nesting
+   * and enums are TikTok's, unchanged. Upload-Post fills in the ad account
+   * (`advertiserId`, or the account linked to `profileUsername`, or the default
+   * one), checks the operation and its required parameters before calling
+   * TikTok, and answers `{ success, data, request_id, warnings? }` with TikTok's
+   * `data` as is. List the operations with `listTiktokAdsOperations()`.
+   *
+   * Campaigns, ad groups and ads created here are **created paused** unless you
+   * send a status. Deletes and irreversible changes need `confirm: true`.
+   * Operations that move or commit money also need `confirm: true` and may not
+   * be available for your account (`tiktok_ads_spend_ops_disabled`). Writes are
+   * sent once and never retried; send `idempotencyKey` to make a retry safe.
+   * Operations your ad account has not authorized answer
+   * `tiktok_ads_permission_denied`: reconnect it (see `getTiktokAdsCapabilities`).
+   *
+   * @param {'GET'|'POST'} method - HTTP method of the TikTok operation
+   * @param {string} endpoint - TikTok path, e.g. `campaign/get`
+   * @param {Object} [options]
+   * @param {Object} [options.params] - Query parameters (GET). Objects and arrays are sent JSON-encoded, as TikTok expects.
+   * @param {Object} [options.body] - JSON body (POST), TikTok's fields as is
+   * @param {Object<string, string|Buffer|import('stream').Readable>} [options.files] - Files for upload operations (POST multipart): field name -> local path, Buffer or stream
+   * @param {string} [options.advertiserId] - Connected ad account to use (sent as `X-Ads-Account-Id`)
+   * @param {string} [options.profileUsername] - Use only the ad account linked to this profile
+   * @param {boolean} [options.confirm] - Required for deletes, irreversible changes and money operations
+   * @param {string} [options.idempotencyKey] - Writes: the same key within 10 minutes answers 409 `duplicate_request` instead of acting twice
+   * @returns {Promise<Object>} `{ success, data, request_id, warnings? }`
+   */
+  async tiktokAdsApi(method, endpoint, options = {}) {
+    const verb = String(method || '').toUpperCase();
+    if (verb !== 'GET' && verb !== 'POST') {
+      throw new Error("Upload-Post: method must be 'GET' or 'POST'");
+    }
+    const path = this._tiktokAdsEndpoint(endpoint);
+    const { params, body, files, advertiserId, profileUsername, confirm, idempotencyKey } = options;
+    const headers = advertiserId ? { 'X-Ads-Account-Id': String(advertiserId) } : {};
+    const url = `/uploadposts/ads/tiktok/api/${path}`;
+    const own = {};
+    if (profileUsername) own.profile_username = profileUsername;
+
+    if (verb === 'GET') {
+      if (body || files) throw new Error('Upload-Post: a GET operation takes params, not body or files');
+      const query = { ...own };
+      for (const [key, value] of Object.entries(params || {})) {
+        if (value === undefined) continue;
+        query[key] = value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
+      }
+      if (confirm !== undefined) query.confirm = confirm;
+      return this._request(url, 'GET', query, false, headers);
+    }
+
+    const fields = { ...(body || {}), ...own };
+    if (confirm !== undefined) fields.confirm = confirm;
+    if (idempotencyKey) fields.idempotency_key = String(idempotencyKey);
+    const requestConfig = params ? { params } : {};
+    if (!files || !Object.keys(files).length) {
+      return this._request(url, 'POST', fields, false, headers, requestConfig);
+    }
+    const form = new FormData();
+    for (const [key, value] of Object.entries(fields)) {
+      if (value === undefined || value === null) continue;
+      form.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+    }
+    for (const [key, value] of Object.entries(files)) {
+      form.append(key, typeof value === 'string' ? createReadStream(value) : value);
+    }
+    return this._request(url, 'POST', form, true, headers, requestConfig);
+  }
+
+  /**
+   * TikTok path of a gateway call, without the host or `/open_api/v1.3/`.
+   * @private
+   */
+  _tiktokAdsEndpoint(endpoint) {
+    const path = String(endpoint || '').trim()
+      .replace(/^https?:\/\/[^/]+/i, '')
+      .replace(/^\/+/, '')
+      .replace(/^open_api\/v1\.3\//, '')
+      .replace(/\/+$/, '');
+    if (!path || path.split('/').some((part) => !part || part === '.' || part === '..')) {
+      throw new Error('Upload-Post: endpoint is required (TikTok path such as campaign/get)');
+    }
+    return `${path.split('/').map(encodeURIComponent).join('/')}/`;
+  }
+
+  /**
+   * List the TikTok Marketing API operations `tiktokAdsApi()` accepts: method,
+   * endpoint, area, permission group, flags (created paused, needs confirm,
+   * money operation, deprecated), required parameters and a link to TikTok's
+   * documentation. No TikTok call.
+   *
+   * @param {Object} [options]
+   * @param {string} [options.area] - Only this area (e.g. `reporting`, `audiences`, `creative`)
+   * @param {string} [options.q] - Text search in the endpoint and title
+   * @returns {Promise<Object>} `{ success, spec_version, generated_at, operations }`
+   */
+  async listTiktokAdsOperations(options = {}) {
+    const query = {};
+    if (options.area) query.area = options.area;
+    if (options.q) query.q = options.q;
+    return this._request('/uploadposts/ads/tiktok/api', 'GET', query);
+  }
+
+  /**
+   * What the connected TikTok ad account has authorized, per area. An area with
+   * `granted: false` is listed in `reconnect_required_for`: reconnect the ad
+   * account (`startTiktokAdsConnection`) to enable it. `granted: null` means
+   * Upload-Post cannot tell; just try the call. `spend_ops_enabled` says whether
+   * operations that move or commit money are available.
+   *
+   * @param {Object} [options]
+   * @param {string} [options.advertiserId] - Connected ad account (sent as `X-Ads-Account-Id`)
+   * @param {string} [options.profileUsername] - Use only the ad account linked to this profile
+   * @returns {Promise<Object>} `{ success, advertiser_id, scope_known, areas, reconnect_required_for, spend_ops_enabled }`
+   */
+  async getTiktokAdsCapabilities(options = {}) {
+    const headers = options.advertiserId ? { 'X-Ads-Account-Id': String(options.advertiserId) } : {};
+    const query = options.profileUsername ? { profile_username: options.profileUsername } : {};
+    return this._request('/uploadposts/ads/tiktok/capabilities', 'GET', query, false, headers);
+  }
+
   /**
    * Get Google Business Profile locations for a connected account
    *

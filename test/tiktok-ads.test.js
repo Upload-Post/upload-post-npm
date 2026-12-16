@@ -152,3 +152,70 @@ describe('TikTok Ads', () => {
     assert.match(dts, /pauseAllLevels\?: boolean/);
   });
 });
+
+describe('TikTok Ads gateway: any TikTok Marketing API endpoint', () => {
+  test('a GET goes to /api/<endpoint>/ with the ad account header and JSON-encoded objects', async () => {
+    await client().tiktokAdsApi('get', '/open_api/v1.3/campaign/get/', {
+      advertiserId: '7300', profileUsername: 'my-profile',
+      params: { filtering: { campaign_ids: ['1', '2'] }, fields: ['campaign_id'], page: 2, skip: undefined },
+    });
+    assert.equal(sent[0].method.toUpperCase(), 'GET');
+    assert.equal(sent[0].url, `${BASE}/api/campaign/get/`);
+    assert.equal(sent[0].headers['X-Ads-Account-Id'], '7300');
+    assert.deepEqual(sent[0].params, {
+      profile_username: 'my-profile', filtering: '{"campaign_ids":["1","2"]}', fields: '["campaign_id"]', page: 2,
+    });
+  });
+
+  test('a POST sends TikTok fields untouched plus confirm and idempotency_key', async () => {
+    await client().tiktokAdsApi('POST', 'campaign/status/update', {
+      body: { campaign_ids: ['1'], operation_status: 'DELETE' }, confirm: true, idempotencyKey: 'k-1',
+    });
+    assert.equal(sent[0].method.toUpperCase(), 'POST');
+    assert.equal(sent[0].url, `${BASE}/api/campaign/status/update/`);
+    assert.equal(sent[0].headers['X-Ads-Account-Id'], undefined);
+    assert.deepEqual(body(), { campaign_ids: ['1'], operation_status: 'DELETE', confirm: true, idempotency_key: 'k-1' });
+  });
+
+  test('a POST with files is multipart', async () => {
+    await client().tiktokAdsApi('POST', 'file/image/ad/upload', {
+      body: { upload_type: 'UPLOAD_BY_FILE', image_signature: 'abc' }, files: { image_file: Buffer.from('x') },
+    });
+    assert.equal(sent[0].url, `${BASE}/api/file/image/ad/upload/`);
+    assert.match(sent[0].data.getHeaders()['content-type'], /multipart\/form-data/);
+  });
+
+  test('a bad method or an empty endpoint fails before any request', async () => {
+    await assert.rejects(() => client().tiktokAdsApi('DELETE', 'campaign/get'), /GET' or 'POST/);
+    await assert.rejects(() => client().tiktokAdsApi('GET', '/'), /endpoint is required/);
+    await assert.rejects(() => client().tiktokAdsApi('GET', 'campaign/../oauth2'), /endpoint is required/);
+    await assert.rejects(() => client().tiktokAdsApi('GET', 'campaign/get', { body: { a: 1 } }), /takes params/);
+    assert.equal(sent.length, 0);
+  });
+
+  test('listTiktokAdsOperations and getTiktokAdsCapabilities read the catalog and the grant', async () => {
+    await client().listTiktokAdsOperations({ area: 'reporting', q: 'report' });
+    assert.equal(sent[0].url, `${BASE}/api`);
+    assert.deepEqual(sent[0].params, { area: 'reporting', q: 'report' });
+    await client().getTiktokAdsCapabilities({ advertiserId: '7300', profileUsername: 'p' });
+    assert.equal(sent[1].url, `${BASE}/capabilities`);
+    assert.equal(sent[1].headers['X-Ads-Account-Id'], '7300');
+    assert.deepEqual(sent[1].params, { profile_username: 'p' });
+  });
+
+  test('an API error keeps its code', async () => {
+    axios.defaults.adapter = async () => {
+      const error = new Error('Request failed');
+      error.response = { status: 403, data: { success: false, code: 'tiktok_ads_spend_ops_disabled', message: 'off' }, headers: {} };
+      throw error;
+    };
+    await assert.rejects(() => client().tiktokAdsApi('POST', 'bc/transfer', { confirm: true }),
+      (err) => err.status === 403 && err.code === 'tiktok_ads_spend_ops_disabled');
+  });
+
+  test('the types declare the gateway methods', () => {
+    assert.match(dts, /tiktokAdsApi\(method: 'GET' \| 'POST', endpoint: string, options\?: TiktokAdsApiOptions\)/);
+    assert.match(dts, /listTiktokAdsOperations\(options\?/);
+    assert.match(dts, /getTiktokAdsCapabilities\(options\?/);
+  });
+});

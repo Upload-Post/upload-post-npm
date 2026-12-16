@@ -1349,6 +1349,83 @@ declare module 'upload-post' {
     [key: string]: any;
   }
 
+  // ==================== TikTok Ads: any Marketing API endpoint ====================
+
+  /** Options of `tiktokAdsApi`. TikTok's parameter names go as TikTok documents them. */
+  export interface TiktokAdsApiOptions {
+    /** Query parameters (GET). Objects and arrays are sent JSON-encoded, as TikTok expects. */
+    params?: Record<string, any>;
+    /** JSON body (POST), TikTok's fields as is. */
+    body?: Record<string, any>;
+    /** Files for upload operations (POST multipart): field name -> local path, Buffer or stream. */
+    files?: Record<string, string | Buffer | NodeJS.ReadableStream>;
+    /** Connected ad account to use (sent as the `X-Ads-Account-Id` header). */
+    advertiserId?: string;
+    /** Use only the ad account linked to this profile. */
+    profileUsername?: string;
+    /** Required for deletes, irreversible changes and operations that move or commit money. */
+    confirm?: boolean;
+    /** Writes: the same key within 10 minutes answers 409 `duplicate_request` instead of acting twice. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `tiktokAdsApi`: TikTok's `data` untouched. */
+  export interface TiktokAdsApiResponse {
+    success: boolean;
+    data: any;
+    request_id?: string;
+    /** e.g. `unknown_param:<name>` when a parameter is not in TikTok's documentation. */
+    warnings?: string[];
+    [key: string]: any;
+  }
+
+  /** One operation of the TikTok Ads gateway. */
+  export interface TiktokAdsOperation {
+    method: 'GET' | 'POST' | (string & {});
+    endpoint: string;
+    area?: string;
+    scope_group?: string;
+    deprecated?: boolean;
+    flags?: Record<string, any>;
+    required_params?: string[];
+    doc_url?: string;
+    [key: string]: any;
+  }
+
+  export interface ListTiktokAdsOperationsOptions {
+    /** Only this area (e.g. `reporting`, `audiences`, `creative`). */
+    area?: string;
+    /** Text search in the endpoint and title. */
+    q?: string;
+  }
+
+  export interface ListTiktokAdsOperationsResponse {
+    success: boolean;
+    spec_version?: string;
+    generated_at?: string;
+    operations: TiktokAdsOperation[];
+    [key: string]: any;
+  }
+
+  export interface GetTiktokAdsCapabilitiesOptions {
+    advertiserId?: string;
+    profileUsername?: string;
+  }
+
+  export interface GetTiktokAdsCapabilitiesResponse {
+    success: boolean;
+    advertiser_id?: string;
+    /** false when the stored authorization does not say which permissions it has. */
+    scope_known?: boolean;
+    /** Per area: `granted` true/false, or null when unknown (try the call). */
+    areas: Record<string, { granted: boolean | null; [key: string]: any }>;
+    /** Areas that need the ad account to be reconnected. */
+    reconnect_required_for: string[];
+    /** Whether operations that move or commit money are available. */
+    spend_ops_enabled: boolean;
+    [key: string]: any;
+  }
+
   // ==================== Audience, Suggestions and Comment Actions ====================
 
   /** One row of an audience breakdown: a bucket and its share. */
@@ -9722,6 +9799,29 @@ declare module 'upload-post' {
      * @param profile - Profile username
      */
     getTiktokPublishingSettings(profile: string): Promise<TikTokPublishingSettingsResponse>;
+
+    /**
+     * Call any operation of TikTok's Marketing API (v1.3) with the connected ad
+     * account. `endpoint` is TikTok's path without `/open_api/v1.3/` (e.g.
+     * `campaign/get`); parameter names, nesting and enums are TikTok's, unchanged.
+     * Answers `{ success, data, request_id, warnings? }` with TikTok's `data` as is.
+     *
+     * Campaigns, ad groups and ads created here are created paused unless you
+     * send a status. Deletes and irreversible changes need `confirm: true`.
+     * Operations that move or commit money also need `confirm: true` and may not
+     * be available for your account (`tiktok_ads_spend_ops_disabled`). Writes are
+     * never retried; send `idempotencyKey` to make a retry safe.
+     */
+    tiktokAdsApi(method: 'GET' | 'POST', endpoint: string, options?: TiktokAdsApiOptions): Promise<TiktokAdsApiResponse>;
+
+    /** List the TikTok Marketing API operations `tiktokAdsApi()` accepts (no TikTok call). */
+    listTiktokAdsOperations(options?: ListTiktokAdsOperationsOptions): Promise<ListTiktokAdsOperationsResponse>;
+
+    /**
+     * What the connected TikTok ad account has authorized, per area; areas in
+     * `reconnect_required_for` need the ad account to be reconnected.
+     */
+    getTiktokAdsCapabilities(options?: GetTiktokAdsCapabilitiesOptions): Promise<GetTiktokAdsCapabilitiesResponse>;
 
     // ==================== Generated from the OpenAPI spec ====================
     // Written by codegen/generate.py from codegen/openapi.json: do not edit by hand.

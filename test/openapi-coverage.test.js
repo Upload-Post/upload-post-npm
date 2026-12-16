@@ -68,6 +68,7 @@ function argsFor(name, op) {
   const src = UploadPost.prototype[name].toString();
   const list = (src.match(/^[^(]*\(([^)]*)\)/) || [])[1] || '';
   return list.split(',').map((p) => p.trim().split('=')[0].trim()).filter(Boolean).map((param) => {
+    if (param === 'method') return op.verb;  // tiktokAdsApi(method, endpoint, options)
     if (/^(options|opts|params|settings|body|config)$/i.test(param) || param.startsWith('{')) return options;
     if (/photos/i.test(param)) return ['https://example.com/a.jpg'];
     if (/video|document|media|file/i.test(param)) return 'https://example.com/a.mp4';

@@ -1211,6 +1211,36 @@ is edited through its ad groups (`campaign_without_budget`), and without an age
 range only people aged 18 and over see the ad. Every method is listed under
 "TikTok Ads" in [Everything else in the API](#everything-else-in-the-api).
 
+**Any other TikTok Marketing API endpoint** goes through `tiktokAdsApi(method,
+endpoint, options)`: `endpoint` is TikTok's path without `/open_api/v1.3/`, and
+the parameters are TikTok's own names, unchanged (GET `params`, POST `body`,
+`files` for uploads). Upload-Post fills in the ad account and answers
+`{ success, data, request_id, warnings? }` with TikTok's `data` as is.
+`listTiktokAdsOperations({ area, q })` lists every accepted operation with its
+required parameters and a link to TikTok's documentation.
+
+```javascript
+const { data } = await client.tiktokAdsApi('GET', 'report/integrated/get', {
+  advertiserId: '7000000000000000001',
+  params: {
+    report_type: 'BASIC', data_level: 'AUCTION_CAMPAIGN', dimensions: ['campaign_id', 'stat_time_day'],
+    metrics: ['spend', 'impressions'], start_date: '2026-12-01', end_date: '2026-12-07',
+  },
+});
+
+// Created paused: no status means TikTok's DISABLE.
+await client.tiktokAdsApi('POST', 'campaign/create', {
+  body: { campaign_name: 'Winter', objective_type: 'TRAFFIC', budget_mode: 'BUDGET_MODE_INFINITE' },
+  idempotencyKey: 'winter-001',
+});
+```
+
+Deletes and irreversible changes need `confirm: true`. Operations that move or
+commit money also need `confirm: true` and may not be available for your account
+(`tiktok_ads_spend_ops_disabled`). Operations the ad account has not authorized
+answer `tiktok_ads_permission_denied`; `getTiktokAdsCapabilities()` lists what
+needs the ad account to be reconnected (`reconnect_required_for`).
+
 ### Pinterest Ads
 
 Run Pinterest ads on your own Pinterest ad account
