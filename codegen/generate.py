@@ -56,6 +56,7 @@ API_PREFIX = '/api'
 SPELLING = [('LinkedIn', 'Linkedin'), ('AutoDM', 'Autodm'), ('OAuth', 'Oauth'),
             ('WordPress', 'Wordpress'), ('DevTo', 'Devto'), ('YouTube', 'Youtube')]
 FILE_TYPES = ('application/octet-stream', 'image/', 'video/', 'audio/', 'application/pdf', 'application/zip')
+JSON_QUERY = re.compile(r'JSON-encoded \((string\[\]|object)\)')
 
 
 def load(name):
@@ -184,6 +185,16 @@ def operations():
             path_params = re.findall(r'\{(\w+)\}', path)
             hidden = MAP.get('hidden_fields', {}).get(op['operationId'], {})
             query = [p for p in params if p.get('in') == 'query' and p.get('name') not in hidden]
+            # A string query parameter the API reads as JSON ("JSON-encoded (string[])"
+            # / "(object)" in its description) also takes the list or object itself:
+            # the SDK JSON-encodes it (other lists go comma-separated).
+            json_query = []
+            for i, q in enumerate(query):
+                kind = JSON_QUERY.search(q.get('description', ''))
+                if kind and resolve(q.get('schema', {})).get('type') == 'string':
+                    json_query.append(q['name'])
+                    alt = {'type': 'array', 'items': {'type': 'string'}} if kind.group(1) == 'string[]' else {'type': 'object'}
+                    query[i] = dict(q, schema={'oneOf': [{'type': 'string'}, alt]})
             content = op.get('requestBody', {}).get('content', {})
             body_props, required_sets, files = {}, [], []
             for ctype in sorted(content, key=lambda c: c != 'application/json'):
@@ -215,7 +226,7 @@ def operations():
                 'na': (op.get('x-availability') == 'not_generally_available'
                        and op['operationId'] not in MAP.get('available', {})),
                 'deprecated': bool(op.get('deprecated')), 'bearer': bearer,
-                'path_params': path_params, 'query': query, 'body': body_props,
+                'path_params': path_params, 'query': query, 'json_query': json_query, 'body': body_props,
                 'body_required': [k for k in body_props if k in body_required],
                 'files': files, 'multipart_only': bool(content) and 'application/json' not in content,
                 'has_body': bool(content), 'raw': raw, 'order': (tag_order.get(op.get('tags', [''])[0], 999),),
@@ -416,6 +427,8 @@ def npm_table(ops):
         q = [p['name'] for p in op['query']]
         if q:
             meta['q'] = q
+        if op['json_query']:
+            meta['qj'] = op['json_query']
         b = [k for k in op['body'] if k not in op['path_params']]
         if b:
             meta['b'] = b
@@ -504,6 +517,9 @@ def py_type(schema):
     schema = resolve(schema)
     if schema.get('format') == 'binary':
         return 'Any'
+    if schema.get('oneOf'):
+        types = list(dict.fromkeys(py_type(s) for s in schema['oneOf']))
+        return types[0] if len(types) == 1 else f'Union[{", ".join(types)}]'
     t = schema.get('type')
     if isinstance(t, list):
         t = next((x for x in t if x != 'null'), None)
@@ -594,6 +610,8 @@ def pip_table(ops):
         q = [p['name'] for p in op['query']]
         if q:
             meta['q'] = q
+        if op['json_query']:
+            meta['qj'] = op['json_query']
         b = [k for k in op['body'] if k not in op['path_params']]
         if b:
             meta['b'] = b

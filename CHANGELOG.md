@@ -12,6 +12,18 @@
 - `listTiktokAdsOperations({ area, q })`: the operations `tiktokAdsApi` accepts.
 - `getTiktokAdsCapabilities()`: what the ad account has authorized per area and
   which areas need it to be reconnected.
+- Typed methods for the full TikTok Ads API (371 new, generated from the spec):
+  reports (async tasks, creative, benchmarks, Smart+ and GMV Max), measurement
+  (Events API, pixels, offline/CRM sets, custom conversions, apps), Upgraded
+  Smart+ and Smart Creative, campaign extras (copy, split tests, Reach &
+  Frequency, search keywords, labels), audiences and targeting, DPA catalogs,
+  GMV Max, stores and Showcase, creative library and tools, ad account and
+  Business Center, leads, ad comments, blocked words and rules, e.g.
+  `createTiktokAdsSmartPlusCampaign`, `getTiktokAdsCreativeReport`,
+  `listTiktokAdsBusinessCenterAssetGroups`, `uploadTiktokAdsFile`. Created
+  objects are paused; deletes and money operations need `confirm: true`.
+- Query fields the API reads as JSON (e.g. `metricsFields`, `filtering`) take
+  the list or object itself; the SDK JSON-encodes it.
 
 ## 2.31.2
 

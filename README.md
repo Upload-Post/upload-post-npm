@@ -2123,6 +2123,7 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `connectTiktokAdsAccount` | `POST /api/uploadposts/ads/tiktok/accounts` | Connect an ad account of an authorization. |
 | `disconnectTiktokAdsAccount` | `DELETE /api/uploadposts/ads/tiktok/accounts/{advertiser_id}` | Disconnect a TikTok ad account. |
 | `getTiktokAdsAccount` | `GET /api/uploadposts/ads/tiktok/account` | Get the TikTok ad account. |
+| `updateTiktokAdsAccount` | `PATCH /api/uploadposts/ads/tiktok/account` | Update the TikTok ad account or ad account budgets. |
 | `boostTiktokPost` | `POST /api/uploadposts/ads/tiktok/boost` | Promote an existing TikTok post (Spark Ads). |
 | `listTiktokSparkPosts` | `GET /api/uploadposts/ads/tiktok/spark/posts` | List posts available for Spark Ads. |
 | `pauseTiktokCampaign` | `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/pause` | Pause a TikTok campaign. |
@@ -2146,9 +2147,14 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `getTiktokCampaignInsights` | `GET /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/insights` | Report one TikTok campaign. |
 | `getTiktokAdgroupInsights` | `GET /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}/insights` | Report one TikTok ad group. |
 | `getTiktokAdInsights` | `GET /api/uploadposts/ads/tiktok/ads/{ad_id}/insights` | Report one TikTok ad. |
+| `listTiktokAdsVideos` | `GET /api/uploadposts/ads/tiktok/creatives/videos` | List or search library videos. |
 | `uploadTiktokVideoCreative` | `POST /api/uploadposts/ads/tiktok/creatives/videos` | Upload a video to the ad account. |
+| `listTiktokAdsImages` | `GET /api/uploadposts/ads/tiktok/creatives/images` | List or search library images. |
 | `uploadTiktokImageCreative` | `POST /api/uploadposts/ads/tiktok/creatives/images` | Upload an image to the ad account. |
 | `listTiktokAdsIdentities` | `GET /api/uploadposts/ads/tiktok/identities` | List TikTok identities of the ad account. |
+| `createTiktokAdsIdentity` | `POST /api/uploadposts/ads/tiktok/identities` | Create a TikTok custom identity. |
+| `listTiktokAdsPixels` | `GET /api/uploadposts/ads/tiktok/pixels` | List the pixels of the ad account. |
+| `createTiktokAdsPixel` | `POST /api/uploadposts/ads/tiktok/pixels` | Create a pixel in the ad account. |
 | `listTiktokAdsAudiences` | `GET /api/uploadposts/ads/tiktok/audiences` | List custom and lookalike audiences. |
 | `createTiktokCustomerFileAudience` | `POST /api/uploadposts/ads/tiktok/audiences/customer-file` | Create a custom audience from emails or phones. |
 | `createTiktokLookalikeAudience` | `POST /api/uploadposts/ads/tiktok/audiences/lookalike` | Create a lookalike audience. |
@@ -2156,6 +2162,371 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `updateTiktokAdGroup` | `PATCH /api/uploadposts/ads/tiktok/adgroups/{adgroup_id}` | Edit a TikTok ad group. |
 | `updateTiktokAd` | `PATCH /api/uploadposts/ads/tiktok/ads/{ad_id}` | Edit a TikTok ad. |
 | `deleteTiktokAudience` | `POST /api/uploadposts/ads/tiktok/audiences/{audience_id}/delete` | Delete a TikTok custom audience. |
+| `estimateTiktokAdsAudienceSize` | `POST /api/uploadposts/ads/tiktok/adgroups/audience-estimate` | Estimate the audience size of a TikTok targeting. |
+| `updateTiktokAdsAdgroupBudgets` | `POST /api/uploadposts/ads/tiktok/adgroups/budgets` | Update the budgets of several TikTok ad groups. |
+| `getTiktokAdsAdgroupQuota` | `GET /api/uploadposts/ads/tiktok/adgroups/quota` | TikTok ad group quota. |
+| `listTiktokAdsApps` | `GET /api/uploadposts/ads/tiktok/apps` | List apps. |
+| `createTiktokAdsApp` | `POST /api/uploadposts/ads/tiktok/apps` | Create an app. |
+| `getTiktokAdsApp` | `GET /api/uploadposts/ads/tiktok/apps/{app_id}` | Get an app. |
+| `updateTiktokAdsApp` | `PATCH /api/uploadposts/ads/tiktok/apps/{app_id}` | Update an app. |
+| `listTiktokAdsAppOptimizationEvents` | `GET /api/uploadposts/ads/tiktok/apps/{app_id}/optimization-events` | Optimization events of an app. |
+| `getTiktokAdsAttributionSources` | `GET /api/uploadposts/ads/tiktok/attribution/sources` | Attribution sources of an app. |
+| `getTiktokAdsAttributionWindows` | `GET /api/uploadposts/ads/tiktok/attribution/windows` | Attribution windows. |
+| `listTiktokAdsCampaignLabels` | `GET /api/uploadposts/ads/tiktok/campaign-labels` | List TikTok campaign labels. |
+| `getTiktokAdsCampaignCopyTask` | `GET /api/uploadposts/ads/tiktok/campaigns/copy-tasks/{task_id}` | Status of a TikTok campaign copy task. |
+| `getTiktokAdsCampaignQuota` | `GET /api/uploadposts/ads/tiktok/campaigns/quota` | TikTok campaign, ad group, ad and split-test quotas. |
+| `copyTiktokAdsCampaign` | `POST /api/uploadposts/ads/tiktok/campaigns/{campaign_id}/copy` | Copy a TikTok campaign. |
+| `createTiktokAdsChangeLogTask` | `POST /api/uploadposts/ads/tiktok/change-log/tasks` | Create a TikTok Ads change log task. |
+| `getTiktokAdsChangeLogTask` | `GET /api/uploadposts/ads/tiktok/change-log/tasks/{task_id}` | Status of a TikTok Ads change log task. |
+| `downloadTiktokAdsChangeLogTask` | `GET /api/uploadposts/ads/tiktok/change-log/tasks/{task_id}/download` | Download a TikTok Ads change log. |
+| `listTiktokAdsCrmEventSets` | `GET /api/uploadposts/ads/tiktok/crm-event-sets` | List CRM event sets. |
+| `createTiktokAdsCrmEventSet` | `POST /api/uploadposts/ads/tiktok/crm-event-sets` | Create a CRM event set. |
+| `listTiktokAdsCustomConversions` | `GET /api/uploadposts/ads/tiktok/custom-conversions` | List custom conversions. |
+| `createTiktokAdsCustomConversion` | `POST /api/uploadposts/ads/tiktok/custom-conversions` | Create a custom conversion. |
+| `getTiktokAdsCustomConversion` | `GET /api/uploadposts/ads/tiktok/custom-conversions/{custom_conversion_id}` | Get a custom conversion. |
+| `updateTiktokAdsCustomConversion` | `PATCH /api/uploadposts/ads/tiktok/custom-conversions/{custom_conversion_id}` | Update a custom conversion. |
+| `deleteTiktokAdsCustomConversion` | `POST /api/uploadposts/ads/tiktok/custom-conversions/{custom_conversion_id}/delete` | Delete a custom conversion. |
+| `getTiktokAdsDiagnoses` | `GET /api/uploadposts/ads/tiktok/diagnoses` | TikTok Ads diagnoses of ad groups. |
+| `getTiktokAdsSearchHealth` | `GET /api/uploadposts/ads/tiktok/diagnoses/search-health` | TikTok Ads Search Ads campaign health. |
+| `reportTiktokAdsEvents` | `POST /api/uploadposts/ads/tiktok/events` | Report events (Events API 2.0). |
+| `getTiktokAdsMusicAuthorization` | `GET /api/uploadposts/ads/tiktok/identities/music-authorization` | Music authorization of a TikTok post. |
+| `getTiktokAdsIdentity` | `GET /api/uploadposts/ads/tiktok/identities/{identity_id}` | Get a TikTok identity. |
+| `deleteTiktokAdsIdentity` | `POST /api/uploadposts/ads/tiktok/identities/{identity_id}/delete` | Delete a TikTok custom identity. |
+| `listTiktokAdsIdentityLives` | `GET /api/uploadposts/ads/tiktok/identities/{identity_id}/lives` | LIVE videos of a TikTok identity. |
+| `listTiktokAdsMessageEventSets` | `GET /api/uploadposts/ads/tiktok/message-event-sets` | List message event sets (click to message). |
+| `listTiktokAdsMmmRequests` | `GET /api/uploadposts/ads/tiktok/mmm/requests` | History of TikTok MMM data requests. |
+| `createTiktokAdsMmmRequest` | `POST /api/uploadposts/ads/tiktok/mmm/requests` | Request TikTok Media Mix Modeling data. |
+| `getTiktokAdsMmmRequest` | `GET /api/uploadposts/ads/tiktok/mmm/requests/{mmm_request_id}` | Status of a TikTok MMM data request. |
+| `downloadTiktokAdsMmmRequest` | `GET /api/uploadposts/ads/tiktok/mmm/requests/{mmm_request_id}/download` | Download TikTok MMM data. |
+| `listTiktokAdsNegativeKeywords` | `GET /api/uploadposts/ads/tiktok/negative-keywords` | List TikTok Search Ads negative keywords. |
+| `addTiktokAdsNegativeKeywords` | `POST /api/uploadposts/ads/tiktok/negative-keywords` | Add TikTok Search Ads negative keywords. |
+| `updateTiktokAdsNegativeKeyword` | `PATCH /api/uploadposts/ads/tiktok/negative-keywords` | Update a TikTok Search Ads negative keyword. |
+| `deleteTiktokAdsNegativeKeywords` | `POST /api/uploadposts/ads/tiktok/negative-keywords/delete` | Delete TikTok Search Ads negative keywords. |
+| `downloadTiktokAdsNegativeKeywords` | `GET /api/uploadposts/ads/tiktok/negative-keywords/download` | Download TikTok Search Ads negative keywords. |
+| `listTiktokAdsOfflineEventSets` | `GET /api/uploadposts/ads/tiktok/offline-event-sets` | List offline event sets. |
+| `createTiktokAdsOfflineEventSet` | `POST /api/uploadposts/ads/tiktok/offline-event-sets` | Create an offline event set. |
+| `updateTiktokAdsOfflineEventSet` | `PATCH /api/uploadposts/ads/tiktok/offline-event-sets/{event_set_id}` | Update an offline event set. |
+| `deleteTiktokAdsOfflineEventSet` | `POST /api/uploadposts/ads/tiktok/offline-event-sets/{event_set_id}/delete` | Delete an offline event set. |
+| `listTiktokAdsInstantPageEvents` | `GET /api/uploadposts/ads/tiktok/pixels/instant-page-events` | Instant Page events. |
+| `updateTiktokAdsPixel` | `PATCH /api/uploadposts/ads/tiktok/pixels/{pixel_id}` | Update a pixel. |
+| `createTiktokAdsPixelEvents` | `POST /api/uploadposts/ads/tiktok/pixels/{pixel_id}/events` | Create pixel events. |
+| `updateTiktokAdsPixelEvent` | `PATCH /api/uploadposts/ads/tiktok/pixels/{pixel_id}/events` | Update a pixel event. |
+| `deleteTiktokAdsPixelEvent` | `POST /api/uploadposts/ads/tiktok/pixels/{pixel_id}/events/delete` | Delete a pixel event. |
+| `getTiktokAdsPixelStats` | `GET /api/uploadposts/ads/tiktok/pixels/{pixel_id}/stats` | Pixel event statistics. |
+| `createTiktokAdsReachFrequencyAdgroup` | `POST /api/uploadposts/ads/tiktok/reach-frequency/adgroups` | Create a TikTok Reach & Frequency ad group. |
+| `getTiktokAdsReachFrequencyEstimates` | `GET /api/uploadposts/ads/tiktok/reach-frequency/adgroups/estimates` | Estimates of TikTok Reach & Frequency ad groups. |
+| `updateTiktokAdsReachFrequencyAdgroup` | `PATCH /api/uploadposts/ads/tiktok/reach-frequency/adgroups/{adgroup_id}` | Update a TikTok Reach & Frequency ad group. |
+| `getTiktokAdsReachFrequencyContract` | `GET /api/uploadposts/ads/tiktok/reach-frequency/contracts` | TikTok Reach & Frequency contract. |
+| `estimateTiktokAdsReachFrequency` | `GET /api/uploadposts/ads/tiktok/reach-frequency/estimate` | Estimate TikTok Reach & Frequency inventory. |
+| `cancelTiktokAdsReachFrequencyOrders` | `POST /api/uploadposts/ads/tiktok/reach-frequency/orders/cancel` | Cancel TikTok Reach & Frequency orders. |
+| `getTiktokAdsReachFrequencyTimezones` | `GET /api/uploadposts/ads/tiktok/reach-frequency/timezones` | TikTok Reach & Frequency delivery time zones. |
+| `getTiktokAdsAdBenchmarks` | `GET /api/uploadposts/ads/tiktok/reports/ad-benchmarks` | TikTok Ads benchmarks of your ads. |
+| `getTiktokAdsBidProtection` | `GET /api/uploadposts/ads/tiktok/reports/bid-protection` | TikTok Ads bid protection statuses. |
+| `getTiktokAdsBidProtectionHistory` | `GET /api/uploadposts/ads/tiktok/reports/bid-protection/history` | TikTok Ads bid protection history. |
+| `getTiktokAdsCreativeReport` | `GET /api/uploadposts/ads/tiktok/reports/creative` | TikTok Ads creative report. |
+| `getTiktokAdsCreativeFatigue` | `GET /api/uploadposts/ads/tiktok/reports/creative-fatigue` | TikTok Ads creative fatigue detection. |
+| `getTiktokAdsGmvMaxReport` | `GET /api/uploadposts/ads/tiktok/reports/gmv-max` | TikTok Ads GMV Max campaign report. |
+| `getTiktokAdsSmartPlusReport` | `GET /api/uploadposts/ads/tiktok/reports/smart-plus` | TikTok Ads Upgraded Smart+ creative overview report. |
+| `getTiktokAdsSmartPlusBreakdown` | `GET /api/uploadposts/ads/tiktok/reports/smart-plus/breakdown` | TikTok Ads Upgraded Smart+ creative breakdown report. |
+| `createTiktokAdsReportTask` | `POST /api/uploadposts/ads/tiktok/reports/tasks` | Create an asynchronous TikTok Ads report task. |
+| `getTiktokAdsReportTask` | `GET /api/uploadposts/ads/tiktok/reports/tasks/{task_id}` | Status of a TikTok Ads report task. |
+| `cancelTiktokAdsReportTask` | `POST /api/uploadposts/ads/tiktok/reports/tasks/{task_id}/cancel` | Cancel a TikTok Ads report task. |
+| `downloadTiktokAdsReportTask` | `GET /api/uploadposts/ads/tiktok/reports/tasks/{task_id}/download` | Download a TikTok Ads report task. |
+| `getTiktokAdsVideoPerformance` | `GET /api/uploadposts/ads/tiktok/reports/video-performance` | TikTok Ads in-second video performance. |
+| `getTiktokAdsReviews` | `GET /api/uploadposts/ads/tiktok/reviews` | TikTok Ads review info (why an ad was rejected). |
+| `appealTiktokAdsReview` | `POST /api/uploadposts/ads/tiktok/reviews/appeal` | Appeal a TikTok Ads review rejection. |
+| `getTiktokAdsSearchKeywordIdeas` | `GET /api/uploadposts/ads/tiktok/search-keywords/ideas` | TikTok Search Ads keyword ideas. |
+| `recommendTiktokAdsSearchKeywords` | `GET /api/uploadposts/ads/tiktok/search-keywords/recommendations` | Recommended TikTok Search Ads keywords. |
+| `listTiktokAdsSeries` | `GET /api/uploadposts/ads/tiktok/series` | TikTok series of an identity. |
+| `listTiktokAdsSmartCreative` | `GET /api/uploadposts/ads/tiktok/smart-creative` | Get Smart Creative materials. |
+| `createTiktokAdsSmartCreative` | `POST /api/uploadposts/ads/tiktok/smart-creative` | Create Smart Creative ads. |
+| `updateTiktokAdsSmartCreative` | `PATCH /api/uploadposts/ads/tiktok/smart-creative` | Update Smart Creative materials. |
+| `updateTiktokAdsSmartCreativeMaterialStatus` | `POST /api/uploadposts/ads/tiktok/smart-creative/materials/status` | Enable or disable a Smart Creative material. |
+| `listTiktokAdsSmartPlusAdgroups` | `GET /api/uploadposts/ads/tiktok/smart-plus/adgroups` | List Upgraded Smart+ ad groups. |
+| `createTiktokAdsSmartPlusAdgroup` | `POST /api/uploadposts/ads/tiktok/smart-plus/adgroups` | Create an Upgraded Smart+ ad group. |
+| `updateTiktokAdsSmartPlusAdgroupBudgets` | `POST /api/uploadposts/ads/tiktok/smart-plus/adgroups/budgets` | Update the budgets of Upgraded Smart+ ad groups. |
+| `updateTiktokAdsSmartPlusAdgroup` | `PATCH /api/uploadposts/ads/tiktok/smart-plus/adgroups/{adgroup_id}` | Update an Upgraded Smart+ ad group. |
+| `deleteTiktokAdsSmartPlusAdgroup` | `POST /api/uploadposts/ads/tiktok/smart-plus/adgroups/{adgroup_id}/delete` | Delete an Upgraded Smart+ ad group. |
+| `pauseTiktokAdsSmartPlusAdgroup` | `POST /api/uploadposts/ads/tiktok/smart-plus/adgroups/{adgroup_id}/pause` | Pause an Upgraded Smart+ ad group. |
+| `resumeTiktokAdsSmartPlusAdgroup` | `POST /api/uploadposts/ads/tiktok/smart-plus/adgroups/{adgroup_id}/resume` | Resume an Upgraded Smart+ ad group. |
+| `listTiktokAdsSmartPlusAds` | `GET /api/uploadposts/ads/tiktok/smart-plus/ads` | List Upgraded Smart+ ads. |
+| `createTiktokAdsSmartPlusAd` | `POST /api/uploadposts/ads/tiktok/smart-plus/ads` | Create an Upgraded Smart+ ad. |
+| `previewTiktokAdsSmartPlusAd` | `POST /api/uploadposts/ads/tiktok/smart-plus/ads/preview` | Preview an Upgraded Smart+ ad. |
+| `updateTiktokAdsSmartPlusAd` | `PATCH /api/uploadposts/ads/tiktok/smart-plus/ads/{ad_id}` | Update an Upgraded Smart+ ad. |
+| `listTiktokAdsSmartPlusAdCreatives` | `GET /api/uploadposts/ads/tiktok/smart-plus/ads/{ad_id}/creatives` | List the creatives of an Upgraded Smart+ ad. |
+| `updateTiktokAdsSmartPlusAdCreativesStatus` | `POST /api/uploadposts/ads/tiktok/smart-plus/ads/{ad_id}/creatives/status` | Enable or disable creatives of an Upgraded Smart+ ad. |
+| `deleteTiktokAdsSmartPlusAd` | `POST /api/uploadposts/ads/tiktok/smart-plus/ads/{ad_id}/delete` | Delete an Upgraded Smart+ ad. |
+| `pauseTiktokAdsSmartPlusAd` | `POST /api/uploadposts/ads/tiktok/smart-plus/ads/{ad_id}/pause` | Pause an Upgraded Smart+ ad. |
+| `resumeTiktokAdsSmartPlusAd` | `POST /api/uploadposts/ads/tiktok/smart-plus/ads/{ad_id}/resume` | Resume an Upgraded Smart+ ad. |
+| `listTiktokAdsSmartPlusCampaigns` | `GET /api/uploadposts/ads/tiktok/smart-plus/campaigns` | List Upgraded Smart+ campaigns. |
+| `createTiktokAdsSmartPlusCampaign` | `POST /api/uploadposts/ads/tiktok/smart-plus/campaigns` | Create an Upgraded Smart+ campaign. |
+| `updateTiktokAdsSmartPlusCampaign` | `PATCH /api/uploadposts/ads/tiktok/smart-plus/campaigns/{campaign_id}` | Update an Upgraded Smart+ campaign. |
+| `copyTiktokAdsSmartPlusCampaign` | `POST /api/uploadposts/ads/tiktok/smart-plus/campaigns/{campaign_id}/copy` | Copy an Upgraded Smart+ campaign (asynchronous). |
+| `deleteTiktokAdsSmartPlusCampaign` | `POST /api/uploadposts/ads/tiktok/smart-plus/campaigns/{campaign_id}/delete` | Delete an Upgraded Smart+ campaign. |
+| `pauseTiktokAdsSmartPlusCampaign` | `POST /api/uploadposts/ads/tiktok/smart-plus/campaigns/{campaign_id}/pause` | Pause an Upgraded Smart+ campaign. |
+| `resumeTiktokAdsSmartPlusCampaign` | `POST /api/uploadposts/ads/tiktok/smart-plus/campaigns/{campaign_id}/resume` | Resume an Upgraded Smart+ campaign. |
+| `getTiktokAdsSmartPlusCopyTask` | `GET /api/uploadposts/ads/tiktok/smart-plus/copy-tasks/{task_id}` | Get an Upgraded Smart+ campaign copy task. |
+| `getTiktokAdsSmartPlusQuota` | `GET /api/uploadposts/ads/tiktok/smart-plus/quota` | Get the Upgraded Smart+ campaign quota. |
+| `listTiktokAdsSmartPlusRecommendedCreatives` | `GET /api/uploadposts/ads/tiktok/smart-plus/recommended-creatives` | Recommended creatives for an Upgraded Smart+ ad group. |
+| `listTiktokAdsSmartPlusValueRuleSets` | `GET /api/uploadposts/ads/tiktok/smart-plus/value-rules` | List value rule sets. |
+| `saveTiktokAdsSmartPlusValueRuleSet` | `POST /api/uploadposts/ads/tiktok/smart-plus/value-rules` | Create, update or delete a value rule set. |
+| `unbindTiktokAdsSparkPost` | `POST /api/uploadposts/ads/tiktok/spark/posts/unbind` | Unbind a TikTok Spark Ads post. |
+| `createTiktokAdsSplitTest` | `POST /api/uploadposts/ads/tiktok/split-tests` | Create a TikTok split test. |
+| `updateTiktokAdsSplitTest` | `PATCH /api/uploadposts/ads/tiktok/split-tests/{split_test_id}` | Update the schedule of a TikTok split test. |
+| `endTiktokAdsSplitTest` | `POST /api/uploadposts/ads/tiktok/split-tests/{split_test_id}/end` | End a TikTok split test. |
+| `promoteTiktokAdsSplitTest` | `POST /api/uploadposts/ads/tiktok/split-tests/{split_test_id}/promote` | Promote the winner of a TikTok split test. |
+| `getTiktokAdsSplitTestResults` | `GET /api/uploadposts/ads/tiktok/split-tests/{split_test_id}/results` | Results of a TikTok split test. |
+| `getTiktokAdsUrlValidation` | `GET /api/uploadposts/ads/tiktok/url-validation` | Validate a URL. |
+| `getTiktokAdsVboStatus` | `GET /api/uploadposts/ads/tiktok/vbo-status` | Value-Based Optimization eligibility. |
+| `applyTiktokAdsAudience` | `POST /api/uploadposts/ads/tiktok/audiences/apply` | Apply a TikTok audience to ad groups. |
+| `getTiktokAdsAudienceApplyLog` | `GET /api/uploadposts/ads/tiktok/audiences/apply-log` | Get the application log of TikTok audiences. |
+| `getTiktokAdsAudienceInsights` | `POST /api/uploadposts/ads/tiktok/audiences/insights` | Get TikTok audience insights. |
+| `getTiktokAdsAudienceOverlap` | `GET /api/uploadposts/ads/tiktok/audiences/overlap` | Get the overlap of TikTok audiences. |
+| `createTiktokAdsRuleAudience` | `POST /api/uploadposts/ads/tiktok/audiences/rule` | Create a TikTok audience by rule. |
+| `segmentTiktokAdsAudience` | `POST /api/uploadposts/ads/tiktok/audiences/segments` | Create or delete a TikTok audience segment. |
+| `mapTiktokAdsAudienceSegments` | `POST /api/uploadposts/ads/tiktok/audiences/segments/mappings` | Add or remove TikTok audience segment mappings. |
+| `getTiktokAdsAudience` | `GET /api/uploadposts/ads/tiktok/audiences/{custom_audience_id}` | Get a TikTok audience. |
+| `updateTiktokAdsAudience` | `PATCH /api/uploadposts/ads/tiktok/audiences/{custom_audience_id}` | Update a TikTok audience. |
+| `refreshTiktokAdsLookalikeAudience` | `POST /api/uploadposts/ads/tiktok/audiences/{custom_audience_id}/refresh` | Refresh a TikTok lookalike audience. |
+| `shareTiktokAdsAudience` | `POST /api/uploadposts/ads/tiktok/audiences/{custom_audience_id}/share` | Share a TikTok audience. |
+| `getTiktokAdsAudienceShareLog` | `GET /api/uploadposts/ads/tiktok/audiences/{custom_audience_id}/share-log` | Get the sharing log of a TikTok audience. |
+| `cancelTiktokAdsAudienceSharing` | `POST /api/uploadposts/ads/tiktok/audiences/{custom_audience_id}/share/cancel` | Stop sharing a TikTok audience. |
+| `suggestTiktokAdsBid` | `POST /api/uploadposts/ads/tiktok/bids/suggestion` | Get a suggested TikTok bid. |
+| `listTiktokAdsCatalogs` | `GET /api/uploadposts/ads/tiktok/catalogs` | List TikTok catalogs. |
+| `createTiktokAdsCatalog` | `POST /api/uploadposts/ads/tiktok/catalogs` | Create a TikTok catalog. |
+| `getTiktokAdsCatalogAvailableRegions` | `GET /api/uploadposts/ads/tiktok/catalogs/available-regions` | Regions available for TikTok catalogs. |
+| `getTiktokAdsCatalogLocationsCurrencies` | `GET /api/uploadposts/ads/tiktok/catalogs/locations-currencies` | Locations and currencies of TikTok catalogs. |
+| `getTiktokAdsCatalog` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}` | Get a TikTok catalog. |
+| `updateTiktokAdsCatalog` | `PATCH /api/uploadposts/ads/tiktok/catalogs/{catalog_id}` | Rename a TikTok catalog. |
+| `deleteTiktokAdsCatalog` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/delete` | Delete a TikTok catalog. |
+| `getTiktokAdsCatalogDiagnostics` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/diagnostics` | Product diagnostics of a TikTok catalog. |
+| `createTiktokAdsCatalogDiagnosticTask` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/diagnostics/tasks` | Create a TikTok catalog diagnostics download task. |
+| `getTiktokAdsCatalogDiagnosticTask` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/diagnostics/tasks/{task_id}` | Status of a TikTok catalog diagnostics task. |
+| `listTiktokAdsCatalogEventSources` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/event-sources` | Event sources bound to a TikTok catalog. |
+| `bindTiktokAdsCatalogEventSource` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/event-sources/bind` | Bind an event source to a TikTok catalog. |
+| `getTiktokAdsCatalogEventSourceIssues` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/event-sources/issues` | Event source issues of a TikTok catalog. |
+| `getTiktokAdsCatalogEventSourceMetrics` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/event-sources/metrics` | Event trends and match rate of a TikTok catalog. |
+| `unbindTiktokAdsCatalogEventSource` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/event-sources/unbind` | Unbind an event source from a TikTok catalog. |
+| `listTiktokAdsCatalogFeeds` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/feeds` | List the feeds of a TikTok catalog. |
+| `createTiktokAdsCatalogFeed` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/feeds` | Create a TikTok catalog feed. |
+| `getTiktokAdsCatalogFeed` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/feeds/{feed_id}` | Get a TikTok catalog feed. |
+| `updateTiktokAdsCatalogFeed` | `PATCH /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/feeds/{feed_id}` | Update a TikTok catalog feed. |
+| `deleteTiktokAdsCatalogFeed` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/feeds/{feed_id}/delete` | Delete a TikTok catalog feed. |
+| `getTiktokAdsCatalogFeedLog` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/feeds/{feed_id}/log` | Log of a TikTok catalog feed. |
+| `switchTiktokAdsCatalogFeedSchedule` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/feeds/{feed_id}/schedule` | Turn the schedule of a TikTok catalog feed on or off. |
+| `getTiktokAdsCatalogTrendingCategories` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/insights/categories` | Trending TikTok catalog product categories. |
+| `getTiktokAdsCatalogInsightFilters` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/insights/filters` | Filters for TikTok catalog product insights. |
+| `getTiktokAdsCatalogTrendingProducts` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/insights/products` | Trending TikTok catalog products. |
+| `getTiktokAdsCatalogLexicon` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/lexicon` | Lexicon of a TikTok catalog. |
+| `migrateTiktokAdsCatalog` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/migrate` | Migrate a TikTok catalog to a Business Center. |
+| `getTiktokAdsCatalogOverview` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/overview` | Overview of a TikTok catalog. |
+| `listTiktokAdsCatalogProducts` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/products` | List the products of a TikTok catalog. |
+| `uploadTiktokAdsCatalogProducts` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/products` | Upload products to a TikTok catalog. |
+| `updateTiktokAdsCatalogProducts` | `PATCH /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/products` | Update products of a TikTok catalog. |
+| `deleteTiktokAdsCatalogProducts` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/products/delete` | Remove products from a TikTok catalog. |
+| `getTiktokAdsCatalogProductLog` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/products/log` | Product handling log of a TikTok catalog. |
+| `listTiktokAdsCatalogSets` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/sets` | List the product sets of a TikTok catalog. |
+| `createTiktokAdsCatalogSet` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/sets` | Create a TikTok product set. |
+| `deleteTiktokAdsCatalogSets` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/sets/delete` | Delete TikTok product sets. |
+| `updateTiktokAdsCatalogSet` | `PATCH /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/sets/{set_id}` | Update a TikTok product set. |
+| `listTiktokAdsCatalogSetProducts` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/sets/{set_id}/products` | Products in a TikTok product set. |
+| `listTiktokAdsCatalogVideoPackages` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/video-packages` | Video packages of a TikTok catalog. |
+| `listTiktokAdsCatalogVideos` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/videos` | List the videos of a TikTok catalog. |
+| `uploadTiktokAdsCatalogVideos` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/videos` | Upload videos to a TikTok catalog. |
+| `deleteTiktokAdsCatalogVideos` | `POST /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/videos/delete` | Delete videos of a TikTok catalog. |
+| `getTiktokAdsCatalogVideoLog` | `GET /api/uploadposts/ads/tiktok/catalogs/{catalog_id}/videos/log` | Video handling log of a TikTok catalog. |
+| `listTiktokAdsCtaRecommendations` | `GET /api/uploadposts/ads/tiktok/creatives/cta-recommendations` | Recommended CTAs. |
+| `deleteTiktokAdsCreatives` | `POST /api/uploadposts/ads/tiktok/creatives/delete` | Delete creative assets. |
+| `listTiktokAdsHtmlFiles` | `GET /api/uploadposts/ads/tiktok/creatives/html` | Statuses of HTML end card files. |
+| `uploadTiktokAdsHtmlFile` | `POST /api/uploadposts/ads/tiktok/creatives/html` | Upload an HTML end card. |
+| `editTiktokAdsImage` | `POST /api/uploadposts/ads/tiktok/creatives/images/edit` | Resize an image. |
+| `renameTiktokAdsImage` | `PATCH /api/uploadposts/ads/tiktok/creatives/images/{image_id}` | Rename a library image. |
+| `listTiktokAdsMusic` | `GET /api/uploadposts/ads/tiktok/creatives/music` | List or search music. |
+| `uploadTiktokAdsMusic` | `POST /api/uploadposts/ads/tiktok/creatives/music` | Upload music. |
+| `listTiktokAdsPlayables` | `GET /api/uploadposts/ads/tiktok/creatives/playables` | List playable ads. |
+| `uploadTiktokAdsPlayable` | `POST /api/uploadposts/ads/tiktok/creatives/playables` | Upload a playable. |
+| `deleteTiktokAdsPlayable` | `POST /api/uploadposts/ads/tiktok/creatives/playables/delete` | Delete a playable. |
+| `saveTiktokAdsPlayable` | `POST /api/uploadposts/ads/tiktok/creatives/playables/{playable_id}/save` | Save a playable. |
+| `getTiktokAdsPlayableValidation` | `GET /api/uploadposts/ads/tiktok/creatives/playables/{playable_id}/validation` | Validation status of a playable. |
+| `listTiktokAdsPortfolios` | `GET /api/uploadposts/ads/tiktok/creatives/portfolios` | List portfolios and end cards. |
+| `createTiktokAdsPortfolio` | `POST /api/uploadposts/ads/tiktok/creatives/portfolios` | Create a portfolio or end card. |
+| `deleteTiktokAdsPortfolios` | `POST /api/uploadposts/ads/tiktok/creatives/portfolios/delete` | Delete portfolios or end cards. |
+| `getTiktokAdsPortfolio` | `GET /api/uploadposts/ads/tiktok/creatives/portfolios/{creative_portfolio_id}` | Get a portfolio or end card. |
+| `createTiktokAdsPreReviewTask` | `POST /api/uploadposts/ads/tiktok/creatives/pre-review` | Create a creative pre-review task. |
+| `getTiktokAdsPreReviewTask` | `GET /api/uploadposts/ads/tiktok/creatives/pre-review/{task_id}` | Creative pre-review result. |
+| `previewTiktokAdsCreative` | `POST /api/uploadposts/ads/tiktok/creatives/preview` | Preview an ad or creative. |
+| `shareTiktokAdsCreatives` | `POST /api/uploadposts/ads/tiktok/creatives/share` | Share creative assets. |
+| `createTiktokAdsSmartFixTasks` | `POST /api/uploadposts/ads/tiktok/creatives/smart-fix` | Create Smart Fix tasks. |
+| `getTiktokAdsSmartFixTask` | `GET /api/uploadposts/ads/tiktok/creatives/smart-fix/{task_id}` | Smart Fix task result. |
+| `generateTiktokAdsSmartText` | `POST /api/uploadposts/ads/tiktok/creatives/smart-text` | Smart Text recommendations. |
+| `sendTiktokAdsSmartTextFeedback` | `POST /api/uploadposts/ads/tiktok/creatives/smart-text/feedback` | Smart Text feedback. |
+| `renameTiktokAdsVideo` | `PATCH /api/uploadposts/ads/tiktok/creatives/videos/{video_id}` | Rename a library video. |
+| `listTiktokAdsVideoThumbnails` | `GET /api/uploadposts/ads/tiktok/creatives/videos/{video_id}/thumbnails` | Suggested thumbnails of a video. |
+| `listTiktokAdsTrendingHashtags` | `GET /api/uploadposts/ads/tiktok/discovery/hashtags` | Popular hashtags. |
+| `listTiktokAdsHashtagVideos` | `GET /api/uploadposts/ads/tiktok/discovery/hashtags/videos` | Trending videos of hashtags. |
+| `getTiktokAdsHashtag` | `GET /api/uploadposts/ads/tiktok/discovery/hashtags/{hashtag_id}` | Details of a popular hashtag. |
+| `uploadTiktokAdsFile` | `POST /api/uploadposts/ads/tiktok/files` | Upload a file. |
+| `finishTiktokAdsChunkedUpload` | `POST /api/uploadposts/ads/tiktok/files/chunked/finish` | Finish a chunked upload. |
+| `startTiktokAdsChunkedUpload` | `POST /api/uploadposts/ads/tiktok/files/chunked/start` | Start a chunked upload. |
+| `transferTiktokAdsFileChunk` | `POST /api/uploadposts/ads/tiktok/files/chunked/transfer` | Send a file chunk. |
+| `checkTiktokAdsFileNames` | `GET /api/uploadposts/ads/tiktok/files/name-check` | Check file names. |
+| `listTiktokAdsGmvMaxCampaigns` | `GET /api/uploadposts/ads/tiktok/gmv-max/campaigns` | List TikTok GMV Max campaigns. |
+| `createTiktokAdsGmvMaxCampaign` | `POST /api/uploadposts/ads/tiktok/gmv-max/campaigns` | Create a TikTok GMV Max campaign. |
+| `getTiktokAdsGmvMaxCampaign` | `GET /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}` | Get a TikTok GMV Max campaign. |
+| `updateTiktokAdsGmvMaxCampaign` | `PATCH /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}` | Update a TikTok GMV Max campaign. |
+| `updateTiktokAdsGmvMaxCreatives` | `POST /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}/creatives` | Remove or add back creatives of a TikTok GMV Max campaign. |
+| `deleteTiktokAdsGmvMaxCampaign` | `POST /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}/delete` | Delete a TikTok GMV Max campaign. |
+| `pauseTiktokAdsGmvMaxCampaign` | `POST /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}/pause` | Pause a TikTok GMV Max campaign. |
+| `resumeTiktokAdsGmvMaxCampaign` | `POST /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}/resume` | Resume a TikTok GMV Max campaign. |
+| `listTiktokAdsGmvMaxSessions` | `GET /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}/sessions` | List the sessions of a TikTok GMV Max campaign. |
+| `createTiktokAdsGmvMaxSession` | `POST /api/uploadposts/ads/tiktok/gmv-max/campaigns/{campaign_id}/sessions` | Create a TikTok GMV Max session. |
+| `createTiktokAdsGmvMaxCustomPosts` | `POST /api/uploadposts/ads/tiktok/gmv-max/custom-posts` | Create shop-level customized TikTok posts. |
+| `getTiktokAdsGmvMaxPostAnchors` | `POST /api/uploadposts/ads/tiktok/gmv-max/custom-posts/anchors` | Get product links of customized TikTok posts. |
+| `deleteTiktokAdsGmvMaxCustomPosts` | `POST /api/uploadposts/ads/tiktok/gmv-max/custom-posts/delete` | Delete customized TikTok posts. |
+| `listTiktokAdsGmvMaxCustomPosts` | `POST /api/uploadposts/ads/tiktok/gmv-max/custom-posts/list` | List customized TikTok posts. |
+| `getTiktokAdsGmvMaxExclusiveAuthorization` | `GET /api/uploadposts/ads/tiktok/gmv-max/exclusive-authorization` | Get the TikTok Shop exclusive authorization of the ad account. |
+| `grantTiktokAdsGmvMaxExclusiveAuthorization` | `POST /api/uploadposts/ads/tiktok/gmv-max/exclusive-authorization` | Grant the ad account exclusive GMV Max authorization for a TikTok Shop. |
+| `listTiktokAdsGmvMaxIdentities` | `GET /api/uploadposts/ads/tiktok/gmv-max/identities` | List identities for TikTok GMV Max. |
+| `listTiktokAdsGmvMaxOccupancy` | `GET /api/uploadposts/ads/tiktok/gmv-max/occupancy` | Check TikTok Shopping Ads using identities or products. |
+| `getTiktokAdsGmvMaxRecommendation` | `GET /api/uploadposts/ads/tiktok/gmv-max/recommendation` | Get the recommended TikTok GMV Max ROI target and budget. |
+| `deleteTiktokAdsGmvMaxSession` | `POST /api/uploadposts/ads/tiktok/gmv-max/sessions/delete` | Delete a TikTok GMV Max session. |
+| `getTiktokAdsGmvMaxSession` | `GET /api/uploadposts/ads/tiktok/gmv-max/sessions/{session_id}` | Get a TikTok GMV Max session. |
+| `updateTiktokAdsGmvMaxSession` | `PATCH /api/uploadposts/ads/tiktok/gmv-max/sessions/{session_id}` | Update a TikTok GMV Max session. |
+| `listTiktokAdsGmvMaxStores` | `GET /api/uploadposts/ads/tiktok/gmv-max/stores` | List TikTok Shops for GMV Max. |
+| `checkTiktokAdsGmvMaxStore` | `GET /api/uploadposts/ads/tiktok/gmv-max/stores/availability` | Check a TikTok Shop for Product GMV Max. |
+| `listTiktokAdsGmvMaxVideos` | `GET /api/uploadposts/ads/tiktok/gmv-max/videos` | List posts for a TikTok Product GMV Max campaign. |
+| `listTiktokAdsInstantPages` | `GET /api/uploadposts/ads/tiktok/instant-pages` | List Instant Pages. |
+| `getTiktokAdsOpenUrl` | `GET /api/uploadposts/ads/tiktok/open-url` | Get a TikTok in-app link. |
+| `listTiktokAdsPhoneRegionCodes` | `GET /api/uploadposts/ads/tiktok/phone-region-codes` | List TikTok phone region codes. |
+| `listTiktokAdsSavedAudiences` | `GET /api/uploadposts/ads/tiktok/saved-audiences` | List TikTok Saved Audiences. |
+| `createTiktokAdsSavedAudience` | `POST /api/uploadposts/ads/tiktok/saved-audiences` | Create a TikTok Saved Audience. |
+| `deleteTiktokAdsSavedAudiences` | `POST /api/uploadposts/ads/tiktok/saved-audiences/delete` | Delete TikTok Saved Audiences. |
+| `listTiktokAdsShowcaseIdentities` | `GET /api/uploadposts/ads/tiktok/showcase/identities` | List identities with a TikTok Showcase. |
+| `listTiktokAdsShowcaseProducts` | `GET /api/uploadposts/ads/tiktok/showcase/products` | List the products of a TikTok Showcase. |
+| `listTiktokAdsShowcaseRegions` | `GET /api/uploadposts/ads/tiktok/showcase/regions` | List the regions of a TikTok Showcase. |
+| `listTiktokAdsStores` | `GET /api/uploadposts/ads/tiktok/stores` | List TikTok Shops of the ad account. |
+| `listTiktokAdsStoreProducts` | `GET /api/uploadposts/ads/tiktok/stores/{store_id}/products` | List the products of a TikTok Shop. |
+| `listTiktokAdsActionCategories` | `GET /api/uploadposts/ads/tiktok/targeting/actions` | List TikTok action categories. |
+| `listTiktokAdsCarriers` | `GET /api/uploadposts/ads/tiktok/targeting/carriers` | List TikTok targetable carriers. |
+| `listTiktokAdsContentExclusions` | `GET /api/uploadposts/ads/tiktok/targeting/content-exclusions` | List TikTok content exclusion categories. |
+| `getTiktokAdsContentExclusions` | `GET /api/uploadposts/ads/tiktok/targeting/content-exclusions/info` | Get TikTok content exclusion categories by id. |
+| `listTiktokAdsContextualTags` | `GET /api/uploadposts/ads/tiktok/targeting/contextual-tags` | List TikTok contextual tags. |
+| `getTiktokAdsContextualTags` | `GET /api/uploadposts/ads/tiktok/targeting/contextual-tags/info` | Get TikTok contextual tags by id. |
+| `listTiktokAdsDeviceModels` | `GET /api/uploadposts/ads/tiktok/targeting/device-models` | List TikTok targetable device models. |
+| `listTiktokAdsTargetingHashtags` | `GET /api/uploadposts/ads/tiktok/targeting/hashtags` | Search or get TikTok targeting hashtags. |
+| `listTiktokAdsInterestKeywords` | `GET /api/uploadposts/ads/tiktok/targeting/interest-keywords` | Search or get TikTok additional interest categories. |
+| `listTiktokAdsIsps` | `GET /api/uploadposts/ads/tiktok/targeting/isps` | List TikTok targetable internet service providers. |
+| `listTiktokAdsTargetingLanguages` | `GET /api/uploadposts/ads/tiktok/targeting/languages` | List TikTok targeting languages. |
+| `getTiktokAdsLocationTargetingInfo` | `POST /api/uploadposts/ads/tiktok/targeting/locations/info` | Get TikTok location targeting tags by id. |
+| `searchTiktokAdsLocationTargeting` | `POST /api/uploadposts/ads/tiktok/targeting/locations/search` | Search TikTok location targeting tags. |
+| `listTiktokAdsOsVersions` | `GET /api/uploadposts/ads/tiktok/targeting/os-versions` | List TikTok targetable OS versions. |
+| `recommendTiktokAdsTargetingCategories` | `POST /api/uploadposts/ads/tiktok/targeting/recommendations` | Get recommended TikTok targeting categories. |
+| `listTiktokAdsTargetingRegions` | `GET /api/uploadposts/ads/tiktok/targeting/regions` | List TikTok targetable regions. |
+| `searchTiktokAdsTargeting` | `GET /api/uploadposts/ads/tiktok/targeting/search` | Search TikTok interest and behavior targeting. |
+| `listTiktokAdsTimezones` | `GET /api/uploadposts/ads/tiktok/timezones` | List TikTok time zones. |
+| `getTiktokAdsAccountBalance` | `GET /api/uploadposts/ads/tiktok/account/balance` | Balance and budget of the TikTok ad account. |
+| `listTiktokAdsAccountTransactions` | `GET /api/uploadposts/ads/tiktok/account/transactions` | Transactions of the TikTok ad account. |
+| `listTiktokAdsAdNetworkAudiencePackages` | `GET /api/uploadposts/ads/tiktok/ad-network/audience-packages` | TikTok Ad Network audience packages. |
+| `getTiktokAdsAdNetworkBlockList` | `GET /api/uploadposts/ads/tiktok/ad-network/block-list` | TikTok Ad Network block list. |
+| `updateTiktokAdsAdNetworkBlockList` | `PATCH /api/uploadposts/ads/tiktok/ad-network/block-list` | Update the TikTok Ad Network block list. |
+| `getTiktokAdsAssetBindingQuota` | `GET /api/uploadposts/ads/tiktok/assets/binding-quota` | Get the TikTok binding quota of an asset. |
+| `listTiktokAdsBusinessCenters` | `GET /api/uploadposts/ads/tiktok/business-centers` | Business Centers of the connection. |
+| `createTiktokAdsBusinessCenterAccessRequest` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/access-requests` | Request access to TikTok ad accounts from a Business Center. |
+| `getTiktokAdsBusinessCenterActivityLog` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/activity-log` | Business Center activity log. |
+| `getTiktokAdsBusinessCenterAdvertiserAttributes` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/advertiser-attributes` | Currencies and registration areas for ad accounts. |
+| `createTiktokAdsBusinessCenterAdvertiser` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/advertisers` | Create a TikTok ad account in a Business Center. |
+| `disableTiktokAdsBusinessCenterAdvertiser` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/advertisers/{target_advertiser_id}/disable` | Disable a TikTok ad account of a Business Center. |
+| `listTiktokAdsBusinessCenterAssetGroups` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/asset-groups` | List TikTok asset groups. |
+| `createTiktokAdsBusinessCenterAssetGroup` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/asset-groups` | Create a TikTok asset group. |
+| `deleteTiktokAdsBusinessCenterAssetGroups` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/asset-groups/delete` | Delete TikTok asset groups. |
+| `getTiktokAdsBusinessCenterAssetGroup` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/asset-groups/{asset_group_id}` | Get a TikTok asset group. |
+| `updateTiktokAdsBusinessCenterAssetGroup` | `PATCH /api/uploadposts/ads/tiktok/business-centers/{bc_id}/asset-groups/{asset_group_id}` | Update a TikTok asset group. |
+| `listTiktokAdsBusinessCenterAssets` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/assets` | List TikTok Business Center assets. |
+| `listTiktokAdsBusinessCenterAdminAssets` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/assets/admin` | List TikTok Business Center assets as admin. |
+| `assignTiktokAdsBusinessCenterAsset` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/assets/assign` | Assign a TikTok Business Center asset to a member. |
+| `deleteTiktokAdsBusinessCenterAssets` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/assets/delete` | Delete TikTok assets from a Business Center. |
+| `listTiktokAdsBusinessCenterAssetMembers` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/assets/members` | List the members of a TikTok Business Center asset. |
+| `listTiktokAdsBusinessCenterAssetPartners` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/assets/partners` | List the partners of a TikTok Business Center asset. |
+| `unassignTiktokAdsBusinessCenterAsset` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/assets/unassign` | Unassign a TikTok Business Center asset from a member. |
+| `getTiktokAdsBusinessCenterBalance` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/balance` | Business Center balance. |
+| `listTiktokAdsBusinessCenterBillingGroups` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/billing-groups` | List TikTok billing groups. |
+| `createTiktokAdsBusinessCenterBillingGroup` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/billing-groups` | Create a TikTok billing group. |
+| `updateTiktokAdsBusinessCenterBillingGroup` | `PATCH /api/uploadposts/ads/tiktok/business-centers/{bc_id}/billing-groups/{billing_group_id}` | Update a TikTok billing group. |
+| `listTiktokAdsBusinessCenterBillingGroupAdvertisers` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/billing-groups/{billing_group_id}/advertisers` | List the ad accounts of a TikTok billing group. |
+| `listTiktokAdsAdAccountBudgetChanges` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/budget-changes` | Budget change history of the ad account. |
+| `uploadTiktokAdsBusinessCenterCertificate` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/certificates` | Upload a TikTok business certificate. |
+| `listTiktokAdsBusinessCenterCosts` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/costs` | Business Center costs. |
+| `listTiktokAdsBusinessCenterIndustries` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/industries` | List TikTok industries for new ad accounts. |
+| `listTiktokAdsBusinessCenterInvoiceTasks` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks` | Invoice download tasks. |
+| `createTiktokAdsBusinessCenterInvoiceTask` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks` | Create an invoice download task. |
+| `getTiktokAdsBusinessCenterInvoiceTask` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks/{task_id}` | Invoice download task. |
+| `listTiktokAdsBusinessCenterInvoices` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoices` | Business Center invoices. |
+| `getTiktokAdsBusinessCenterUnpaidAmount` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoices/unpaid` | Unpaid amount of a Business Center. |
+| `downloadTiktokAdsBusinessCenterInvoice` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoices/{invoice_id}/download` | Download a Business Center invoice. |
+| `listTiktokAdsBusinessCenterMembers` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/members` | List TikTok Business Center members. |
+| `updateTiktokAdsBusinessCenterMember` | `PATCH /api/uploadposts/ads/tiktok/business-centers/{bc_id}/members` | Update a TikTok Business Center member. |
+| `deleteTiktokAdsBusinessCenterMember` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/members/delete` | Delete a TikTok Business Center member. |
+| `inviteTiktokAdsBusinessCenterMembers` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/members/invite` | Invite members to a TikTok Business Center. |
+| `createTiktokAdsBusinessCenterOrganizationAccount` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/organization-accounts` | Create a TikTok Organization Account. |
+| `listTiktokAdsBusinessCenterPartners` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/partners` | List TikTok Business Center partners. |
+| `addTiktokAdsBusinessCenterPartner` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/partners` | Add a TikTok Business Center partner. |
+| `deleteTiktokAdsBusinessCenterPartnerAssets` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/partners/assets/delete` | Stop sharing TikTok assets with a partner. |
+| `deleteTiktokAdsBusinessCenterPartner` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/partners/delete` | Delete a TikTok Business Center partner. |
+| `listTiktokAdsBusinessCenterPartnerAssets` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/partners/{partner_id}/assets` | List the assets of a TikTok partner. |
+| `listTiktokAdsBusinessCenterPixelLinks` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/pixels/links` | List ad accounts linked to a TikTok pixel. |
+| `updateTiktokAdsBusinessCenterPixelLinks` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/pixels/links` | Link or unlink a TikTok pixel and ad accounts. |
+| `transferTiktokAdsBusinessCenterPixel` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/pixels/transfer` | Transfer a TikTok pixel to a Business Center. |
+| `listTiktokAdsBusinessCenterQualifications` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/qualifications` | List TikTok qualifications of a Business Center. |
+| `listTiktokAdsBusinessCenterTiktokAccountAdvertisers` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/tiktok-accounts/advertisers` | List ad accounts linked to a TikTok account. |
+| `assignTiktokAdsBusinessCenterTiktokAccountAdvertiser` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/tiktok-accounts/advertisers/assign` | Link a TikTok account to an ad account. |
+| `unassignTiktokAdsBusinessCenterTiktokAccountAdvertiser` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/tiktok-accounts/advertisers/unassign` | Unlink a TikTok account from an ad account. |
+| `getTiktokAdsBusinessCenterTiktokAccountAuthorizationUrl` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/tiktok-accounts/authorization-url` | Get a TikTok account ad delivery authorization URL. |
+| `linkTiktokAdsBusinessCenterTiktokAccount` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/tiktok-accounts/link` | Request to link a TikTok account to a Business Center. |
+| `unlinkTiktokAdsBusinessCenterTiktokAccount` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/tiktok-accounts/unlink` | Unlink a TikTok account from a Business Center. |
+| `listTiktokAdsBusinessCenterTransactions` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/transactions` | Business Center transactions. |
+| `transferTiktokAdsBusinessCenterFunds` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/transfer` | Business Center payment. |
+| `checkTiktokAdsBusinessCenterUnionpay` | `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/unionpay/check` | Check TikTok UnionPay verification requirement. |
+| `submitTiktokAdsBusinessCenterUnionpay` | `POST /api/uploadposts/ads/tiktok/business-centers/{bc_id}/unionpay/submit` | Submit TikTok UnionPay verification. |
+| `getTiktokAdsTerms` | `GET /api/uploadposts/ads/tiktok/terms` | TikTok Terms text. |
+| `signTiktokAdsTerms` | `POST /api/uploadposts/ads/tiktok/terms/sign` | Sign TikTok Terms for the ad account. |
+| `getTiktokAdsTermsStatus` | `GET /api/uploadposts/ads/tiktok/terms/status` | Whether the ad account signed TikTok Terms. |
+| `getTiktokAdsUser` | `GET /api/uploadposts/ads/tiktok/user` | TikTok for Business user of the connection. |
+| `listTiktokAdsBlockedWords` | `GET /api/uploadposts/ads/tiktok/blocked-words` | List TikTok blocked words. |
+| `createTiktokAdsBlockedWords` | `POST /api/uploadposts/ads/tiktok/blocked-words` | Add TikTok blocked words. |
+| `updateTiktokAdsBlockedWord` | `PATCH /api/uploadposts/ads/tiktok/blocked-words` | Replace a TikTok blocked word. |
+| `checkTiktokAdsBlockedWords` | `GET /api/uploadposts/ads/tiktok/blocked-words/check` | Check whether words are blocked on TikTok. |
+| `deleteTiktokAdsBlockedWords` | `POST /api/uploadposts/ads/tiktok/blocked-words/delete` | Delete TikTok blocked words. |
+| `createTiktokAdsBlockedWordExport` | `POST /api/uploadposts/ads/tiktok/blocked-words/exports` | Export TikTok blocked words. |
+| `getTiktokAdsBlockedWordExport` | `GET /api/uploadposts/ads/tiktok/blocked-words/exports/{task_id}` | Status of a TikTok blocked word export. |
+| `downloadTiktokAdsBlockedWordExport` | `GET /api/uploadposts/ads/tiktok/blocked-words/exports/{task_id}/download` | Download exported TikTok blocked words. |
+| `listTiktokAdsAdComments` | `GET /api/uploadposts/ads/tiktok/comments` | List comments on TikTok ads. |
+| `deleteTiktokAdsAdComment` | `POST /api/uploadposts/ads/tiktok/comments/delete` | Delete a comment on a TikTok ad. |
+| `createTiktokAdsAdCommentExport` | `POST /api/uploadposts/ads/tiktok/comments/exports` | Export comments on TikTok ads. |
+| `getTiktokAdsAdCommentExport` | `GET /api/uploadposts/ads/tiktok/comments/exports/{task_id}` | Status of a TikTok comment export. |
+| `downloadTiktokAdsAdCommentExport` | `GET /api/uploadposts/ads/tiktok/comments/exports/{task_id}/download` | Download exported TikTok ad comments. |
+| `listTiktokAdsRelatedAdComments` | `GET /api/uploadposts/ads/tiktok/comments/related` | Related comments of a TikTok ad comment. |
+| `replyTiktokAdsToAdComment` | `POST /api/uploadposts/ads/tiktok/comments/reply` | Reply to a comment on a TikTok ad. |
+| `updateTiktokAdsAdCommentStatus` | `POST /api/uploadposts/ads/tiktok/comments/status` | Hide or show comments on TikTok ads. |
+| `listTiktokAdsLeadFormLibraries` | `GET /api/uploadposts/ads/tiktok/lead-forms/libraries` | List TikTok lead form libraries. |
+| `transferTiktokAdsLeadsToBusinessCenter` | `POST /api/uploadposts/ads/tiktok/lead-forms/libraries/transfer` | Migrate the leads of a TikTok ad account to a Business Center. |
+| `getTiktokAdsLeadFormFields` | `GET /api/uploadposts/ads/tiktok/lead-forms/{page_id}/fields` | Fields of a TikTok Instant Form. |
+| `getTiktokAdsLead` | `GET /api/uploadposts/ads/tiktok/leads` | Get a TikTok Instant Form or direct message lead. |
+| `getTiktokAdsLeadFields` | `GET /api/uploadposts/ads/tiktok/leads/fields` | Fields of TikTok Instant Form or direct message leads. |
+| `createTiktokAdsLeadDownloadTask` | `POST /api/uploadposts/ads/tiktok/leads/tasks` | Create a TikTok lead download task. |
+| `getTiktokAdsLeadDownloadTask` | `GET /api/uploadposts/ads/tiktok/leads/tasks/{task_id}` | Status of a TikTok lead download task. |
+| `downloadTiktokAdsLeads` | `GET /api/uploadposts/ads/tiktok/leads/tasks/{task_id}/download` | Download TikTok leads. |
+| `getTiktokAdsTestLead` | `GET /api/uploadposts/ads/tiktok/leads/test` | Get a TikTok test lead. |
+| `createTiktokAdsTestLead` | `POST /api/uploadposts/ads/tiktok/leads/test` | Create a TikTok test lead. |
+| `deleteTiktokAdsTestLead` | `POST /api/uploadposts/ads/tiktok/leads/test/delete` | Delete a TikTok test lead. |
+| `listTiktokAdsRules` | `GET /api/uploadposts/ads/tiktok/rules` | List TikTok automated rules. |
+| `createTiktokAdsRules` | `POST /api/uploadposts/ads/tiktok/rules` | Create TikTok automated rules. |
+| `updateTiktokAdsRules` | `PATCH /api/uploadposts/ads/tiktok/rules` | Update TikTok automated rules. |
+| `bindTiktokAdsRules` | `POST /api/uploadposts/ads/tiktok/rules/bind` | Bind or unbind objects to TikTok automated rules. |
+| `listTiktokAdsRuleResults` | `GET /api/uploadposts/ads/tiktok/rules/results` | Results of TikTok automated rules. |
+| `getTiktokAdsRuleResult` | `GET /api/uploadposts/ads/tiktok/rules/results/{result_id}` | Details of a TikTok automated rule run. |
+| `updateTiktokAdsRuleStatus` | `POST /api/uploadposts/ads/tiktok/rules/status` | Turn TikTok automated rules on or off, or delete them. |
+| `listTiktokAdsWelcomeMessages` | `GET /api/uploadposts/ads/tiktok/welcome-messages` | List TikTok welcome messages. |
+| `createTiktokAdsWelcomeMessage` | `POST /api/uploadposts/ads/tiktok/welcome-messages` | Create a TikTok welcome message. |
 
 #### Phone Numbers
 

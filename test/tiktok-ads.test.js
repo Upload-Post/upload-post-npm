@@ -45,8 +45,16 @@ describe('TikTok Ads', () => {
       assert.equal(typeof UploadPost.prototype[name], 'function', name);
       assert.ok(!UploadPost.OPENAPI_OPERATIONS[name][2].na, `${name} is marked not generally available`);
     }
+    // The full TikTok Marketing API surface (reports, measurement, Smart+, catalogs,
+    // commerce, creatives, account, engagement, Business Center) is generated too.
     const tiktokAds = Object.entries(UploadPost.OPENAPI_OPERATIONS).filter(([, [, route]]) => route.startsWith('/uploadposts/ads/tiktok'));
-    assert.deepEqual(tiktokAds.map(([name]) => name).sort(), [...METHODS].sort());
+    assert.equal(tiktokAds.length, 410);
+    const names = tiktokAds.map(([name]) => name);
+    for (const name of METHODS) assert.ok(names.includes(name), name);
+    for (const [name, [, , meta]] of tiktokAds) {
+      assert.ok(!meta.na, `${name} is marked not generally available`);
+      assert.match(name, /^[a-z]+Tiktok/, `${name}: verb first, like the rest of the SDK`);
+    }
   });
 
   test('no Spark authorization of the own post: the method, the field and its texts stay out', () => {
@@ -217,5 +225,75 @@ describe('TikTok Ads gateway: any TikTok Marketing API endpoint', () => {
     assert.match(dts, /tiktokAdsApi\(method: 'GET' \| 'POST', endpoint: string, options\?: TiktokAdsApiOptions\)/);
     assert.match(dts, /listTiktokAdsOperations\(options\?/);
     assert.match(dts, /getTiktokAdsCapabilities\(options\?/);
+  });
+});
+
+describe('TikTok Ads full API: typed methods', () => {
+  test('path parameters go in the URL, the rest in the query of a GET', async () => {
+    await client().getTiktokAdsCatalog({ catalogId: '7400000000000000001', bcId: '7300000000000000009', advertiserId: '7300' });
+    assert.equal(sent[0].method, 'get');
+    assert.equal(sent[0].url, `${BASE}/catalogs/7400000000000000001`);
+    assert.deepEqual(sent[0].params, { bc_id: '7300000000000000009', advertiser_id: '7300' });
+    await assert.rejects(() => client().getTiktokAdsCatalog({ bcId: 'b' }), /catalog_id is required/);
+  });
+
+  test('query parameters the API reads as JSON take the list itself', async () => {
+    await client().getTiktokAdsCreativeReport({
+      materialType: 'VIDEO', startDate: '2026-12-01', endDate: '2026-12-07',
+      metricsFields: ['spend', 'impressions'], filtering: { material_ids: ['1'] }, page: 2,
+    });
+    assert.equal(sent[0].url, `${BASE}/reports/creative`);
+    assert.deepEqual(sent[0].params, {
+      material_type: 'VIDEO', start_date: '2026-12-01', end_date: '2026-12-07',
+      metrics_fields: '["spend","impressions"]', filtering: '{"material_ids":["1"]}', page: 2,
+    });
+    assert.match(dts, /metricsFields\?: string \| string\[\];/);
+  });
+
+  test('a create sends TikTok fields untouched in a JSON body', async () => {
+    await client().createTiktokAdsSmartPlusCampaign({
+      advertiserId: '7300', objectiveType: 'WEB_CONVERSIONS', campaignName: 'Sales Q1',
+      budget_mode: 'BUDGET_MODE_DAY', idempotencyKey: 'sp-1',
+    });
+    assert.equal(sent[0].method, 'post');
+    assert.equal(sent[0].url, `${BASE}/smart-plus/campaigns`);
+    assert.deepEqual(body(), {
+      advertiser_id: '7300', objective_type: 'WEB_CONVERSIONS', campaign_name: 'Sales Q1',
+      budget_mode: 'BUDGET_MODE_DAY', idempotency_key: 'sp-1',
+    });
+    assert.match(dts, /createTiktokAdsSmartPlusCampaign\(options: CreateTiktokAdsSmartPlusCampaignOptions\)/);
+  });
+
+  test('a local file is uploaded as multipart', async () => {
+    await client().uploadTiktokAdsFile({ advertiserId: '7300', contentType: 'image', file: Buffer.from('png') });
+    assert.equal(sent[0].method, 'post');
+    assert.equal(sent[0].url, `${BASE}/files`);
+    assert.match(sent[0].data.getHeaders()['content-type'], /multipart\/form-data/);
+    const form = sent[0].data.getBuffer().toString();
+    assert.match(form, /name="content_type"\r\n\r\nimage/);
+    assert.match(form, /name="file"; filename="file"/);
+  });
+
+  test('deletes and money operations carry confirm in the body', async () => {
+    await client().deleteTiktokAdsCatalog({ catalogId: '74', bcId: '73', confirm: true });
+    assert.equal(sent[0].url, `${BASE}/catalogs/74/delete`);
+    assert.deepEqual(body(), { bc_id: '73', confirm: true });
+    await client().transferTiktokAdsBusinessCenterFunds({
+      bcId: '73', advertiserId: '7300', transferType: 'RECHARGE', cashAmount: 10, confirm: true,
+    });
+    assert.equal(sent[1].url, `${BASE}/business-centers/73/transfer`);
+    assert.deepEqual(sent[1].params, { advertiser_id: '7300' });
+    assert.deepEqual(body(1), { transfer_type: 'RECHARGE', cash_amount: 10, confirm: true });
+    assert.match(dts, /interface DeleteTiktokAdsCatalogOptions[^}]*confirm\?: boolean/s);
+  });
+
+  test('operationIds named tiktokAds<Verb>... get verb-first method names', () => {
+    for (const name of ['updateTiktokAdsAccount', 'listTiktokAdsBusinessCenterAssetGroups', 'transferTiktokAdsBusinessCenterFunds',
+      'pauseTiktokAdsSmartPlusCampaign', 'listTiktokAdsGmvMaxCampaigns']) {
+      assert.equal(typeof UploadPost.prototype[name], 'function', name);
+    }
+    for (const name of ['tiktokAdsUpdateAccount', 'tiktokAdsListBcAssetGroups', 'tiktokAdsBusinessCenterTransfer']) {
+      assert.ok(!(name in UploadPost.prototype), name);
+    }
   });
 });
