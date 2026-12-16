@@ -8822,10 +8822,10 @@ export class UploadPost {
   /**
    * Upload a video to the ad account.
    *
-   * TikTok downloads `video_url` into the ad account's asset library and returns `video_id` for POST /uploadposts/ads/tiktok/ads.
+   * Adds a video to the ad account's asset library: by URL (`video_url`, TikTok downloads it), by `file_id`, or as a multipart `video_file`. It returns `video_id` for POST /uploadposts/ads/tiktok/ads.
    *
    * `POST /api/uploadposts/ads/tiktok/creatives/videos`
-   * @param {UploadTiktokVideoCreativeOptions} options
+   * @param {UploadTiktokVideoCreativeOptions} [options]
    * @returns {Promise<Object>}
    */
   async uploadTiktokVideoCreative(options = {}) {
@@ -8848,10 +8848,10 @@ export class UploadPost {
   /**
    * Upload an image to the ad account.
    *
-   * TikTok downloads `image_url` into the ad account's asset library and returns `image_id` for POST /uploadposts/ads/tiktok/ads.
+   * Adds a image to the ad account's asset library: by URL (`image_url`, TikTok downloads it), by `file_id`, or as a multipart `image_file`. It returns `image_id` for POST /uploadposts/ads/tiktok/ads.
    *
    * `POST /api/uploadposts/ads/tiktok/creatives/images`
-   * @param {UploadTiktokImageCreativeOptions} options
+   * @param {UploadTiktokImageCreativeOptions} [options]
    * @returns {Promise<Object>}
    */
   async uploadTiktokImageCreative(options = {}) {
@@ -14710,9 +14710,9 @@ UploadPost.OPENAPI_OPERATIONS = {
   getTiktokAdgroupInsights: ["GET", "/uploadposts/ads/tiktok/adgroups/{adgroup_id}/insights", {"q": ["advertiser_id", "profile_username", "start_date", "end_date", "breakdown"]}],
   getTiktokAdInsights: ["GET", "/uploadposts/ads/tiktok/ads/{ad_id}/insights", {"q": ["advertiser_id", "profile_username", "start_date", "end_date", "breakdown"]}],
   listTiktokAdsVideos: ["GET", "/uploadposts/ads/tiktok/creatives/videos", {"q": ["video_ids", "filtering", "sort_field", "page", "page_size", "advertiser_id", "profile_username"]}],
-  uploadTiktokVideoCreative: ["POST", "/uploadposts/ads/tiktok/creatives/videos", {"b": ["advertiser_id", "profile_username", "video_url", "file_name"]}],
+  uploadTiktokVideoCreative: ["POST", "/uploadposts/ads/tiktok/creatives/videos", {"b": ["advertiser_id", "profile_username", "video_url", "file_name", "file_id", "video_file"], "f": ["video_file"]}],
   listTiktokAdsImages: ["GET", "/uploadposts/ads/tiktok/creatives/images", {"q": ["image_ids", "filtering", "page", "page_size", "advertiser_id", "profile_username"]}],
-  uploadTiktokImageCreative: ["POST", "/uploadposts/ads/tiktok/creatives/images", {"b": ["advertiser_id", "profile_username", "image_url", "file_name"]}],
+  uploadTiktokImageCreative: ["POST", "/uploadposts/ads/tiktok/creatives/images", {"b": ["advertiser_id", "profile_username", "image_url", "file_name", "file_id", "image_file"], "f": ["image_file"]}],
   listTiktokAdsIdentities: ["GET", "/uploadposts/ads/tiktok/identities", {"q": ["advertiser_id", "profile_username", "identity_type", "identity_authorized_bc_id", "page", "page_size"]}],
   createTiktokAdsIdentity: ["POST", "/uploadposts/ads/tiktok/identities", {"q": ["advertiser_id", "profile_username"], "b": ["display_name", "image_uri", "advertiser_id", "profile_username", "idempotency_key"]}],
   listTiktokAdsPixels: ["GET", "/uploadposts/ads/tiktok/pixels", {"q": ["advertiser_id", "profile_username", "pixel_id", "page", "page_size"]}],

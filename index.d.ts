@@ -6600,8 +6600,13 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when an `advertiser_id` (body, query or `X-Ads-Account-Id` header) is also sent. */
     profileUsername?: string;
-    videoUrl: string;
+    /** Public URL TikTok downloads. */
+    videoUrl?: string;
     fileName?: string;
+    /** `file_id` from POST /uploadposts/ads/tiktok/files (for files uploaded in chunks or above the direct upload size). Used when no URL is sent. */
+    fileId?: string;
+    /** The file, up to 100 MB (413 `tiktok_ads_file_too_large` above: use a URL or `file_id`). Its MD5 signature is computed for you. */
+    videoFile?: string | Buffer | NodeJS.ReadableStream;
   }
 
   /** Answer of `uploadTiktokVideoCreative`. */
@@ -6641,8 +6646,13 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). Ignored when an `advertiser_id` (body, query or `X-Ads-Account-Id` header) is also sent. */
     profileUsername?: string;
-    imageUrl: string;
+    /** Public URL TikTok downloads. */
+    imageUrl?: string;
     fileName?: string;
+    /** `file_id` from POST /uploadposts/ads/tiktok/files (for files uploaded in chunks or above the direct upload size). Used when no URL is sent. */
+    fileId?: string;
+    /** The file, up to 100 MB (413 `tiktok_ads_file_too_large` above: use a URL or `file_id`). Its MD5 signature is computed for you. */
+    imageFile?: string | Buffer | NodeJS.ReadableStream;
   }
 
   /** Answer of `uploadTiktokImageCreative`. */
@@ -20672,11 +20682,11 @@ declare module 'upload-post' {
     /**
      * Upload a video to the ad account.
      *
-     * TikTok downloads `video_url` into the ad account's asset library and returns `video_id` for POST /uploadposts/ads/tiktok/ads.
+     * Adds a video to the ad account's asset library: by URL (`video_url`, TikTok downloads it), by `file_id`, or as a multipart `video_file`. It returns `video_id` for POST /uploadposts/ads/tiktok/ads.
      *
      * `POST /api/uploadposts/ads/tiktok/creatives/videos`
      */
-    uploadTiktokVideoCreative(options: UploadTiktokVideoCreativeOptions): Promise<UploadTiktokVideoCreativeResponse>;
+    uploadTiktokVideoCreative(options?: UploadTiktokVideoCreativeOptions): Promise<UploadTiktokVideoCreativeResponse>;
 
     /**
      * List or search library images.
@@ -20690,11 +20700,11 @@ declare module 'upload-post' {
     /**
      * Upload an image to the ad account.
      *
-     * TikTok downloads `image_url` into the ad account's asset library and returns `image_id` for POST /uploadposts/ads/tiktok/ads.
+     * Adds a image to the ad account's asset library: by URL (`image_url`, TikTok downloads it), by `file_id`, or as a multipart `image_file`. It returns `image_id` for POST /uploadposts/ads/tiktok/ads.
      *
      * `POST /api/uploadposts/ads/tiktok/creatives/images`
      */
-    uploadTiktokImageCreative(options: UploadTiktokImageCreativeOptions): Promise<UploadTiktokImageCreativeResponse>;
+    uploadTiktokImageCreative(options?: UploadTiktokImageCreativeOptions): Promise<UploadTiktokImageCreativeResponse>;
 
     /**
      * List TikTok identities of the ad account.
