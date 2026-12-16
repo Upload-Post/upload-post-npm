@@ -297,3 +297,40 @@ describe('TikTok Ads full API: typed methods', () => {
     }
   });
 });
+
+describe('TikTok Ads: answers that are JSON or a file', () => {
+  const answer = (contentType, text) => {
+    axios.defaults.adapter = async (config) => {
+      sent.push(config);
+      return { data: Buffer.from(text), status: 200, statusText: 'OK', headers: { 'content-type': contentType }, config };
+    };
+  };
+
+  test('a task status is JSON, the finished task is the file', async () => {
+    answer('application/json; charset=utf-8', '{"success":true,"data":{"status":"PROCESSING"}}');
+    const status = await client().getTiktokAdsBusinessCenterInvoiceTask({ bcId: '7300', taskId: '9' });
+    assert.equal(sent[0].responseType, 'arraybuffer');
+    assert.deepEqual(status, { success: true, data: { status: 'PROCESSING' } });
+
+    answer('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'PK\u0003\u0004xlsx');
+    const file = await client().getTiktokAdsBusinessCenterInvoiceTask({ bcId: '7300', taskId: '9' });
+    assert.ok(Buffer.isBuffer(file));
+    assert.equal(file.toString('latin1'), 'PK\u0003\u0004xlsx');
+
+    answer('text/csv', 'Budget changes,0\n');
+    assert.equal(await client().downloadTiktokAdsChangeLogTask({ taskId: '5' }), 'Budget changes,0\n');
+  });
+
+  test('the gateway gives the file of a download operation', async () => {
+    answer('application/octet-stream', '\u0000\u0001bytes');
+    const file = await client().tiktokAdsApi('GET', 'report/task/download', { params: { task_id: '1' } });
+    assert.ok(Buffer.isBuffer(file));
+    answer('application/json', '{"success":true,"data":{"list":[]}}');
+    assert.deepEqual(await client().tiktokAdsApi('GET', 'campaign/get'), { success: true, data: { list: [] } });
+  });
+
+  test('the types say these answers may be a file', () => {
+    assert.match(dts, /getTiktokAdsBusinessCenterInvoiceTask\(options: \w+\): Promise<\w+ \| Buffer \| string>/);
+    assert.match(dts, /tiktokAdsApi\([^)]*\): Promise<TiktokAdsApiResponse \| Buffer \| string>/);
+  });
+});

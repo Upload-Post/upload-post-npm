@@ -219,6 +219,8 @@ def operations():
             ok_types = list(resolve(ok).get('content', {}))
             if ok_types and 'application/json' not in ok_types:
                 raw = 'text' if all(t.startswith('text/') for t in ok_types) else 'binary'
+            elif len(ok_types) > 1:
+                raw = 'mixed'  # JSON or a file, told apart by the answer's Content-Type
             ops.append({
                 'id': op['operationId'], 'verb': verb.upper(), 'path': path, 'tag': op.get('tags', ['Other'])[0],
                 'summary': texts.get('summary') or op.get('summary', ''),
@@ -400,6 +402,8 @@ def npm_doc(op, indent):
         lines.append('@returns {Promise<Buffer>} The file')
     elif op['raw'] == 'text':
         lines.append('@returns {Promise<string>} The file')
+    elif op['raw'] == 'mixed':
+        lines.append('@returns {Promise<Object|Buffer|string>} The JSON answer, or the file (a Buffer; a string for a text file)')
     else:
         lines.append('@returns {Promise<Object>}')
     if op['deprecated']:
@@ -461,7 +465,7 @@ def npm_types(ops):
         out.append(f'  /** Options of `{op["js"]}` (`{endpoint(op)}`). Any other API field is sent as well. */\n'
                    f'  export interface {npm_options_type(op)} extends ApiParams {{\n' + ''.join(body) + '  }\n\n')
         schema = resolve(op['ok_schema'] or {})
-        if op['raw'] or not schema:
+        if op['raw'] in ('binary', 'text') or not schema:
             continue
         # An answer that is one of several shapes (oneOf / anyOf) becomes a union
         # of one interface per shape: XResponse = XResponseA | XResponseB...
@@ -507,6 +511,8 @@ def npm_decls(ops):
         doc = re.sub(r'\n {4} \* @returns [^\n]*', '', doc)
         optional = not (op['required'] or op['bearer'])
         ret = 'Buffer' if op['raw'] == 'binary' else 'string' if op['raw'] == 'text' else op.get('_rtype', 'ApiResponse')
+        if op['raw'] == 'mixed':
+            ret += ' | Buffer | string'
         out.append(doc + f'    {op["js"]}(options{"?" if optional else ""}: {npm_options_type(op)}): Promise<{ret}>;\n\n')
     return ''.join(out)
 
@@ -565,7 +571,7 @@ def pip_methods(ops):
         sig = ''.join(f', {n}: {types.get(n, "str")}' for n in positional)
         if op['bearer']:
             sig = ', token: str' + sig
-        ret = 'bytes' if op['raw'] == 'binary' else 'str' if op['raw'] == 'text' else 'Dict'
+        ret = {'binary': 'bytes', 'text': 'str', 'mixed': 'Union[Dict, bytes, str]'}.get(op['raw'], 'Dict')
         doc = [py_text(op['summary'].rstrip('.') + '.')]
         note = availability_note(op)
         if note:
@@ -576,7 +582,9 @@ def pip_methods(ops):
         doc += ['', f'        ``{endpoint(op)}``']
         if op['bearer']:
             doc.append('        Authenticated with the profile JWT (``token``), not the API key.')
-        if op['raw']:
+        if op['raw'] == 'mixed':
+            doc.append('        Returns the JSON answer, or the file as bytes (text for a text file).')
+        elif op['raw']:
             doc.append(f'        Returns the file as {"bytes" if op["raw"] == "binary" else "text"}.')
         args = []
         if op['bearer']:

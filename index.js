@@ -45,6 +45,22 @@ export class UploadPost {
    * Make an API request
    * @private
    */
+  /**
+   * An answer read as bytes that may be JSON or a file: the parsed JSON, the
+   * text of a text file, or the file as a Buffer.
+   */
+  _decodeAnswer(response) {
+    const { data } = response;
+    if (!Buffer.isBuffer(data) && !(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data)) return data;
+    const bytes = Buffer.from(data);
+    const type = String(response.headers?.['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+    if (type === 'application/json' || type.endsWith('+json')) {
+      return bytes.length ? JSON.parse(bytes.toString('utf8')) : {};
+    }
+    if (type.startsWith('text/')) return bytes.toString('utf8');
+    return bytes;
+  }
+
   async _request(endpoint, method = 'GET', data = null, isFormData = false, extraHeaders = {}, requestConfig = {}) {
     const config = {
       method,
@@ -79,6 +95,7 @@ export class UploadPost {
 
     try {
       const response = await axios(config);
+      if (requestConfig.decode) return this._decodeAnswer(response);
       return response.data;
     } catch (error) {
       let data = error.response?.data;
@@ -3078,7 +3095,9 @@ export class UploadPost {
       }
     }
     const config = {};
-    if (meta.raw) config.responseType = meta.raw === 'binary' ? 'arraybuffer' : 'text';
+    if (meta.raw) config.responseType = meta.raw === 'text' ? 'text' : 'arraybuffer';
+    // JSON or a file (a task's status, then its file): told apart by the Content-Type.
+    if (meta.raw === 'mixed') config.decode = true;
     if (method === 'GET') {
       return this._request(endpoint, method, Object.keys(query).length ? query : null, false, headers, config);
     }
@@ -5480,7 +5499,8 @@ export class UploadPost {
    * @param {string} [options.profileUsername] - Use only the ad account linked to this profile
    * @param {boolean} [options.confirm] - Required for deletes, irreversible changes and money operations
    * @param {string} [options.idempotencyKey] - Writes: the same key within 10 minutes answers 409 `duplicate_request` instead of acting twice
-   * @returns {Promise<Object>} `{ success, data, request_id, warnings? }`
+   * @returns {Promise<Object|Buffer|string>} `{ success, data, request_id, warnings? }`; a GET
+   *   download operation that answers a file gives the file (a Buffer; a string for a text file)
    */
   async tiktokAdsApi(method, endpoint, options = {}) {
     const verb = String(method || '').toUpperCase();
@@ -5502,7 +5522,8 @@ export class UploadPost {
         query[key] = value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
       }
       if (confirm !== undefined) query.confirm = confirm;
-      return this._request(url, 'GET', query, false, headers);
+      // TikTok's JSON, or the file of a download operation.
+      return this._request(url, 'GET', query, false, headers, { responseType: 'arraybuffer', decode: true });
     }
 
     const fields = { ...(body || {}), ...own };
@@ -9216,7 +9237,7 @@ export class UploadPost {
    *
    * `GET /api/uploadposts/ads/tiktok/change-log/tasks/{task_id}/download`
    * @param {DownloadTiktokAdsChangeLogTaskOptions} options
-   * @returns {Promise<Object>}
+   * @returns {Promise<Object|Buffer|string>} The JSON answer, or the file (a Buffer; a string for a text file)
    */
   async downloadTiktokAdsChangeLogTask(options = {}) {
     return this._op('downloadTiktokAdsChangeLogTask', options);
@@ -9463,7 +9484,7 @@ export class UploadPost {
    *
    * `GET /api/uploadposts/ads/tiktok/mmm/requests/{mmm_request_id}/download`
    * @param {DownloadTiktokAdsMmmRequestOptions} options
-   * @returns {Promise<Object>}
+   * @returns {Promise<Object|Buffer|string>} The JSON answer, or the file (a Buffer; a string for a text file)
    */
   async downloadTiktokAdsMmmRequest(options = {}) {
     return this._op('downloadTiktokAdsMmmRequest', options);
@@ -9826,7 +9847,7 @@ export class UploadPost {
    * Report of GMV Max (TikTok Shop) campaigns. `total_metrics` only with `enable_total_metrics=true`. Cached for a few minutes per ad account and query.
    *
    * `GET /api/uploadposts/ads/tiktok/reports/gmv-max`
-   * @param {GetTiktokAdsGmvMaxReportOptions} [options]
+   * @param {GetTiktokAdsGmvMaxReportOptions} options
    * @returns {Promise<Object>}
    */
   async getTiktokAdsGmvMaxReport(options = {}) {
@@ -9905,7 +9926,7 @@ export class UploadPost {
    *
    * `GET /api/uploadposts/ads/tiktok/reports/tasks/{task_id}/download`
    * @param {DownloadTiktokAdsReportTaskOptions} options
-   * @returns {Promise<Object>}
+   * @returns {Promise<Object|Buffer|string>} The JSON answer, or the file (a Buffer; a string for a text file)
    */
   async downloadTiktokAdsReportTask(options = {}) {
     return this._op('downloadTiktokAdsReportTask', options);
@@ -12865,11 +12886,11 @@ export class UploadPost {
   /**
    * Invoice download task.
    *
-   * Status of an invoice download task and its `download_url` (`/bc/invoice/task/get/`). The Business Center (`bc_id`, required) must be reachable with this TikTok connection (`403 tiktok_ads_permission_denied` otherwise). TikTok's parameters go unchanged (same names and nesting); the account parameters are checked by Upload-Post. TikTok reference: https://business-api.tiktok.com/portal/docs?id=1754000480307265
+   * Status of an invoice download task and its `download_url` (`/bc/invoice/task/get/`). Once a `BILLING_REPORT` task is done TikTok answers the Excel file itself: it is returned as an attachment (`.xlsx`). The Business Center (`bc_id`, required) must be reachable with this TikTok connection (`403 tiktok_ads_permission_denied` otherwise). TikTok's parameters go unchanged (same names and nesting); the account parameters are checked by Upload-Post. TikTok reference: https://business-api.tiktok.com/portal/docs?id=1754000480307265
    *
    * `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks/{task_id}`
    * @param {GetTiktokAdsBusinessCenterInvoiceTaskOptions} options
-   * @returns {Promise<Object>}
+   * @returns {Promise<Object|Buffer|string>} The JSON answer, or the file (a Buffer; a string for a text file)
    */
   async getTiktokAdsBusinessCenterInvoiceTask(options = {}) {
     return this._op('getTiktokAdsBusinessCenterInvoiceTask', options);
@@ -14740,7 +14761,7 @@ UploadPost.OPENAPI_OPERATIONS = {
   copyTiktokAdsCampaign: ["POST", "/uploadposts/ads/tiktok/campaigns/{campaign_id}/copy", {"q": ["advertiser_id", "profile_username"], "b": ["request_id", "operation_status", "virtual_objective_type", "sales_destination", "campaign_name", "is_advanced_dedicated_campaign", "budget", "rta_id", "po_number", "schedule_type", "schedule_start_time", "schedule_end_time", "deep_copy_mode", "adgroup_list", "advertiser_id", "profile_username", "idempotency_key"]}],
   createTiktokAdsChangeLogTask: ["POST", "/uploadposts/ads/tiktok/change-log/tasks", {"q": ["advertiser_id", "profile_username"], "b": ["start_time", "end_time", "timezone", "module", "object_ids", "object_type", "operation_types", "order_fields", "advertiser_id", "profile_username", "idempotency_key"]}],
   getTiktokAdsChangeLogTask: ["GET", "/uploadposts/ads/tiktok/change-log/tasks/{task_id}", {"q": ["advertiser_id", "profile_username"]}],
-  downloadTiktokAdsChangeLogTask: ["GET", "/uploadposts/ads/tiktok/change-log/tasks/{task_id}/download", {"q": ["advertiser_id", "profile_username", "format"]}],
+  downloadTiktokAdsChangeLogTask: ["GET", "/uploadposts/ads/tiktok/change-log/tasks/{task_id}/download", {"q": ["advertiser_id", "profile_username", "format"], "raw": "mixed"}],
   listTiktokAdsCrmEventSets: ["GET", "/uploadposts/ads/tiktok/crm-event-sets", {"q": ["name", "event_set_ids", "advertiser_id", "profile_username"]}],
   createTiktokAdsCrmEventSet: ["POST", "/uploadposts/ads/tiktok/crm-event-sets", {"b": ["advertiser_id", "profile_username", "name", "idempotency_key"]}],
   listTiktokAdsCustomConversions: ["GET", "/uploadposts/ads/tiktok/custom-conversions", {"q": ["event_source_type", "event_source_id", "search_keyword", "sort_field", "sort_type", "page", "page_size", "advertiser_id", "profile_username"]}],
@@ -14759,7 +14780,7 @@ UploadPost.OPENAPI_OPERATIONS = {
   listTiktokAdsMmmRequests: ["GET", "/uploadposts/ads/tiktok/mmm/requests", {"q": ["advertiser_id", "profile_username", "from_date", "end_date"]}],
   createTiktokAdsMmmRequest: ["POST", "/uploadposts/ads/tiktok/mmm/requests", {"q": ["advertiser_id", "profile_username"], "b": ["request_info", "email", "advertiser_ids", "advertiser_id", "profile_username", "idempotency_key"]}],
   getTiktokAdsMmmRequest: ["GET", "/uploadposts/ads/tiktok/mmm/requests/{mmm_request_id}", {"q": ["advertiser_id", "profile_username"]}],
-  downloadTiktokAdsMmmRequest: ["GET", "/uploadposts/ads/tiktok/mmm/requests/{mmm_request_id}/download", {"q": ["advertiser_id", "profile_username", "stream"]}],
+  downloadTiktokAdsMmmRequest: ["GET", "/uploadposts/ads/tiktok/mmm/requests/{mmm_request_id}/download", {"q": ["advertiser_id", "profile_username", "stream"], "raw": "mixed"}],
   listTiktokAdsNegativeKeywords: ["GET", "/uploadposts/ads/tiktok/negative-keywords", {"q": ["advertiser_id", "profile_username", "object_type", "object_id", "page", "page_size"]}],
   addTiktokAdsNegativeKeywords: ["POST", "/uploadposts/ads/tiktok/negative-keywords", {"q": ["advertiser_id", "profile_username"], "b": ["object_type", "object_ids", "replace", "keywords", "advertiser_id", "profile_username", "idempotency_key"]}],
   updateTiktokAdsNegativeKeyword: ["PATCH", "/uploadposts/ads/tiktok/negative-keywords", {"q": ["advertiser_id", "profile_username"], "b": ["object_type", "object_id", "old_keyword_id", "keyword", "advertiser_id", "profile_username", "idempotency_key"]}],
@@ -14793,7 +14814,7 @@ UploadPost.OPENAPI_OPERATIONS = {
   createTiktokAdsReportTask: ["POST", "/uploadposts/ads/tiktok/reports/tasks", {"q": ["advertiser_id", "profile_username"], "b": ["advertiser_ids", "service_type", "report_type", "data_level", "dimensions", "metrics", "start_date", "end_date", "query_lifetime", "order_field", "order_type", "enable_report_title_translation", "output_format", "file_name", "filtering", "advertiser_id", "profile_username", "idempotency_key"]}],
   getTiktokAdsReportTask: ["GET", "/uploadposts/ads/tiktok/reports/tasks/{task_id}", {"q": ["advertiser_id", "profile_username"]}],
   cancelTiktokAdsReportTask: ["POST", "/uploadposts/ads/tiktok/reports/tasks/{task_id}/cancel", {"q": ["advertiser_id", "profile_username"], "b": ["advertiser_id", "profile_username", "idempotency_key"]}],
-  downloadTiktokAdsReportTask: ["GET", "/uploadposts/ads/tiktok/reports/tasks/{task_id}/download", {"q": ["advertiser_id", "profile_username", "stream"]}],
+  downloadTiktokAdsReportTask: ["GET", "/uploadposts/ads/tiktok/reports/tasks/{task_id}/download", {"q": ["advertiser_id", "profile_username", "stream"], "raw": "mixed"}],
   getTiktokAdsVideoPerformance: ["GET", "/uploadposts/ads/tiktok/reports/video-performance", {"q": ["advertiser_id", "profile_username", "report_type", "metrics_fields", "filtering", "sort_field", "sort_type", "page", "page_size"], "qj": ["metrics_fields", "filtering"]}],
   getTiktokAdsReviews: ["GET", "/uploadposts/ads/tiktok/reviews", {"q": ["advertiser_id", "profile_username", "level", "adgroup_ids", "lang", "ad_ids", "smart_plus_ad_ids", "extra_info_setting", "ad_material_ids"], "qj": ["adgroup_ids", "ad_ids", "smart_plus_ad_ids", "extra_info_setting", "ad_material_ids"]}],
   appealTiktokAdsReview: ["POST", "/uploadposts/ads/tiktok/reviews/appeal", {"q": ["advertiser_id", "profile_username"], "b": ["adgroup_id", "ad_id", "appeal_reason", "attachment_list", "smart_plus_ad_id", "level", "advertiser_id", "profile_username", "idempotency_key"]}],
@@ -15021,7 +15042,7 @@ UploadPost.OPENAPI_OPERATIONS = {
   listTiktokAdsBusinessCenterIndustries: ["GET", "/uploadposts/ads/tiktok/business-centers/{bc_id}/industries", {"q": ["advertiser_id", "profile_username", "lang"]}],
   listTiktokAdsBusinessCenterInvoiceTasks: ["GET", "/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks", {"q": ["advertiser_id", "profile_username", "page", "page_size"]}],
   createTiktokAdsBusinessCenterInvoiceTask: ["POST", "/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks", {"q": ["advertiser_id", "profile_username"], "b": ["download_type", "invoice_id", "filtering", "profile_username"]}],
-  getTiktokAdsBusinessCenterInvoiceTask: ["GET", "/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks/{task_id}", {"q": ["advertiser_id", "profile_username"]}],
+  getTiktokAdsBusinessCenterInvoiceTask: ["GET", "/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks/{task_id}", {"q": ["advertiser_id", "profile_username"], "raw": "mixed"}],
   listTiktokAdsBusinessCenterInvoices: ["GET", "/uploadposts/ads/tiktok/business-centers/{bc_id}/invoices", {"q": ["advertiser_id", "profile_username", "invoice_id", "invoice_title", "invoice_types", "pay_statuses", "start_time", "end_time", "page", "page_size"]}],
   getTiktokAdsBusinessCenterUnpaidAmount: ["GET", "/uploadposts/ads/tiktok/business-centers/{bc_id}/invoices/unpaid", {"q": ["advertiser_id", "profile_username", "invoice_type"]}],
   downloadTiktokAdsBusinessCenterInvoice: ["GET", "/uploadposts/ads/tiktok/business-centers/{bc_id}/invoices/{invoice_id}/download", {"q": ["advertiser_id", "profile_username"], "raw": "binary"}],

@@ -6715,7 +6715,7 @@ declare module 'upload-post' {
   /** Answer of `listTiktokAdsPixels`. */
   export interface ListTiktokAdsPixelsResponse extends ApiResponse {
     success?: boolean;
-    pixels?: ({ pixel_id?: string; pixel_code?: string; name?: string; activity_status?: string; active?: boolean; setup_mode?: string; created_at?: string; script?: string; events?: (Record<string, any>)[]; [key: string]: any })[];
+    pixels?: ({ pixel_id?: string; pixel_code?: string; name?: string; activity_status?: string; active?: boolean; setup_mode?: string; created_at?: string; script?: string; events?: ({ event_id?: string; event_code?: string; name?: string; event_type?: string; optimization_event?: string; [key: string]: any })[]; [key: string]: any })[];
     page_info?: Record<string, any>;
   }
 
@@ -7537,7 +7537,7 @@ declare module 'upload-post' {
 
   /** Options of `getTiktokAdsIdentity` (`GET /api/uploadposts/ads/tiktok/identities/{identity_id}`). Any other API field is sent as well. */
   export interface GetTiktokAdsIdentityOptions extends ApiParams {
-    /** TikTok `identity_id`. */
+    /** TikTok `identity_id`: numeric for CUSTOMIZED_USER, a UUID for TT_USER and BC_AUTH_TT (see GET /uploadposts/ads/tiktok/identities). */
     identityId: string;
     /** Connected TikTok ad account. Without it: the `X-Ads-Account-Id` header, then the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
     advertiserId?: string;
@@ -7557,7 +7557,7 @@ declare module 'upload-post' {
 
   /** Options of `deleteTiktokAdsIdentity` (`POST /api/uploadposts/ads/tiktok/identities/{identity_id}/delete`). Any other API field is sent as well. */
   export interface DeleteTiktokAdsIdentityOptions extends ApiParams {
-    /** TikTok `identity_id`. */
+    /** TikTok `identity_id`: numeric for CUSTOMIZED_USER, a UUID for TT_USER and BC_AUTH_TT (see GET /uploadposts/ads/tiktok/identities). */
     identityId: string;
     /** Connected TikTok ad account. Without it: the `X-Ads-Account-Id` header, then the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
     advertiserId?: string;
@@ -7578,7 +7578,7 @@ declare module 'upload-post' {
 
   /** Options of `listTiktokAdsIdentityLives` (`GET /api/uploadposts/ads/tiktok/identities/{identity_id}/lives`). Any other API field is sent as well. */
   export interface ListTiktokAdsIdentityLivesOptions extends ApiParams {
-    /** TikTok `identity_id`. */
+    /** TikTok `identity_id`: numeric for CUSTOMIZED_USER, a UUID for TT_USER and BC_AUTH_TT (see GET /uploadposts/ads/tiktok/identities). */
     identityId: string;
     /** Connected TikTok ad account. Without it: the `X-Ads-Account-Id` header, then the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
     advertiserId?: string;
@@ -7648,7 +7648,7 @@ declare module 'upload-post' {
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
     /** Details of the data request. */
-    requestInfo: Record<string, any>;
+    requestInfo: { targets: ({ advertiser_id: string; campaign_ids?: string[]; brand?: string; sub_brand?: string; [key: string]: any })[]; from_date: string; to_date: string; country_code?: string[]; [key: string]: any };
     /** The email address to receive the notification when the data is ready for download. */
     email?: string;
     /** Default: the chosen ad account. */
@@ -8361,8 +8361,8 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
-    /** A list of TikTok Shop IDs. Max size: 1. To obtain TikTok Shops that are available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. JSON-encoded (string[]). */
-    storeIds?: string | string[];
+    /** Required by TikTok. A list of TikTok Shop IDs. Max size: 1. To obtain TikTok Shops that are available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. */
+    storeIds: string | string[];
     /** Query start date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Example: `2025-01-01`. */
     startDate?: string;
     /** Query end date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Example: `2025-02-01`. */
@@ -8371,8 +8371,8 @@ declare module 'upload-post' {
     metrics?: string | string[];
     /** Whether to enable the total added-up data for your requested metrics. When `enable_total_metrics` is enabled, we will provide the aggregate data for all pages as you query different pages. */
     enableTotalMetrics?: boolean;
-    /** Dimension groupings. Enum values: - `advertiser_id`: Group by advertiser ID. - `campaign_id`: Group by campaign ID. - `stat_time_day`: Group by day. - `stat_time_hour`: Group by hour. - `item_group_id`: Group by SPU ID. */
-    dimensions?: string | string[];
+    /** Required by TikTok. Dimension groupings. Enum values: - `advertiser_id`: Group by advertiser ID. - `campaign_id`: Group by campaign ID. - `stat_time_day`: Group by day. - `stat_time_hour`: Group by hour. */
+    dimensions: string | string[];
     /** Filtering conditions. To learn about the available filters for your desired metrics type, see Metrics in GMV Max Campaign reports. JSON-encoded (object). */
     filtering?: string | Record<string, any>;
     /** Sorting field. Not sorted by default. We recommend using a sorting field to ensure the results are sorted in a logical order. To find the available fields, see Supported sorting fields. */
@@ -8400,7 +8400,7 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
-    /** Dimension grouping conditions. For example, `&#91;"campaign_id", "main_material_id"&#93;` indicates that both `campaign_id` and `main_material_id` are grouped. */
+    /** At least two dimensions (TikTok refuses one alone), for example `["campaign_id", "main_material_id"]`. Dimension grouping conditions. */
     dimensions: string | string[];
     /** Metrics to query. Default value: `&#91;"spend", "impressions"&#93;`. Note that the amount of currency metrics is based on the currency of the ad account (`advertiser_id`). */
     metrics?: string | string[];
@@ -9971,8 +9971,10 @@ declare module 'upload-post' {
     profileUsername?: string;
     customAudienceId: string;
     adgroupIds: string[];
-    actionMode: string;
-    usageMode?: string;
+    /** `Apply` adds the audience to the ad groups; `Disconnect` removes it. */
+    actionMode: "Apply" | "Disconnect" | (string & {});
+    /** Required when `action_mode` is `Apply`: target (`Include`) or exclude the audience. */
+    usageMode?: "Include" | "Exclude" | (string & {});
     /** Optional: a repeated write with the same key within 10 minutes answers `409 duplicate_request`. */
     idempotencyKey?: string;
   }
@@ -10012,9 +10014,12 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
+    /** A valid audience (`is_valid: true` in `GET /audiences`); not together with `locations`. */
     customAudienceId?: string;
-    locations?: (Record<string, any>)[];
-    dimensions: string[];
+    /** Up to 5 objects like `{"country_code": "ES"}`. Pass either `locations` or `custom_audience_id` (a valid audience, `is_valid: true`), not both. */
+    locations?: ({ country_code: string; [key: string]: any })[];
+    /** One dimension per call (lowercase), for example `["gender"]`. */
+    dimensions: ("age" | "gender" | "country" | "top_regions" | "operating_system" | "operating_system_version" | "device_price" | "top_interests" | "bottom_interests" | "engagement" | "ad_interest_categories" | "top_hashtags" | (string & {}))[];
     selectedAudience?: Record<string, any>;
   }
 
@@ -10030,7 +10035,7 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
-    /** TikTok parameter. */
+    /** Audience to compare; it must be valid (`is_valid: true` in `GET /audiences`), else TikTok answers 40002. */
     benchmarkCustomAudienceId: string;
     /** TikTok parameter (string[]), JSON-encoded. */
     comparisonCustomAudienceIds?: string;
@@ -10049,13 +10054,14 @@ declare module 'upload-post' {
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
     customAudienceName: string;
-    audienceType: string;
+    audienceType: "ENGAGEMENT" | "ENGAGEMENT_ORGANIC_VIDEO" | "ENGAGEMENT_LIVE_VIDEO" | "APP" | "PIXEL" | "LEAD_GENERATION" | "BUSINESS_ACCOUNT" | "TIKTOK_SHOP" | "OFFLINE" | (string & {});
     audienceSubType?: string;
     retentionInDays?: number;
     isAutoRefresh?: boolean;
     identityId?: string;
     identityType?: string;
     identityAuthorizedBcId?: string;
+    /** `{"inclusion_rule_set": {"operator": "OR", "rules": [{"event_source_ids": [...], "retention_days": 30, "filter_set": {"operator": "OR", "filters": [{"field": "EVENT", "operator": "EQ", "value": "CLICK"}]}}]}}` plus an op... */
     ruleSpec: Record<string, any>;
     /** Optional: a repeated write with the same key within 10 minutes answers `409 duplicate_request`. */
     idempotencyKey?: string;
@@ -11321,6 +11327,7 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
+    /** Must end in `.html` (TikTok: "Only HTML files are supported."). Default: the uploaded file's name. */
     fileName?: string;
     /** Repeating it within 10 minutes answers `409` (`code`: `duplicate_request`) instead of writing twice. */
     idempotencyKey?: string;
@@ -11787,7 +11794,8 @@ declare module 'upload-post' {
     profileUsername?: string;
     adgroupId: string;
     generatedTextId: string;
-    selectedTitles?: (Record<string, any>)[];
+    /** Texts used in ads: objects `{generated_title, final_title}`; may be empty. */
+    selectedTitles?: ({ generated_title: string; final_title: string; [key: string]: any })[];
   }
 
   /** Answer of `sendTiktokAdsSmartTextFeedback`. */
@@ -11842,8 +11850,8 @@ declare module 'upload-post' {
     countryCode?: string;
     /** TikTok parameter. */
     categoryName?: string;
-    /** TikTok parameter. */
-    dateRange?: string;
+    /** Time window: `1DAY`, `7DAY`, `30DAY` or `120DAY`. */
+    dateRange?: "1DAY" | "7DAY" | "30DAY" | "120DAY" | (string & {});
     /** Connected TikTok ad account. Without it: the `X-Ads-Account-Id` header, then the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
@@ -11865,8 +11873,8 @@ declare module 'upload-post' {
     hashtagIds: string;
     /** TikTok parameter. */
     countryCode?: string;
-    /** TikTok parameter. */
-    dateRange?: string;
+    /** Time window: `1DAY`, `7DAY`, `30DAY` or `120DAY`. */
+    dateRange?: "1DAY" | "7DAY" | "30DAY" | "120DAY" | (string & {});
     /** Connected TikTok ad account. Without it: the `X-Ads-Account-Id` header, then the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
@@ -11887,8 +11895,8 @@ declare module 'upload-post' {
     discoveryType?: string;
     /** TikTok parameter. */
     countryCode: string;
-    /** TikTok parameter. */
-    dateRange: string;
+    /** Time window: `1DAY`, `7DAY`, `30DAY` or `120DAY`. */
+    dateRange: "1DAY" | "7DAY" | "30DAY" | "120DAY" | (string & {});
     /** Connected TikTok ad account. Without it: the `X-Ads-Account-Id` header, then the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
@@ -11949,6 +11957,7 @@ declare module 'upload-post' {
     advertiserId?: string;
     /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
     profileUsername?: string;
+    /** File size in bytes. TikTok's chunked upload takes files of at least 20 MB (20971520 bytes); smaller ones go through `POST /files`. */
     size: number;
     contentType: string;
     name?: string;
@@ -18379,7 +18388,9 @@ declare module 'upload-post' {
      * Call any operation of TikTok's Marketing API (v1.3) with the connected ad
      * account. `endpoint` is TikTok's path without `/open_api/v1.3/` (e.g.
      * `campaign/get`); parameter names, nesting and enums are TikTok's, unchanged.
-     * Answers `{ success, data, request_id, warnings? }` with TikTok's `data` as is.
+     * Answers `{ success, data, request_id, warnings? }` with TikTok's `data` as is;
+     * a GET download operation that answers a file gives the file (a Buffer,
+     * or a string for a text file).
      *
      * Campaigns, ad groups and ads created here are created paused unless you
      * send a status. Deletes and irreversible changes need `confirm: true`.
@@ -18387,7 +18398,7 @@ declare module 'upload-post' {
      * be available for your account (`tiktok_ads_spend_ops_disabled`). Writes are
      * never retried; send `idempotencyKey` to make a retry safe.
      */
-    tiktokAdsApi(method: 'GET' | 'POST', endpoint: string, options?: TiktokAdsApiOptions): Promise<TiktokAdsApiResponse>;
+    tiktokAdsApi(method: 'GET' | 'POST', endpoint: string, options?: TiktokAdsApiOptions): Promise<TiktokAdsApiResponse | Buffer | string>;
 
     /** List the TikTok Marketing API operations `tiktokAdsApi()` accepts (no TikTok call). */
     listTiktokAdsOperations(options?: ListTiktokAdsOperationsOptions): Promise<ListTiktokAdsOperationsResponse>;
@@ -20956,7 +20967,7 @@ declare module 'upload-post' {
      *
      * `GET /api/uploadposts/ads/tiktok/change-log/tasks/{task_id}/download`
      */
-    downloadTiktokAdsChangeLogTask(options: DownloadTiktokAdsChangeLogTaskOptions): Promise<DownloadTiktokAdsChangeLogTaskResponse>;
+    downloadTiktokAdsChangeLogTask(options: DownloadTiktokAdsChangeLogTaskOptions): Promise<DownloadTiktokAdsChangeLogTaskResponse | Buffer | string>;
 
     /**
      * List CRM event sets.
@@ -21127,7 +21138,7 @@ declare module 'upload-post' {
      *
      * `GET /api/uploadposts/ads/tiktok/mmm/requests/{mmm_request_id}/download`
      */
-    downloadTiktokAdsMmmRequest(options: DownloadTiktokAdsMmmRequestOptions): Promise<DownloadTiktokAdsMmmRequestResponse>;
+    downloadTiktokAdsMmmRequest(options: DownloadTiktokAdsMmmRequestOptions): Promise<DownloadTiktokAdsMmmRequestResponse | Buffer | string>;
 
     /**
      * List TikTok Search Ads negative keywords.
@@ -21379,7 +21390,7 @@ declare module 'upload-post' {
      *
      * `GET /api/uploadposts/ads/tiktok/reports/gmv-max`
      */
-    getTiktokAdsGmvMaxReport(options?: GetTiktokAdsGmvMaxReportOptions): Promise<GetTiktokAdsGmvMaxReportResponse>;
+    getTiktokAdsGmvMaxReport(options: GetTiktokAdsGmvMaxReportOptions): Promise<GetTiktokAdsGmvMaxReportResponse>;
 
     /**
      * TikTok Ads Upgraded Smart+ creative overview report.
@@ -21433,7 +21444,7 @@ declare module 'upload-post' {
      *
      * `GET /api/uploadposts/ads/tiktok/reports/tasks/{task_id}/download`
      */
-    downloadTiktokAdsReportTask(options: DownloadTiktokAdsReportTaskOptions): Promise<DownloadTiktokAdsReportTaskResponse>;
+    downloadTiktokAdsReportTask(options: DownloadTiktokAdsReportTaskOptions): Promise<DownloadTiktokAdsReportTaskResponse | Buffer | string>;
 
     /**
      * TikTok Ads in-second video performance.
@@ -23481,11 +23492,11 @@ declare module 'upload-post' {
     /**
      * Invoice download task.
      *
-     * Status of an invoice download task and its `download_url` (`/bc/invoice/task/get/`). The Business Center (`bc_id`, required) must be reachable with this TikTok connection (`403 tiktok_ads_permission_denied` otherwise). TikTok's parameters go unchanged (same names and nesting); the account parameters are checked by Upload-Post. TikTok reference: https://business-api.tiktok.com/portal/docs?id=1754000480307265
+     * Status of an invoice download task and its `download_url` (`/bc/invoice/task/get/`). Once a `BILLING_REPORT` task is done TikTok answers the Excel file itself: it is returned as an attachment (`.xlsx`). The Business Center (`bc_id`, required) must be reachable with this TikTok connection (`403 tiktok_ads_permission_denied` otherwise). TikTok's parameters go unchanged (same names and nesting); the account parameters are checked by Upload-Post. TikTok reference: https://business-api.tiktok.com/portal/docs?id=1754000480307265
      *
      * `GET /api/uploadposts/ads/tiktok/business-centers/{bc_id}/invoice-tasks/{task_id}`
      */
-    getTiktokAdsBusinessCenterInvoiceTask(options: GetTiktokAdsBusinessCenterInvoiceTaskOptions): Promise<GetTiktokAdsBusinessCenterInvoiceTaskResponse>;
+    getTiktokAdsBusinessCenterInvoiceTask(options: GetTiktokAdsBusinessCenterInvoiceTaskOptions): Promise<GetTiktokAdsBusinessCenterInvoiceTaskResponse | Buffer | string>;
 
     /**
      * Business Center invoices.

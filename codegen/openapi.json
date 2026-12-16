@@ -1683,7 +1683,7 @@
                   "scheduled_date": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "ISO-8601 date/time to schedule publishing (e.g., '2025-12-31T23:45:00Z'). Must be in the future (≤365 days). Omit for immediate upload. Cannot be used with `add_to_queue`."
+                    "description": "ISO-8601 date/time to schedule publishing (e.g., '2025-12-31T23:45:00Z'). Must be in the future (\u2264365 days). Omit for immediate upload. Cannot be used with `add_to_queue`."
                   },
                   "timezone": {
                     "type": "string",
@@ -2565,7 +2565,7 @@
                   "scheduled_date": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "ISO-8601 date/time to schedule publishing. Must be in the future (≤365 days). Cannot be used with `add_to_queue`."
+                    "description": "ISO-8601 date/time to schedule publishing. Must be in the future (\u2264365 days). Cannot be used with `add_to_queue`."
                   },
                   "timezone": {
                     "type": "string",
@@ -4694,7 +4694,7 @@
           {
             "name": "page_urn",
             "in": "query",
-            "description": "LinkedIn only. Organization/company page URN or numeric ID to fetch analytics for. LinkedIn analytics are available only for organization/company pages you administer — personal profiles are not supported, because LinkedIn's API does not expose member-level analytics. If omitted, the first administered organization page is used.",
+            "description": "LinkedIn only. Organization/company page URN or numeric ID to fetch analytics for. LinkedIn analytics are available only for organization/company pages you administer \u2014 personal profiles are not supported, because LinkedIn's API does not expose member-level analytics. If omitted, the first administered organization page is used.",
             "schema": {
               "type": "string"
             }
@@ -4730,7 +4730,7 @@
       "get": {
         "operationId": "getCachedPostAnalytics",
         "summary": "Get cached per-post analytics",
-        "description": "Replays per-post metrics that Upload-Post already fetched, instead of calling the social platforms again. Because it never touches the platforms during the request, it is NOT subject to the platform analytics rate limit of 100 requests / 5 minutes that applies to the live /uploadposts/post-analytics endpoints, and it is paginated — built for re-reading a large back catalogue. IMPORTANT: this is a write-through cache filled as a side effect of live reads. A post appears here only after it has been fetched at least once through a live per-post endpoint, and there is no background refresh — captured_at is the last time that post was read live. To refresh a post, call the live endpoint for it.",
+        "description": "Replays per-post metrics that Upload-Post already fetched, instead of calling the social platforms again. Because it never touches the platforms during the request, it is NOT subject to the platform analytics rate limit of 100 requests / 5 minutes that applies to the live /uploadposts/post-analytics endpoints, and it is paginated \u2014 built for re-reading a large back catalogue. IMPORTANT: this is a write-through cache filled as a side effect of live reads. A post appears here only after it has been fetched at least once through a live per-post endpoint, and there is no background refresh \u2014 captured_at is the last time that post was read live. To refresh a post, call the live endpoint for it.",
         "tags": [
           "Platform Integration"
         ],
@@ -4835,7 +4835,7 @@
                     "source": {
                       "type": "string",
                       "example": "snapshot_cache",
-                      "description": "Always 'snapshot_cache' — a marker that these numbers came from the daily snapshot, not a live platform call."
+                      "description": "Always 'snapshot_cache' \u2014 a marker that these numbers came from the daily snapshot, not a live platform call."
                     },
                     "posts": {
                       "type": "array",
@@ -8215,7 +8215,7 @@
       "get": {
         "operationId": "getTiktokTrendingMusic",
         "summary": "Get TikTok trending music",
-        "description": "Trending tracks from TikTok's Commercial Music Library, to soundtrack a TikTok post. Pass the returned `id` as `tiktok_music_id` on an upload — not `commercial_music_id`, which TikTok rejects on public posts.",
+        "description": "Trending tracks from TikTok's Commercial Music Library, to soundtrack a TikTok post. Pass the returned `id` as `tiktok_music_id` on an upload \u2014 not `commercial_music_id`, which TikTok rejects on public posts.",
         "tags": [
           "Platform Integration"
         ],
@@ -8473,7 +8473,7 @@
       "get": {
         "operationId": "getTiktokPublishingSettings",
         "summary": "Get TikTok publishing settings",
-        "description": "What the connected TikTok account is allowed to publish. TikTok narrows the four `privacy_level` values per account — a private account has no `PUBLIC_TO_EVERYONE` — and asking for one the account does not have fails the upload with `error_code: \"tiktok_privacy_unavailable\"`. Read `privacy_level_options` and offer only those. This matters most on photo posts, where TikTok requires a privacy level and Upload-Post defaults to `PUBLIC_TO_EVERYONE`.",
+        "description": "What the connected TikTok account is allowed to publish. TikTok narrows the four `privacy_level` values per account \u2014 a private account has no `PUBLIC_TO_EVERYONE` \u2014 and asking for one the account does not have fails the upload with `error_code: \"tiktok_privacy_unavailable\"`. Read `privacy_level_options` and offer only those. This matters most on photo posts, where TikTok requires a privacy level and Upload-Post defaults to `PUBLIC_TO_EVERYONE`.",
         "tags": [
           "Platform Integration"
         ],
@@ -8551,7 +8551,7 @@
       "get": {
         "operationId": "getAudienceInsights",
         "summary": "Audience insights (any platform)",
-        "description": "Who follows a connected account, when they are online, what they tap on the profile and how it compares to its category. One endpoint per QUESTION with a `platform`, exactly like /uploadposts/comments and /uploadposts/post-analytics — never one URL per network. Only `tiktok` answers today; any other value returns 400 with error_code `platform_not_supported` and a message naming the supported ones. `activity_by_hour` (24 entries, followers online per hour, summed over the window) is the field to build a publishing schedule on. The window is trimmed to what the platform accepts — at most 60 days, always ending before today — so read the `range` that comes back, not the one you sent. Requires the `profile_analytics` capability.",
+        "description": "Who follows a connected account, when they are online, what they tap on the profile and how it compares to its category. One endpoint per QUESTION with a `platform`, exactly like /uploadposts/comments and /uploadposts/post-analytics \u2014 never one URL per network. Only `tiktok` answers today; any other value returns 400 with error_code `platform_not_supported` and a message naming the supported ones. `activity_by_hour` (24 entries, followers online per hour, summed over the window) is the field to build a publishing schedule on. The window is trimmed to what the platform accepts \u2014 at most 60 days, always ending before today \u2014 so read the `range` that comes back, not the one you sent. Requires the `profile_analytics` capability.",
         "tags": [
           "Platform Integration"
         ],
@@ -8778,7 +8778,7 @@
                     },
                     "profile_actions": {
                       "type": "object",
-                      "description": "Totals over the window for the profile's tappable elements. null means the platform reported nothing for this account — which is NOT the same fact as 0.",
+                      "description": "Totals over the window for the profile's tappable elements. null means the platform reported nothing for this account \u2014 which is NOT the same fact as 0.",
                       "properties": {
                         "bio_link_clicks": {
                           "type": "integer",
@@ -9426,7 +9426,7 @@
                           "view_count": {
                             "type": "integer",
                             "format": "int64",
-                            "description": "Lifetime views of content carrying the tag. Reaches 12 digits — parse as a 64-bit integer.",
+                            "description": "Lifetime views of content carrying the tag. Reaches 12 digits \u2014 parse as a 64-bit integer.",
                             "example": 128970043215
                           }
                         }
@@ -10249,7 +10249,7 @@
       "post": {
         "operationId": "createFfmpegJob",
         "summary": "Create FFmpeg job",
-        "description": "Submit a media processing job using an FFmpeg command template. Supports single or multiple input files via multipart upload or JSON with URLs. Jobs are asynchronous — poll the status endpoint until finished.",
+        "description": "Submit a media processing job using an FFmpeg command template. Supports single or multiple input files via multipart upload or JSON with URLs. Jobs are asynchronous \u2014 poll the status endpoint until finished.",
         "tags": [
           "FFmpeg Editor"
         ],
@@ -10906,7 +10906,7 @@
       "get": {
         "operationId": "getPostComments",
         "summary": "List post comments (multi-platform)",
-        "description": "List comments on one of your posts. Supported platforms: Instagram, Facebook, YouTube (account must be connected with the youtube.force-ssl scope), LinkedIn (organization posts) and TikTok. For YouTube, post_id is the video ID; for LinkedIn, post_id is the post URN (e.g. urn:li:ugcPost:123); for TikTok, post_id is the video id. Instagram comments are returned newest-first per Meta Graph API v3.2+. Pass comment_id to get the replies under one comment instead of the post's top-level comments (TikTok, Threads, YouTube, Instagram, Facebook and LinkedIn company Pages). TikTok requires the `comments` capability — TikTok grants comment permission only at the moment the account is connected, so an account connected earlier must be reconnected from Manage Users or the call answers 400 with error_code `tiktok_reconnect_required`. On TikTok, post_url accepts a tiktok.com/@user/video/<id> URL. Successful responses are cached for 60 seconds per account and query string; any comment write made through Upload-Post by the same account clears that cache. On X the mentions page behind the listing is also kept for 120 seconds per X account. Bluesky: without depth, parent_height or comment_id the listing is unchanged (same fields as before). With any of them it returns the thread view in one call (no pagination, limit caps top-level replies): depth nests replies in `replies`, parent_height returns the posts above in `parents`, comment_id (a reply's at:// URI) returns the replies to that reply; post_id/post_url/comment_id then also accept a bsky.app link, each comment adds parent_id, quote_count and hidden (hidden by the author with thread controls) and the response adds hidden_replies. Both need the Bluesky account connected. Instagram `like_count` and `hidden` on each comment and reply: not generally available yet.",
+        "description": "List comments on one of your posts. Supported platforms: Instagram, Facebook, YouTube (account must be connected with the youtube.force-ssl scope), LinkedIn (organization posts) and TikTok. For YouTube, post_id is the video ID; for LinkedIn, post_id is the post URN (e.g. urn:li:ugcPost:123); for TikTok, post_id is the video id. Instagram comments are returned newest-first per Meta Graph API v3.2+. Pass comment_id to get the replies under one comment instead of the post's top-level comments (TikTok, Threads, YouTube, Instagram, Facebook and LinkedIn company Pages). TikTok requires the `comments` capability \u2014 TikTok grants comment permission only at the moment the account is connected, so an account connected earlier must be reconnected from Manage Users or the call answers 400 with error_code `tiktok_reconnect_required`. On TikTok, post_url accepts a tiktok.com/@user/video/<id> URL. Successful responses are cached for 60 seconds per account and query string; any comment write made through Upload-Post by the same account clears that cache. On X the mentions page behind the listing is also kept for 120 seconds per X account. Bluesky: without depth, parent_height or comment_id the listing is unchanged (same fields as before). With any of them it returns the thread view in one call (no pagination, limit caps top-level replies): depth nests replies in `replies`, parent_height returns the posts above in `parents`, comment_id (a reply's at:// URI) returns the replies to that reply; post_id/post_url/comment_id then also accept a bsky.app link, each comment adds parent_id, quote_count and hidden (hidden by the author with thread controls) and the response adds hidden_replies. Both need the Bluesky account connected. Instagram `like_count` and `hidden` on each comment and reply: not generally available yet.",
         "tags": [
           "Instagram Interactions"
         ],
@@ -11127,7 +11127,7 @@
       "post": {
         "operationId": "createComment",
         "summary": "Create a comment or reply (Instagram, Facebook, YouTube, LinkedIn, TikTok, X, Threads, Bluesky)",
-        "description": "Post a comment or reply on Instagram, Facebook, YouTube, LinkedIn, TikTok, X, Threads or Bluesky. Provide exactly one of comment_id (reply to that comment), post_id or post_url (top-level comment). Instagram supports replies (comment_id); a top-level comment on your own post (post_id = numeric media id, or post_url) is not generally available yet: until then comment_id is required. For LinkedIn, post_id is the post URN. LinkedIn also accepts an image with the comment (`image` multipart file or `image_url`, JPG/PNG/GIF up to 10 MB): not generally available yet, until then the image is ignored and the comment goes out as text. On TikTok, post_id (the video id) is always required — adding comment_id on top of it turns the call into a reply — and the connection must report the `comments` capability, i.e. a reconnected account, or the call answers 400 with error_code `tiktok_reconnect_required`. On X, links in message are removed unless the X Links add-on is active (a `warnings` array says so; a message made only of links answers 400 `x_links_not_allowed`), and replies, edits and reposts share a daily cap per X account (20 on the Free plan, 200 on paid plans, per UTC day; 429 `x_daily_write_limit` with a Retry-After header). TikTok image comments (not generally available yet; while off, `image_url` and `image` are ignored and `message` stays required): `image_url` (JSON) or a multipart `image` file, JPG/PNG/WebP up to 5 MB, between 360 x 360 and 1080 x 1920 (or 1920 x 1080) pixels; with an image, `message` is optional. An image TikTok cannot take answers 400 `invalid_image` before anything is posted.",
+        "description": "Post a comment or reply on Instagram, Facebook, YouTube, LinkedIn, TikTok, X, Threads or Bluesky. Provide exactly one of comment_id (reply to that comment), post_id or post_url (top-level comment). Instagram supports replies (comment_id); a top-level comment on your own post (post_id = numeric media id, or post_url) is not generally available yet: until then comment_id is required. For LinkedIn, post_id is the post URN. LinkedIn also accepts an image with the comment (`image` multipart file or `image_url`, JPG/PNG/GIF up to 10 MB): not generally available yet, until then the image is ignored and the comment goes out as text. On TikTok, post_id (the video id) is always required \u2014 adding comment_id on top of it turns the call into a reply \u2014 and the connection must report the `comments` capability, i.e. a reconnected account, or the call answers 400 with error_code `tiktok_reconnect_required`. On X, links in message are removed unless the X Links add-on is active (a `warnings` array says so; a message made only of links answers 400 `x_links_not_allowed`), and replies, edits and reposts share a daily cap per X account (20 on the Free plan, 200 on paid plans, per UTC day; 429 `x_daily_write_limit` with a Retry-After header). TikTok image comments (not generally available yet; while off, `image_url` and `image` are ignored and `message` stays required): `image_url` (JSON) or a multipart `image` file, JPG/PNG/WebP up to 5 MB, between 360 x 360 and 1080 x 1920 (or 1920 x 1080) pixels; with an image, `message` is optional. An image TikTok cannot take answers 400 `invalid_image` before anything is posted.",
         "tags": [
           "Instagram Interactions"
         ],
@@ -11309,7 +11309,7 @@
                   },
                   "post_id": {
                     "type": "string",
-                    "description": "Required for LinkedIn only — the post URN (urn:li:ugcPost:...) the comment belongs to."
+                    "description": "Required for LinkedIn only \u2014 the post URN (urn:li:ugcPost:...) the comment belongs to."
                   }
                 }
               }
@@ -11386,7 +11386,7 @@
                   },
                   "post_id": {
                     "type": "string",
-                    "description": "Required for LinkedIn only — the post URN (urn:li:ugcPost:...) the comment belongs to."
+                    "description": "Required for LinkedIn only \u2014 the post URN (urn:li:ugcPost:...) the comment belongs to."
                   }
                 }
               }
@@ -12278,7 +12278,7 @@
                         }
                       }
                     ],
-                    "description": "Bluesky: a single emoji for react / unreact (default ❤️). WhatsApp: an emoji with message_id, or {\"message_id\", \"emoji\"}; an empty emoji (\"\") removes your reaction."
+                    "description": "Bluesky: a single emoji for react / unreact (default \u2764\ufe0f). WhatsApp: an emoji with message_id, or {\"message_id\", \"emoji\"}; an empty emoji (\"\") removes your reaction."
                   },
                   "business_connection_id": {
                     "type": "string",
@@ -12430,7 +12430,7 @@
                   },
                   "typing": {
                     "type": "boolean",
-                    "description": "WhatsApp, with sender_action=mark_read: also show typing…"
+                    "description": "WhatsApp, with sender_action=mark_read: also show typing\u2026"
                   },
                   "flow": {
                     "type": "object",
@@ -20732,7 +20732,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Comma-separated post URIs (≤25)."
+            "description": "Comma-separated post URIs (\u226425)."
           },
           {
             "name": "sources",
@@ -35036,7 +35036,7 @@
           "Webhooks"
         ],
         "x-availability": "not_generally_available",
-        "description": "**Not generally available yet.** While webhook subscriptions are switched off for your account every route of this group answers `503` with `reason: webhook_subscriptions_disabled`.\n\nAdds a destination that receives the listed events, besides the account webhook. Idempotent: the same url + events + profile_username returns the existing subscription (200, `created: false`) and reactivates it if it was disabled (`reactivated: true`); `name` and `source` are updated when sent. At most 10 active subscriptions per account. Team members (X-Act-As-User) cannot create them.\n\nDeliveries carry the same body as the account webhook for that event and the same signature headers (`X-Upload-Post-Signature: sha256=HMAC(webhook_secret, \"{timestamp}.{raw_body}\")`, `X-Upload-Post-Timestamp`, `X-Upload-Post-Event`, `X-Upload-Post-Delivery`, `X-Upload-Post-Attempt`) plus `X-Upload-Post-Subscription: <id>`. The secret is the account webhook secret (`GET /uploadposts/users/notifications` → `notifications.webhook_secret`; created on the first subscription if missing). The first delivery can take up to about a minute; failed deliveries follow the retry schedule and appear in `GET /uploadposts/webhooks/deliveries?subscription_id=`.",
+        "description": "**Not generally available yet.** While webhook subscriptions are switched off for your account every route of this group answers `503` with `reason: webhook_subscriptions_disabled`.\n\nAdds a destination that receives the listed events, besides the account webhook. Idempotent: the same url + events + profile_username returns the existing subscription (200, `created: false`) and reactivates it if it was disabled (`reactivated: true`); `name` and `source` are updated when sent. At most 10 active subscriptions per account. Team members (X-Act-As-User) cannot create them.\n\nDeliveries carry the same body as the account webhook for that event and the same signature headers (`X-Upload-Post-Signature: sha256=HMAC(webhook_secret, \"{timestamp}.{raw_body}\")`, `X-Upload-Post-Timestamp`, `X-Upload-Post-Event`, `X-Upload-Post-Delivery`, `X-Upload-Post-Attempt`) plus `X-Upload-Post-Subscription: <id>`. The secret is the account webhook secret (`GET /uploadposts/users/notifications` \u2192 `notifications.webhook_secret`; created on the first subscription if missing). The first delivery can take up to about a minute; failed deliveries follow the retry schedule and appear in `GET /uploadposts/webhooks/deliveries?subscription_id=`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -38148,7 +38148,7 @@
                   },
                   "brand_partner": {
                     "type": "string",
-                    "description": "YouTube channel id UC… (24 characters)."
+                    "description": "YouTube channel id UC\u2026 (24 characters)."
                   },
                   "summary": {
                     "type": "string",
@@ -45303,7 +45303,7 @@
                   "categories": [
                     {
                       "name": "categories/gcid:bakery",
-                      "displayName": "Panadería"
+                      "displayName": "Panader\u00eda"
                     }
                   ],
                   "next_page_token": null,
@@ -45809,7 +45809,7 @@
                 "properties": {
                   "query": {
                     "type": "string",
-                    "description": "Free text, e.g. `Panadería Sol, Calle Mayor 3, Madrid` (one of `query` / `location`)."
+                    "description": "Free text, e.g. `Panader\u00eda Sol, Calle Mayor 3, Madrid` (one of `query` / `location`)."
                   },
                   "location": {
                     "type": "object",
@@ -75942,7 +75942,7 @@
       "post": {
         "operationId": "boostTiktokPost",
         "summary": "Promote an existing TikTok post (Spark Ads)",
-        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nCreates a campaign, an ad group and a Spark Ad from an organic post in one call. The post is identified by `identity_id` + `post_id` for a post of a TikTok account linked to the ad account (GET /uploadposts/ads/tiktok/identities and GET /uploadposts/ads/tiktok/spark/posts?identity_id=, no code needed), or by `post_auth_code` (generated by the post owner in the TikTok app: post → Ad settings → Ad authorization, valid 7-365 days). A third way, `post_id` alone for a post of your own TikTok account connected to the profile (Upload-Post generates the code), needs the Spark Ads permission (`biz.spark.auth`) on that TikTok connection, which is not generally available: without it the boost answers 403 `tiktok_spark_scope_missing`. The campaign is created paused and only switched on at the end when `status` is `active`, so a half-built boost never spends; with `pause_all_levels` the ad group and the ad are created paused too. If a later step fails, the error lists in `details.created` what already exists (paused). Goals: `reach` (REACH/CPM), `video_views` (ENGAGED_VIEW/CPV), `traffic` (CLICK/CPC, needs `landing_page_url`), `followers` (ENGAGEMENT/FOLLOWERS). Spend runs on your TikTok ad account.",
+        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nCreates a campaign, an ad group and a Spark Ad from an organic post in one call. The post is identified by `identity_id` + `post_id` for a post of a TikTok account linked to the ad account (GET /uploadposts/ads/tiktok/identities and GET /uploadposts/ads/tiktok/spark/posts?identity_id=, no code needed), or by `post_auth_code` (generated by the post owner in the TikTok app: post \u2192 Ad settings \u2192 Ad authorization, valid 7-365 days). A third way, `post_id` alone for a post of your own TikTok account connected to the profile (Upload-Post generates the code), needs the Spark Ads permission (`biz.spark.auth`) on that TikTok connection, which is not generally available: without it the boost answers 403 `tiktok_spark_scope_missing`. The campaign is created paused and only switched on at the end when `status` is `active`, so a half-built boost never spends; with `pause_all_levels` the ad group and the ad are created paused too. If a later step fails, the error lists in `details.created` what already exists (paused). Goals: `reach` (REACH/CPM), `video_views` (ENGAGED_VIEW/CPV), `traffic` (CLICK/CPC, needs `landing_page_url`), `followers` (ENGAGEMENT/FOLLOWERS). Spend runs on your TikTok ad account.",
         "tags": [
           "TikTok Ads"
         ],
@@ -76019,7 +76019,7 @@
                     "properties": {
                       "amount": {
                         "type": "number",
-                        "description": "In the ad account currency. TikTok enforces its own minimums: an ad group's daily budget must be about 20 EUR or the equivalent in the account currency, set by TikTok (it answered \"Your budget must be €20.00 or more\")."
+                        "description": "In the ad account currency. TikTok enforces its own minimums: an ad group's daily budget must be about 20 EUR or the equivalent in the account currency, set by TikTok (it answered \"Your budget must be \u20ac20.00 or more\")."
                       },
                       "type": {
                         "type": "string",
@@ -79112,7 +79112,7 @@
                     "properties": {
                       "amount": {
                         "type": "number",
-                        "description": "In the ad account currency. TikTok enforces its own minimums: an ad group's daily budget must be about 20 EUR or the equivalent in the account currency, set by TikTok (it answered \"Your budget must be €20.00 or more\")."
+                        "description": "In the ad account currency. TikTok enforces its own minimums: an ad group's daily budget must be about 20 EUR or the equivalent in the account currency, set by TikTok (it answered \"Your budget must be \u20ac20.00 or more\")."
                       },
                       "type": {
                         "type": "string",
@@ -82154,6 +82154,27 @@
                             "type": "array",
                             "items": {
                               "type": "object",
+                              "properties": {
+                                "event_id": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "description": "ID for `PATCH /pixels/{pixel_id}/events` and `POST /pixels/{pixel_id}/events/delete`. `null` for TikTok's built-in events."
+                                },
+                                "event_code": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "event_type": {
+                                  "type": "string"
+                                },
+                                "optimization_event": {
+                                  "type": "string",
+                                  "nullable": true
+                                }
+                              },
                               "additionalProperties": true
                             }
                           }
@@ -83761,7 +83782,7 @@
       "get": {
         "operationId": "getTiktokAdsApi",
         "summary": "TikTok Marketing API v1.3 GET (any operation)",
-        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nCalls the TikTok Marketing API operation `{endpoint}` with the connected ad account: the query string is TikTok's (lists and objects as JSON, e.g. `filtering={{\"campaign_ids\":[\"1\"]}}`). Upload-Post checks the call against TikTok's reference before sending it (operation and method, required parameters, upload size) and adds the ad account: `advertiser_id` / `advertiser_ids` come from the connected account; Business Center operations take your `bc_id`, which must be one this connection reaches. Rules on writes: creations TikTok lets start paused (`campaign/create`, `adgroup/create`, `ad/create` (each creative), Smart+ creates, copy tasks) are sent with `operation_status: DISABLE` unless you send a status; deletions, status updates to `DELETE` and other irreversible operations need `confirm: true`; operations that commit or move money (Business Center transfers and billing groups, Reach & Frequency orders, one-step Spark Ads, split-test promotion, GMV Max campaigns) are not available through Upload-Post. `idempotency_key` (body) makes a repeated write a `409`. Operations that use a TikTok account token (organic TikTok) or act on the whole developer app answer `403 tiktok_ads_operation_out_of_scope`. The answer carries TikTok's `data` untouched.",
+        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nCalls the TikTok Marketing API operation `{endpoint}` with the connected ad account: the query string is TikTok's (lists and objects as JSON, e.g. `filtering={{\"campaign_ids\":[\"1\"]}}`). Upload-Post checks the call against TikTok's reference before sending it (operation and method, required parameters, upload size) and adds the ad account: `advertiser_id` / `advertiser_ids` come from the connected account; Business Center operations take your `bc_id`, which must be one this connection reaches. Rules on writes: creations TikTok lets start paused (`campaign/create`, `adgroup/create`, `ad/create` (each creative), Smart+ creates, copy tasks) are sent with `operation_status: DISABLE` unless you send a status; deletions, status updates to `DELETE` and other irreversible operations need `confirm: true`; operations that commit or move money (Business Center transfers and billing groups, Reach & Frequency orders, one-step Spark Ads, split-test promotion, GMV Max campaigns) are not available through Upload-Post. `idempotency_key` (body) makes a repeated write a `409`. Operations that use a TikTok account token (organic TikTok) or act on the whole developer app answer `403 tiktok_ads_operation_out_of_scope`. The answer carries TikTok's `data` untouched. Operations whose answer is the file itself (export downloads such as `blockedword/task/download`, `bc/invoice/task/get` once the task is done) return that file as an attachment with TikTok's content type (`413 tiktok_ads_file_too_large` above the size cap).",
         "tags": [
           "TikTok Ads"
         ],
@@ -83826,6 +83847,12 @@
                     }
                   },
                   "additionalProperties": true
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -89609,10 +89636,10 @@
             "name": "identity_id",
             "in": "path",
             "required": true,
-            "description": "TikTok `identity_id`.",
+            "description": "TikTok `identity_id`: numeric for CUSTOMIZED_USER, a UUID for TT_USER and BC_AUTH_TT (see GET /uploadposts/ads/tiktok/identities).",
             "schema": {
               "type": "string",
-              "pattern": "^\\d{1,25}$"
+              "pattern": "^[A-Za-z0-9-]{1,64}$"
             }
           },
           {
@@ -89773,10 +89800,10 @@
             "name": "identity_id",
             "in": "path",
             "required": true,
-            "description": "TikTok `identity_id`.",
+            "description": "TikTok `identity_id`: numeric for CUSTOMIZED_USER, a UUID for TT_USER and BC_AUTH_TT (see GET /uploadposts/ads/tiktok/identities).",
             "schema": {
               "type": "string",
-              "pattern": "^\\d{1,25}$"
+              "pattern": "^[A-Za-z0-9-]{1,64}$"
             }
           },
           {
@@ -89964,10 +89991,10 @@
             "name": "identity_id",
             "in": "path",
             "required": true,
-            "description": "TikTok `identity_id`.",
+            "description": "TikTok `identity_id`: numeric for CUSTOMIZED_USER, a UUID for TT_USER and BC_AUTH_TT (see GET /uploadposts/ads/tiktok/identities).",
             "schema": {
               "type": "string",
-              "pattern": "^\\d{1,25}$"
+              "pattern": "^[A-Za-z0-9-]{1,64}$"
             }
           },
           {
@@ -90359,7 +90386,66 @@
                   "request_info": {
                     "type": "object",
                     "additionalProperties": true,
-                    "description": "Details of the data request."
+                    "description": "Details of the data request.",
+                    "required": [
+                      "targets",
+                      "from_date",
+                      "to_date"
+                    ],
+                    "properties": {
+                      "targets": {
+                        "type": "array",
+                        "description": "Ad accounts (and optionally campaigns) to export; each `advertiser_id` must be in `advertiser_ids`.",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "advertiser_id"
+                          ],
+                          "additionalProperties": true,
+                          "properties": {
+                            "advertiser_id": {
+                              "type": "string"
+                            },
+                            "campaign_ids": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "brand": {
+                              "type": "string"
+                            },
+                            "sub_brand": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "from_date": {
+                        "type": "string",
+                        "description": "Start date, `YYYY-MM-DD` (UTC). Not earlier than four years ago."
+                      },
+                      "to_date": {
+                        "type": "string",
+                        "description": "End date, `YYYY-MM-DD` (UTC)."
+                      },
+                      "country_code": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Two-letter country codes; all when omitted."
+                      }
+                    },
+                    "example": {
+                      "targets": [
+                        {
+                          "advertiser_id": "7518373389644742657"
+                        }
+                      ],
+                      "from_date": "2026-12-01",
+                      "to_date": "2026-12-10"
+                    }
                   },
                   "email": {
                     "type": "string",
@@ -95854,7 +95940,7 @@
             "schema": {
               "type": "number"
             },
-            "description": "Current number of pages. Default value: 1, range: ≥ 1"
+            "description": "Current number of pages. Default value: 1, range: \u2265 1"
           },
           {
             "name": "page_size",
@@ -96035,7 +96121,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account’s Creative Library. Max size: 100. To obtain ad material IDs associated with an ad, use /smart_plus/ad/get/. JSON-encoded (string[]).",
+            "description": "A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account\u2019s Creative Library. Max size: 100. To obtain ad material IDs associated with an ad, use /smart_plus/ad/get/. JSON-encoded (string[]).",
             "required": true
           },
           {
@@ -96053,7 +96139,7 @@
             "schema": {
               "type": "number"
             },
-            "description": "Current page number. Default value: 1. Value range: ≥ 1."
+            "description": "Current page number. Default value: 1. Value range: \u2265 1."
           },
           {
             "name": "page_size",
@@ -96217,7 +96303,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "A list of TikTok Shop IDs. Max size: 1. To obtain TikTok Shops that are available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. JSON-encoded (string[])."
+            "description": "Required by TikTok. A list of TikTok Shop IDs. Max size: 1. To obtain TikTok Shops that are available for GMV Max Campaigns, use /gmv_max/store/list/ and confirm that the returned `is_gmv_max_available` is `true`. JSON-encoded (string[]).",
+            "required": true
           },
           {
             "name": "start_date",
@@ -96257,7 +96344,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "Dimension groupings. Enum values: - `advertiser_id`: Group by advertiser ID. - `campaign_id`: Group by campaign ID. - `stat_time_day`: Group by day. - `stat_time_hour`: Group by hour. - `item_group_id`: Group by SPU ID. - `item_id`: Group by post ID. - `room_id`: Group by room ID. - `duration`: Group by duration. JSON-encoded (string[])."
+            "description": "Required by TikTok. Dimension groupings. Enum values: - `advertiser_id`: Group by advertiser ID. - `campaign_id`: Group by campaign ID. - `stat_time_day`: Group by day. - `stat_time_hour`: Group by hour. - `item_group_id`: Group by SPU ID. - `item_id`: Group by post ID. - `room_id`: Group by room ID. - `duration`: Group by duration. JSON-encoded (string[]).",
+            "required": true
           },
           {
             "name": "filtering",
@@ -96289,7 +96377,7 @@
             "schema": {
               "type": "integer"
             },
-            "description": "Current page number. Value range: ≥1. Default value: 1."
+            "description": "Current page number. Value range: \u22651. Default value: 1."
           },
           {
             "name": "page_size",
@@ -96457,7 +96545,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Dimension grouping conditions. For example, `&#91;\"campaign_id\", \"main_material_id\"&#93;` indicates that both `campaign_id` and `main_material_id` are grouped. To learn about available dimensions and supported dimension groupings, see Supported dimensions. JSON-encoded (string[]).",
+            "description": "At least two dimensions (TikTok refuses one alone), for example `[\"campaign_id\", \"main_material_id\"]`. Dimension grouping conditions. For example, `&#91;\"campaign_id\", \"main_material_id\"&#93;` indicates that both `campaign_id` and `main_material_id` are grouped. To learn about available dimensions and supported dimension groupings, see Supported dimensions. JSON-encoded (string[]).",
             "required": true
           },
           {
@@ -96522,7 +96610,7 @@
             "schema": {
               "type": "number"
             },
-            "description": "Current page number. Value range: ≥1. Default value: 1."
+            "description": "Current page number. Value range: \u22651. Default value: 1."
           },
           {
             "name": "page_size",
@@ -96745,7 +96833,7 @@
             "schema": {
               "type": "number"
             },
-            "description": "Current page number. Value range: ≥1. Default value: 1."
+            "description": "Current page number. Value range: \u22651. Default value: 1."
           },
           {
             "name": "page_size",
@@ -97884,7 +97972,7 @@
       "get": {
         "operationId": "getTiktokAdsReviews",
         "summary": "TikTok Ads review info (why an ad was rejected)",
-        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nReview status, rejection reasons and suggestions. One TikTok operation per `level`: `adgroup` → `GET /adgroup/review_info/` (`adgroup_ids`); `ad` → `GET /ad/review_info/` (`ad_ids`); `smart_plus_ad` → `GET /smart_plus/ad/review_info/` (`smart_plus_ad_ids`); `smart_plus_material` → `GET /smart_plus/material/review_info/` (`ad_material_ids`). `review_info`: TikTok's `data`, unchanged. Parameters keep TikTok's names.",
+        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nReview status, rejection reasons and suggestions. One TikTok operation per `level`: `adgroup` \u2192 `GET /adgroup/review_info/` (`adgroup_ids`); `ad` \u2192 `GET /ad/review_info/` (`ad_ids`); `smart_plus_ad` \u2192 `GET /smart_plus/ad/review_info/` (`smart_plus_ad_ids`); `smart_plus_material` \u2192 `GET /smart_plus/material/review_info/` (`ad_material_ids`). `review_info`: TikTok's `data`, unchanged. Parameters keep TikTok's names.",
         "tags": [
           "TikTok Ads"
         ],
@@ -97970,7 +98058,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required with `level=smart_plus_material`. A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account’s Creative Library. Max size: 100. To obtain ad material IDs associated with an ad, use /smart_plus/ad/get/. JSON-encoded (string[]), or comma-separated ids."
+            "description": "Required with `level=smart_plus_material`. A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account\u2019s Creative Library. Max size: 100. To obtain ad material IDs associated with an ad, use /smart_plus/ad/get/. JSON-encoded (string[]), or comma-separated ids."
           }
         ],
         "responses": {
@@ -98089,7 +98177,7 @@
       "post": {
         "operationId": "appealTiktokAdsReview",
         "summary": "Appeal a TikTok Ads review rejection",
-        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nAsks TikTok to review a rejected ad group (`level=adgroup` → `POST /adgroup/appeal/`) or Upgraded Smart+ ad (`level=smart_plus_ad` → `POST /smart_plus/ad/appeal/`) again. Parameters keep TikTok's names.",
+        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nAsks TikTok to review a rejected ad group (`level=adgroup` \u2192 `POST /adgroup/appeal/`) or Upgraded Smart+ ad (`level=smart_plus_ad` \u2192 `POST /smart_plus/ad/appeal/`) again. Parameters keep TikTok's names.",
         "tags": [
           "TikTok Ads"
         ],
@@ -99766,7 +99854,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Current page number. Default value: 1. Value range: ≥ 1.",
+            "description": "Current page number. Default value: 1. Value range: \u2265 1.",
             "schema": {
               "type": "number"
             }
@@ -101346,7 +101434,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Current page number. Value range: ≥ 1. Default value: 1.",
+            "description": "Current page number. Value range: \u2265 1. Default value: 1.",
             "schema": {
               "type": "number"
             }
@@ -101582,7 +101670,7 @@
                       "type": "object",
                       "additionalProperties": true
                     },
-                    "description": "A list of end cards. An end card is an interactive card at the end of your ad to encourage audiences to take action. Size range: 1–10. To learn about the scenarios where you can use this setting, see Use end cards in TikTok Ad Network ads. Note: Using end cards in your ads is currently an allowlist-only feature. To request access, contact your TikTok representative.; Starting February 22,..."
+                    "description": "A list of end cards. An end card is an interactive card at the end of your ad to encourage audiences to take action. Size range: 1\u201310. To learn about the scenarios where you can use this setting, see Use end cards in TikTok Ad Network ads. Note: Using end cards in your ads is currently an allowlist-only feature. To request access, contact your TikTok representative.; Starting February 22,..."
                   },
                   "page_list": {
                     "type": "array",
@@ -102087,7 +102175,7 @@
                       "type": "object",
                       "additionalProperties": true
                     },
-                    "description": "A list of end cards. An end card is an interactive card at the end of your ad to encourage audiences to take action. Size range: 1–10. To learn about the scenarios where you can use this setting, see Use end cards in TikTok Ad Network ads. Note: You can only use this field to update existing end cards in your ads.; Using end cards in your ads is currently an allowlist-only feature. To request..."
+                    "description": "A list of end cards. An end card is an interactive card at the end of your ad to encourage audiences to take action. Size range: 1\u201310. To learn about the scenarios where you can use this setting, see Use end cards in TikTok Ad Network ads. Note: You can only use this field to update existing end cards in your ads.; Using end cards in your ads is currently an allowlist-only feature. To request..."
                   },
                   "page_list": {
                     "type": "array",
@@ -102475,7 +102563,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account’s Creative Library. To obtain ad material IDs associated with an ad, use /smart_plus/ad/get/. Max size: 20. You can operate on the following..."
+                    "description": "A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account\u2019s Creative Library. To obtain ad material IDs associated with an ad, use /smart_plus/ad/get/. Max size: 20. You can operate on the following..."
                   },
                   "operation_status": {
                     "type": "string",
@@ -103107,7 +103195,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Current page number. Default value: 1. Value range: ≥ 1.",
+            "description": "Current page number. Default value: 1. Value range: \u2265 1.",
             "schema": {
               "type": "integer"
             }
@@ -106873,10 +106961,20 @@
                     }
                   },
                   "action_mode": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "Apply",
+                      "Disconnect"
+                    ],
+                    "description": "`Apply` adds the audience to the ad groups; `Disconnect` removes it."
                   },
                   "usage_mode": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "Include",
+                      "Exclude"
+                    ],
+                    "description": "Required when `action_mode` is `Apply`: target (`Include`) or exclude the audience."
                   },
                   "advertiser_id": {
                     "type": "string",
@@ -107234,20 +107332,46 @@
                 "type": "object",
                 "properties": {
                   "custom_audience_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "A valid audience (`is_valid: true` in `GET /audiences`); not together with `locations`."
                   },
                   "locations": {
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "additionalProperties": true
-                    }
+                      "required": [
+                        "country_code"
+                      ],
+                      "additionalProperties": true,
+                      "properties": {
+                        "country_code": {
+                          "type": "string",
+                          "description": "For example `ES`."
+                        }
+                      }
+                    },
+                    "description": "Up to 5 objects like `{\"country_code\": \"ES\"}`. Pass either `locations` or `custom_audience_id` (a valid audience, `is_valid: true`), not both."
                   },
                   "dimensions": {
                     "type": "array",
                     "items": {
-                      "type": "string"
-                    }
+                      "type": "string",
+                      "enum": [
+                        "age",
+                        "gender",
+                        "country",
+                        "top_regions",
+                        "operating_system",
+                        "operating_system_version",
+                        "device_price",
+                        "top_interests",
+                        "bottom_interests",
+                        "engagement",
+                        "ad_interest_categories",
+                        "top_hashtags"
+                      ]
+                    },
+                    "description": "One dimension per call (lowercase), for example `[\"gender\"]`."
                   },
                   "selected_audience": {
                     "type": "object",
@@ -107409,7 +107533,7 @@
             "name": "benchmark_custom_audience_id",
             "in": "query",
             "required": true,
-            "description": "TikTok parameter.",
+            "description": "Audience to compare; it must be valid (`is_valid: true` in `GET /audiences`), else TikTok answers 40002.",
             "schema": {
               "type": "string"
             }
@@ -107571,7 +107695,18 @@
                     "type": "string"
                   },
                   "audience_type": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                      "ENGAGEMENT",
+                      "ENGAGEMENT_ORGANIC_VIDEO",
+                      "ENGAGEMENT_LIVE_VIDEO",
+                      "APP",
+                      "PIXEL",
+                      "LEAD_GENERATION",
+                      "BUSINESS_ACCOUNT",
+                      "TIKTOK_SHOP",
+                      "OFFLINE"
+                    ]
                   },
                   "audience_sub_type": {
                     "type": "string"
@@ -107593,7 +107728,28 @@
                   },
                   "rule_spec": {
                     "type": "object",
-                    "additionalProperties": true
+                    "additionalProperties": true,
+                    "description": "`{\"inclusion_rule_set\": {\"operator\": \"OR\", \"rules\": [{\"event_source_ids\": [...], \"retention_days\": 30, \"filter_set\": {\"operator\": \"OR\", \"filters\": [{\"field\": \"EVENT\", \"operator\": \"EQ\", \"value\": \"CLICK\"}]}}]}}` plus an optional `exclusion_rule_set`. `event_source_ids`: ad group IDs for `ENGAGEMENT` (optional), post IDs for `ENGAGEMENT_ORGANIC_VIDEO`, pixel/app/event set IDs otherwise. `value` comes from TikTok's Filter Value enumeration (e.g. `CLICK` for `ENGAGEMENT`, `PIXEL COMPLETE PAYMENT` for `PIXEL`, `OFFLINE COMPLETE PAYMENT` for `OFFLINE`).",
+                    "example": {
+                      "inclusion_rule_set": {
+                        "operator": "OR",
+                        "rules": [
+                          {
+                            "retention_days": 30,
+                            "filter_set": {
+                              "operator": "OR",
+                              "filters": [
+                                {
+                                  "field": "EVENT",
+                                  "operator": "EQ",
+                                  "value": "CLICK"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
                   },
                   "advertiser_id": {
                     "type": "string",
@@ -118138,7 +118294,8 @@
                     "description": "Use the ad account linked to this profile (404 if it has none linked; never falls back to the default)."
                   },
                   "file_name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Must end in `.html` (TikTok: \"Only HTML files are supported.\"). Default: the uploaded file's name."
                   },
                   "idempotency_key": {
                     "type": "string",
@@ -118165,7 +118322,8 @@
                     "description": "Use the ad account linked to this profile (404 if it has none linked; never falls back to the default)."
                   },
                   "file_name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Must end in `.html` (TikTok: \"Only HTML files are supported.\"). Default: the uploaded file's name."
                   },
                   "idempotency_key": {
                     "type": "string",
@@ -122022,8 +122180,23 @@
                     "type": "array",
                     "items": {
                       "type": "object",
-                      "additionalProperties": true
-                    }
+                      "required": [
+                        "generated_title",
+                        "final_title"
+                      ],
+                      "additionalProperties": true,
+                      "properties": {
+                        "generated_title": {
+                          "type": "string",
+                          "description": "Text from `POST /creatives/smart-text`."
+                        },
+                        "final_title": {
+                          "type": "string",
+                          "description": "Text used in the ad (same as `generated_title` if unchanged)."
+                        }
+                      }
+                    },
+                    "description": "Texts used in ads: objects `{generated_title, final_title}`; may be empty."
                   }
                 },
                 "additionalProperties": true,
@@ -122532,9 +122705,15 @@
             "name": "date_range",
             "in": "query",
             "required": false,
-            "description": "TikTok parameter.",
+            "description": "Time window: `1DAY`, `7DAY`, `30DAY` or `120DAY`.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "1DAY",
+                "7DAY",
+                "30DAY",
+                "120DAY"
+              ]
             }
           },
           {
@@ -122716,9 +122895,15 @@
             "name": "date_range",
             "in": "query",
             "required": false,
-            "description": "TikTok parameter.",
+            "description": "Time window: `1DAY`, `7DAY`, `30DAY` or `120DAY`.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "1DAY",
+                "7DAY",
+                "30DAY",
+                "120DAY"
+              ]
             }
           },
           {
@@ -122897,9 +123082,15 @@
             "name": "date_range",
             "in": "query",
             "required": true,
-            "description": "TikTok parameter.",
+            "description": "Time window: `1DAY`, `7DAY`, `30DAY` or `120DAY`.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "1DAY",
+                "7DAY",
+                "30DAY",
+                "120DAY"
+              ]
             }
           },
           {
@@ -123458,7 +123649,9 @@
                     "description": "Use the ad account linked to this profile (404 if it has none linked; never falls back to the default)."
                   },
                   "size": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 20971520,
+                    "description": "File size in bytes. TikTok's chunked upload takes files of at least 20 MB (20971520 bytes); smaller ones go through `POST /files`."
                   },
                   "content_type": {
                     "type": "string"
@@ -140041,7 +140234,7 @@
       "get": {
         "operationId": "getTiktokAdsBusinessCenterInvoiceTask",
         "summary": "Invoice download task",
-        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nStatus of an invoice download task and its `download_url` (`/bc/invoice/task/get/`). The Business Center (`bc_id`, required) must be reachable with this TikTok connection (`403 tiktok_ads_permission_denied` otherwise). TikTok's parameters go unchanged (same names and nesting); the account parameters are checked by Upload-Post. TikTok reference: https://business-api.tiktok.com/portal/docs?id=1754000480307265",
+        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nStatus of an invoice download task and its `download_url` (`/bc/invoice/task/get/`). Once a `BILLING_REPORT` task is done TikTok answers the Excel file itself: it is returned as an attachment (`.xlsx`). The Business Center (`bc_id`, required) must be reachable with this TikTok connection (`403 tiktok_ads_permission_denied` otherwise). TikTok's parameters go unchanged (same names and nesting); the account parameters are checked by Upload-Post. TikTok reference: https://business-api.tiktok.com/portal/docs?id=1754000480307265",
         "tags": [
           "TikTok Ads"
         ],
@@ -140090,7 +140283,7 @@
         ],
         "responses": {
           "200": {
-            "description": "TikTok's answer.",
+            "description": "TikTok's answer: the task status (JSON) or, once the task is done, the xlsx file.",
             "content": {
               "application/json": {
                 "schema": {
@@ -140106,6 +140299,12 @@
                     }
                   },
                   "additionalProperties": true
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -152404,7 +152603,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Post urn (urn:li:share:… / urn:li:ugcPost:…) or the post_id an upload returned."
+            "description": "Post urn (urn:li:share:\u2026 / urn:li:ugcPost:\u2026) or the post_id an upload returned."
           },
           {
             "name": "comment_id",
@@ -152413,7 +152612,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Numeric comment id or urn:li:comment:(…): the reactions on that comment instead of the post."
+            "description": "Numeric comment id or urn:li:comment:(\u2026): the reactions on that comment instead of the post."
           },
           {
             "name": "reaction_type",
@@ -152631,7 +152830,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Post urn (urn:li:share:… / urn:li:ugcPost:…), required for kind=post and kind=video."
+            "description": "Post urn (urn:li:share:\u2026 / urn:li:ugcPost:\u2026), required for kind=post and kind=video."
           },
           {
             "name": "metrics",
@@ -166184,7 +166383,7 @@
         }
       },
       "BadRequest": {
-        "description": "Bad Request — Missing or invalid parameters.",
+        "description": "Bad Request \u2014 Missing or invalid parameters.",
         "content": {
           "application/json": {
             "schema": {
@@ -166194,7 +166393,7 @@
         }
       },
       "Unauthorized": {
-        "description": "Unauthorized — Invalid or expired token.",
+        "description": "Unauthorized \u2014 Invalid or expired token.",
         "content": {
           "application/json": {
             "schema": {
@@ -166208,7 +166407,7 @@
         }
       },
       "Forbidden": {
-        "description": "Forbidden — Plan restrictions or insufficient permissions.",
+        "description": "Forbidden \u2014 Plan restrictions or insufficient permissions.",
         "content": {
           "application/json": {
             "schema": {
@@ -166218,7 +166417,7 @@
         }
       },
       "NotFound": {
-        "description": "Not Found — Resource does not exist.",
+        "description": "Not Found \u2014 Resource does not exist.",
         "content": {
           "application/json": {
             "schema": {
@@ -166228,7 +166427,7 @@
         }
       },
       "TooManyRequests": {
-        "description": "Too Many Requests — Monthly limit exceeded.",
+        "description": "Too Many Requests \u2014 Monthly limit exceeded.",
         "content": {
           "application/json": {
             "schema": {
@@ -166251,7 +166450,7 @@
         }
       },
       "UploadTooManyRequests": {
-        "description": "Too Many Requests — the monthly upload limit is exceeded, or (uploads with scheduled_date or add_to_queue) the account already has the maximum number of pending scheduled posts for its plan (`error_code: SCHEDULED_POSTS_LIMIT`).",
+        "description": "Too Many Requests \u2014 the monthly upload limit is exceeded, or (uploads with scheduled_date or add_to_queue) the account already has the maximum number of pending scheduled posts for its plan (`error_code: SCHEDULED_POSTS_LIMIT`).",
         "content": {
           "application/json": {
             "schema": {
@@ -166290,7 +166489,7 @@
         }
       },
       "ScheduledPostsLimit": {
-        "description": "Too Many Requests — the account already has the maximum number of pending scheduled posts for its plan. Only posts due more than 15 minutes ahead count. Wait for some to publish or cancel scheduled posts, then try again.",
+        "description": "Too Many Requests \u2014 the account already has the maximum number of pending scheduled posts for its plan. Only posts due more than 15 minutes ahead count. Wait for some to publish or cancel scheduled posts, then try again.",
         "content": {
           "application/json": {
             "schema": {
@@ -169133,7 +169332,7 @@
         },
         "example": {
           "success": false,
-          "message": "ChatGPT Ads rejected the stored API key. Issue a new one in Ads Manager (https://ads.openai.com → Settings → API keys) and reconnect the account."
+          "message": "ChatGPT Ads rejected the stored API key. Issue a new one in Ads Manager (https://ads.openai.com \u2192 Settings \u2192 API keys) and reconnect the account."
         }
       },
       "ChatgptAdsAccount": {
