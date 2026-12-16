@@ -81322,7 +81322,7 @@
       "post": {
         "operationId": "uploadTiktokImageCreative",
         "summary": "Upload an image to the ad account",
-        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nAdds a image to the ad account's asset library: by URL (`image_url`, TikTok downloads it), by `file_id`, or as a multipart `image_file`. It returns `image_id` for POST /uploadposts/ads/tiktok/ads.",
+        "description": "**Not generally available yet.** Off by default: answers `503` with `tiktok_ads_disabled` until the feature is available.\n\nAdds an image to the ad account's asset library: by URL (`image_url`, TikTok downloads it), by `file_id`, or as a multipart `image_file`. It returns `image_id` for POST /uploadposts/ads/tiktok/ads.",
         "tags": [
           "TikTok Ads"
         ],

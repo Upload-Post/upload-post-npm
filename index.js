@@ -8848,7 +8848,7 @@ export class UploadPost {
   /**
    * Upload an image to the ad account.
    *
-   * Adds a image to the ad account's asset library: by URL (`image_url`, TikTok downloads it), by `file_id`, or as a multipart `image_file`. It returns `image_id` for POST /uploadposts/ads/tiktok/ads.
+   * Adds an image to the ad account's asset library: by URL (`image_url`, TikTok downloads it), by `file_id`, or as a multipart `image_file`. It returns `image_id` for POST /uploadposts/ads/tiktok/ads.
    *
    * `POST /api/uploadposts/ads/tiktok/creatives/images`
    * @param {UploadTiktokImageCreativeOptions} [options]
