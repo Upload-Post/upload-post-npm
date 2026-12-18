@@ -345,6 +345,13 @@ const jwt = await client.generateJwt('my-profile', {
     'connect.subtitle': 'Publish everywhere from one place',
   },
 });
+
+// A link reached the wrong person? Mint a new one and kill every earlier link
+// of that profile (without touching its saved settings).
+const fresh = await client.generateJwt('my-profile', {
+  preserveSettings: true,
+  revokePreviousLinks: true,
+});
 ```
 
 ### Get Analytics

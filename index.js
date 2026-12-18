@@ -1855,6 +1855,7 @@ export class UploadPost {
    * @param {('light'|'dark'|'auto'|null)} [options.connectTheme] - Force the connection page theme; `'auto'` (or `null`) follows the visitor's preference again.
    * @param {boolean} [options.clientApproval] - Not generally available yet (post approvals). `true` lets the end client approve or reject the pending posts of this profile from the connect page (`listClientPostApprovals`, `approveClientPostApproval`, `rejectClientPostApproval` with this JWT). Stored on the profile; generate again with `false` to turn it off.
    * @param {boolean} [options.preserveSettings] - `true` mints the link without changing the profile's saved settings (by default every setting not sent here is cleared). `platforms` then applies to this link only. Cannot be combined with the other options, which are stored on the profile (400 `preserve_settings_conflict`). The answer carries `settings_preserved: true`.
+   * @param {boolean} [options.revokePreviousLinks] - `true` invalidates every link generated before for this profile; the one returned by this call keeps working. Use it when a link reached the wrong person or a client should lose access. Can be combined with `preserveSettings`.
    * @returns {Promise<Object>} JWT and connection URL
    */
   async generateJwt(username, options = {}) {
@@ -1872,6 +1873,7 @@ export class UploadPost {
     if (options.connectTheme !== undefined) body.connect_theme = options.connectTheme;
     if (options.clientApproval !== undefined) body.client_approval = options.clientApproval;
     if (options.preserveSettings !== undefined) body.preserve_settings = options.preserveSettings;
+    if (options.revokePreviousLinks !== undefined) body.revoke_previous_links = options.revokePreviousLinks;
     return this._request('/uploadposts/users/generate-jwt', 'POST', body);
   }
 

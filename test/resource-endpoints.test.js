@@ -255,6 +255,13 @@ describe('generateJwt', () => {
     assert.deepEqual(JSON.parse(last().data), { username: 'p', platforms: ['pinterest'], preserve_settings: true });
   });
 
+  test('revokePreviousLinks goes as revoke_previous_links, also with preserveSettings', async () => {
+    await client().generateJwt('p', { preserveSettings: true, revokePreviousLinks: true });
+    assert.deepEqual(JSON.parse(last().data), { username: 'p', preserve_settings: true, revoke_previous_links: true });
+    await client().generateJwt('p', {});
+    assert.ok(!('revoke_previous_links' in JSON.parse(last().data)));
+  });
+
   test('validateJwt is a GET with the token as Bearer', async () => {
     await client().validateJwt('tok');
     assert.equal(last().method, 'get');
