@@ -205,6 +205,62 @@ await client.uploadText({
 });
 ```
 
+### Threads: places, Instagram Story share, reply approvals, geo-gating, search (2.33.0)
+
+New upload fields for Threads (`uploadVideo`, `uploadPhotos` and `uploadText`):
+
+- `threadsLocationId` - tag a place: the numeric id from `searchThreadsLocations()`.
+- `threadsShareToInstagram` / `threadsShareToInstagramDarkMode` - also share the post
+  to the account's Instagram Story; the result carries `crossreshare_to_ig_status`
+  (`SUCCESS` / `FAILED`).
+- `threadsEnableReplyApprovals` - replies wait for your approval: list them with
+  `listThreadsPendingReplies()` and approve or ignore each with `commentAction()`.
+- `threadsAllowlistedCountryCodes` - show the post only in these countries (an array or
+  `'US,CA'`). Only accounts Meta made eligible: check `getThreadsGeoGatingEligibility()`.
+
+```javascript
+// Find a place and tag it, share to the Instagram Story, hold replies for approval
+const { items } = await client.searchThreadsLocations({ user: 'my-profile', q: 'Madrid' });
+const { request_id } = await client.uploadText({
+  user: 'my-profile',
+  title: 'Hello from Madrid',
+  platforms: ['threads'],
+  threadsLocationId: items[0].id,
+  threadsShareToInstagram: true,
+  threadsEnableReplyApprovals: true,
+});
+
+// Approve (or ignore) the replies that wait
+const pending = await client.listThreadsPendingReplies({ user: 'my-profile', postId: '18012345678901234' });
+for (const reply of pending.items) {
+  await client.commentAction({ user: 'my-profile', platform: 'threads', action: 'approve', commentId: reply.id });
+}
+
+// Geo-gating: only eligible accounts
+const { eligible } = await client.getThreadsGeoGatingEligibility({ user: 'my-profile' });
+if (eligible) {
+  await client.uploadText({ user: 'my-profile', title: 'US and Canada only', platforms: ['threads'],
+    threadsAllowlistedCountryCodes: ['US', 'CA'] });
+}
+
+// Mentions, keyword and topic tag search, public profiles
+const mentions = await client.listThreadsMentions({ user: 'my-profile', limit: 25 });
+const found = await client.searchThreadsPosts({ user: 'my-profile', q: 'upload-post', searchType: 'RECENT' });
+const recent = await client.listThreadsRecentSearches({ user: 'my-profile' });
+const { profile } = await client.lookupThreadsProfile({ user: 'my-profile', username: 'threads' });
+const posts = await client.listThreadsProfilePosts({ user: 'my-profile', username: 'threads', limit: 10 });
+
+// Delete a Threads post, or a reply of the account
+await client.unpublishPost({ user: 'my-profile', platform: 'threads', postId: '18012345678901234' });
+await client.deleteComment({ user: 'my-profile', platform: 'threads', commentId: '18023456789012345' });
+```
+
+Lists answer `items`, `next_cursor`, `previous_cursor` and `has_more` (pass `after` /
+`before` for the next page). Keyword search counts against Threads' 2,200 queries per
+user and 24 h, profile lookups against 1,000; Threads allows 100 deletes per account and
+24 h. A Threads account connected before these permissions answers `403`
+`threads_reconnect_required`: reconnect Threads to grant them.
+
 ### Check Upload Status
 
 For async uploads, check the status using the request_id:
@@ -531,6 +587,10 @@ await client.commentAction({
 | `hide` | `unhide` | required |
 | `like` | `unlike` | not sent |
 | `pin` | `unpin` | required |
+
+On Threads, `action: 'approve'` or `'ignore'` answers a pending reply of a post published
+with `threadsEnableReplyApprovals` (see `listThreadsPendingReplies()`); `hide` / `unhide`
+work on any reply.
 
 ### Audience
 
@@ -1903,7 +1963,16 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `listRedditSubreddits` | `GET /api/uploadposts/reddit/subreddits` | Subreddits the Reddit account belongs to. |
 | `getRedditPostTypes` | `GET /api/uploadposts/reddit/post-types` | Post types a subreddit allows. |
 | `listRedditFlairs` | `GET /api/uploadposts/reddit/flairs` | Post flairs of a subreddit. |
+| `searchThreadsLocations` | `GET /api/uploadposts/threads/locations` | Search Threads locations to tag. |
+| `getThreadsLocation` | `GET /api/uploadposts/threads/locations/{location_id}` | Get a Threads location. |
+| `listThreadsMentions` | `GET /api/uploadposts/threads/mentions` | List posts that mention the Threads account. |
+| `searchThreadsPosts` | `GET /api/uploadposts/threads/search` | Search public Threads posts by keyword or topic tag. |
+| `listThreadsRecentSearches` | `GET /api/uploadposts/threads/search/recent` | Recently searched Threads keywords. |
+| `lookupThreadsProfile` | `GET /api/uploadposts/threads/profiles/{username}` | Look up a public Threads profile. |
+| `listThreadsProfilePosts` | `GET /api/uploadposts/threads/profiles/{username}/posts` | List a public Threads profile's posts. |
 | `listThreadsGhostPosts` | `GET /api/uploadposts/threads/ghost-posts` | List the account's Threads ghost posts. |
+| `getThreadsGeoGatingEligibility` | `GET /api/uploadposts/threads/geo-gating` | Whether the Threads account can geo-gate posts. |
+| `listThreadsPendingReplies` | `GET /api/uploadposts/threads/pending-replies` | List pending replies of a Threads post. |
 | `listInstagramStories` | `GET /api/uploadposts/instagram/stories` | Instagram stories live now. |
 | `listInstagramTaggedMedia` | `GET /api/uploadposts/instagram/tagged` | Instagram posts where the account is tagged. |
 
@@ -2829,6 +2898,11 @@ for those options.
 - `threadsLinkAttachment` - Force a link preview (text)
 - `threadsPollOptions` - 2–4 poll options (text)
 - `threadsAutoPublishText` - Skip the second publish call on text
+- `threadsGifId` / `threadsSpoilerMedia` / `threadsTextSpoilers` / `threadsGhostPost` - GIF, spoilers and ghost posts
+- `threadsLocationId` - Tag a place (id from `searchThreadsLocations()`)
+- `threadsShareToInstagram` / `threadsShareToInstagramDarkMode` - Also share to the Instagram Story
+- `threadsEnableReplyApprovals` - Replies wait for approval (`listThreadsPendingReplies()`, `commentAction()` with `approve` / `ignore`)
+- `threadsAllowlistedCountryCodes` - Show the post only in these countries (eligible accounts: `getThreadsGeoGatingEligibility()`)
 
 ### Reddit
 
@@ -3045,6 +3119,7 @@ try {
 `unpublishPost()` cannot delete Instagram posts (Meta only allows it through
 Facebook Login, and Upload-Post connects Instagram with Instagram Login), TikTok
 posts (no delete API) or Reddit posts: they fail with a 400 that says so.
+Threads posts are deleted by their numeric media id (100 deletes per account and 24 h).
 
 Error bodies differ by area of the API (`error_code`, `reason`, `code` or
 `error_type`); the [error code catalogue](https://docs.upload-post.com) lists

@@ -1,7 +1,8 @@
 // The SDK offers only what is switched on in production. Features that are
 // built but off there (codegen/sdk-map.json "excluded", upload-fields NOT_SENT)
 // must not reach the client: customers ask for them and they cannot be turned
-// on for them. The ones switched on on 2026-11-25 are sent here.
+// on for them. The ones switched on on 2026-11-25 (and the Threads permissions
+// Meta approved, on 2026-12-18) are sent here.
 
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,10 +42,9 @@ describe('what is off in production is not in the SDK', () => {
 
   for (const marker of [
     '/ads/meta', 'spark/authorize-post', 'tiktok_spark_scope_missing', 'authorization_days', 'authorizationDays', 'Spark Ads permission', 'instagram_mention_received', 'message_reactions', 'messaging_seen', 'messaging_referral', 'instagram_connection', 'instagram/audio', 'business-discovery',
-    'collaboration-invites', 'threads/locations', 'threads/mentions', 'threads/search', 'threads/profiles',
-    'pending-replies', 'geo-gating', 'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
+    'collaboration-invites', 'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
     'visitor-posts', 'whatsapp/flows', 'participant_ids', 'include_users', 'instagramPaidPartnership',
-    'threadsLocationId', 'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
+    'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
   ]) {
     test(`index.js, index.d.ts and README.md do not mention ${marker}`, () => {
       assert.ok(!shipped.includes(marker), marker);
@@ -171,5 +171,72 @@ describe('switched on in production on 2026-11-25', () => {
   test('readX accepts reposts_of_me', async () => {
     await client().readX({ user: 'u', kind: 'reposts_of_me' });
     assert.match(sent.url, /\/uploadposts\/x\/read\/reposts_of_me$/);
+  });
+});
+
+describe('Threads permissions switched on on 2026-12-18', () => {
+  const ops = {
+    searchThreadsLocations: [{ user: 'u', q: 'Madrid' }, 'get', /\/uploadposts\/threads\/locations$/, { user: 'u', q: 'Madrid' }],
+    getThreadsLocation: [{ user: 'u', locationId: '123' }, 'get', /\/uploadposts\/threads\/locations\/123$/, { user: 'u' }],
+    listThreadsMentions: [{ user: 'u', limit: 10 }, 'get', /\/uploadposts\/threads\/mentions$/, { user: 'u', limit: 10 }],
+    searchThreadsPosts: [{ user: 'u', q: 'cats', searchType: 'RECENT', searchMode: 'TAG' }, 'get', /\/uploadposts\/threads\/search$/,
+      { user: 'u', q: 'cats', search_type: 'RECENT', search_mode: 'TAG' }],
+    listThreadsRecentSearches: [{ user: 'u' }, 'get', /\/uploadposts\/threads\/search\/recent$/, { user: 'u' }],
+    lookupThreadsProfile: [{ user: 'u', username: 'threads' }, 'get', /\/uploadposts\/threads\/profiles\/threads$/, { user: 'u' }],
+    listThreadsProfilePosts: [{ user: 'u', username: 'threads', limit: 5 }, 'get', /\/uploadposts\/threads\/profiles\/threads\/posts$/,
+      { user: 'u', limit: 5 }],
+    getThreadsGeoGatingEligibility: [{ user: 'u' }, 'get', /\/uploadposts\/threads\/geo-gating$/, { user: 'u' }],
+    listThreadsPendingReplies: [{ user: 'u', postId: '1789', approvalStatus: 'pending' }, 'get', /\/uploadposts\/threads\/pending-replies$/,
+      { user: 'u', post_id: '1789', approval_status: 'pending' }],
+  };
+
+  for (const [name, [options, method, url, params]] of Object.entries(ops)) {
+    test(`${name} is generated, available and calls the API`, async () => {
+      assert.ok(!(name in map.excluded), `${name} is still excluded`);
+      assert.equal(typeof UploadPost.prototype[name], 'function', name);
+      assert.ok(!UploadPost.OPENAPI_OPERATIONS[name][2].na, `${name} is marked not generally available`);
+      await client()[name](options);
+      assert.equal(sent.method, method);
+      assert.match(sent.url, url);
+      for (const [key, value] of Object.entries(params)) assert.equal(String(sent.params[key]), String(value), key);
+    });
+  }
+
+  test('upload fields: place, Instagram Story share, reply approvals, geo-gating', async () => {
+    await client().uploadText({
+      ...base, platforms: ['threads'], threadsLocationId: '123', threadsShareToInstagram: true,
+      threadsShareToInstagramDarkMode: true, threadsEnableReplyApprovals: true, threadsAllowlistedCountryCodes: ['US', 'CA'],
+    });
+    const f = formFields();
+    assert.deepEqual(f.threads_location_id, ['123']);
+    assert.deepEqual(f.threads_share_to_instagram, ['true']);
+    assert.deepEqual(f.threads_share_to_instagram_dark_mode, ['true']);
+    assert.deepEqual(f.threads_enable_reply_approvals, ['true']);
+    assert.deepEqual(f.threads_allowlisted_country_codes, ['US,CA']);
+    await client().uploadPhotos(['https://example.com/a.jpg'], {
+      ...base, platforms: ['threads'], threads_location_id: '9', threadsAllowlistedCountryCodes: 'US,MX',
+    });
+    assert.deepEqual(formFields().threads_location_id, ['9']);
+    assert.deepEqual(formFields().threads_allowlisted_country_codes, ['US,MX']);
+    await client().upload('https://example.com/v.mp4', { ...base, platforms: ['threads'], threadsShareToInstagram: false });
+    assert.deepEqual(formFields().threads_share_to_instagram, ['false']);
+  });
+
+  test('a Threads post and a Threads reply can be deleted', async () => {
+    await client().unpublishPost({ user: 'u', platform: 'threads', postId: '1789' });
+    assert.match(sent.url, /\/uploadposts\/posts\/unpublish$/);
+    assert.deepEqual(json(), { platform: 'threads', user: 'u', post_id: '1789' });
+    await client().deleteComment({ user: 'u', platform: 'threads', commentId: '1790' });
+    assert.equal(sent.method, 'delete');
+    assert.match(sent.url, /\/uploadposts\/comments\/delete$/);
+    assert.deepEqual(json(), { platform: 'threads', user: 'u', comment_id: '1790' });
+  });
+
+  test('approve or ignore a pending Threads reply', async () => {
+    for (const action of ['approve', 'ignore']) {
+      await client().commentAction({ user: 'u', platform: 'threads', commentId: '1790', action });
+      assert.match(sent.url, /\/uploadposts\/comments\/action$/);
+      assert.deepEqual(json(), { platform: 'threads', user: 'u', comment_id: '1790', action });
+    }
   });
 });

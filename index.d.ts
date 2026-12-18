@@ -694,6 +694,16 @@ declare module 'upload-post' {
     threadsTextSpoilers?: Array<{ offset: number; length: number }> | string;
     /** Text posts: ghost post, a temporary post of up to 500 characters (only text spoilers can go with it) */
     threadsGhostPost?: boolean;
+    /** Tag a place: a numeric Threads location id from searchThreadsLocations() */
+    threadsLocationId?: string;
+    /** Also share the post to the account's Instagram Story (the result carries `crossreshare_to_ig_status`) */
+    threadsShareToInstagram?: boolean;
+    /** Same as threadsShareToInstagram, with the Story in dark mode */
+    threadsShareToInstagramDarkMode?: boolean;
+    /** Replies wait for your approval: listThreadsPendingReplies(), then commentAction() with approve / ignore */
+    threadsEnableReplyApprovals?: boolean;
+    /** Show the post only in these countries: ISO 3166-1 alpha-2 codes, an array or "US,CA" (eligible accounts only: getThreadsGeoGatingEligibility()) */
+    threadsAllowlistedCountryCodes?: string | string[];
   }
 
   // ==================== Reddit Options ====================
@@ -1491,7 +1501,7 @@ declare module 'upload-post' {
   }
 
   /** What `commentAction` does to a comment. Each action carries its own inverse. */
-  export type CommentActionValue = 'hide' | 'unhide' | 'like' | 'unlike' | 'pin' | 'unpin';
+  export type CommentActionValue = 'hide' | 'unhide' | 'like' | 'unlike' | 'pin' | 'unpin' | 'approve' | 'ignore';
 
   export interface CommentActionResponse {
     success: boolean;
@@ -3080,6 +3090,166 @@ declare module 'upload-post' {
     flairs?: ({ id?: string; text?: string; css_class?: string; text_color?: string; mod_only?: boolean; text_editable?: boolean; background_color?: string; type?: string; [key: string]: any })[];
   }
 
+  /** Options of `searchThreadsLocations` (`GET /api/uploadposts/threads/locations`). Any other API field is sent as well. */
+  export interface SearchThreadsLocationsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Text to search for. */
+    q?: string;
+    /** Latitude (-90..90), with longitude. */
+    latitude?: number;
+    /** Longitude (-180..180), with latitude. */
+    longitude?: number;
+  }
+
+  /** Answer of `searchThreadsLocations`. */
+  export interface SearchThreadsLocationsResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    items?: (Record<string, any>)[];
+    cached?: boolean;
+  }
+
+  /** Options of `getThreadsLocation` (`GET /api/uploadposts/threads/locations/{location_id}`). Any other API field is sent as well. */
+  export interface GetThreadsLocationOptions extends ApiParams {
+    /** Numeric Threads location id. */
+    locationId: string;
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+  }
+
+  /** Answer of `getThreadsLocation`. */
+  export interface GetThreadsLocationResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    location?: Record<string, any>;
+    cached?: boolean;
+  }
+
+  /** Options of `listThreadsMentions` (`GET /api/uploadposts/threads/mentions`). Any other API field is sent as well. */
+  export interface ListThreadsMentionsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Page size, 1-100 (default 25). */
+    limit?: number;
+    /** next_cursor of the previous page. */
+    after?: string;
+    /** previous_cursor of the previous page (not together with after). */
+    before?: string;
+    /** Start: Unix timestamp or YYYY-MM-DD (on or after 1688540400). */
+    since?: string;
+    /** End: Unix timestamp or YYYY-MM-DD, after since and not in the future. */
+    until?: string;
+  }
+
+  /** Answer of `listThreadsMentions`. */
+  export interface ListThreadsMentionsResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    items?: (Record<string, any>)[];
+    next_cursor?: string;
+    previous_cursor?: string;
+    has_more?: boolean;
+    cached?: boolean;
+  }
+
+  /** Options of `searchThreadsPosts` (`GET /api/uploadposts/threads/search`). Any other API field is sent as well. */
+  export interface SearchThreadsPostsOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Keyword(s), or the topic tag with search_mode=TAG. */
+    q: string;
+    /** TOP (default) or RECENT. */
+    searchType?: "TOP" | "RECENT" | (string & {});
+    /** KEYWORD (default) or TAG. */
+    searchMode?: "KEYWORD" | "TAG" | (string & {});
+    /** Only TEXT, IMAGE or VIDEO posts. */
+    mediaType?: "TEXT" | "IMAGE" | "VIDEO" | (string & {});
+    /** Only posts by this exact username (without @). */
+    authorUsername?: string;
+    /** Page size, 1-100 (default 25). */
+    limit?: number;
+    /** next_cursor of the previous page. */
+    after?: string;
+    /** Start: Unix timestamp or YYYY-MM-DD (on or after 1688540400). */
+    since?: string;
+    /** End: Unix timestamp or YYYY-MM-DD, after since and not in the future. */
+    until?: string;
+  }
+
+  /** Answer of `searchThreadsPosts`. */
+  export interface SearchThreadsPostsResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    items?: (Record<string, any>)[];
+    next_cursor?: string;
+    previous_cursor?: string;
+    has_more?: boolean;
+    cached?: boolean;
+  }
+
+  /** Options of `listThreadsRecentSearches` (`GET /api/uploadposts/threads/search/recent`). Any other API field is sent as well. */
+  export interface ListThreadsRecentSearchesOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+  }
+
+  /** Answer of `listThreadsRecentSearches`. */
+  export interface ListThreadsRecentSearchesResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    items?: (Record<string, any>)[];
+    next_cursor?: string;
+    previous_cursor?: string;
+    has_more?: boolean;
+    cached?: boolean;
+  }
+
+  /** Options of `lookupThreadsProfile` (`GET /api/uploadposts/threads/profiles/{username}`). Any other API field is sent as well. */
+  export interface LookupThreadsProfileOptions extends ApiParams {
+    /** Exact Threads username (an @ is stripped). */
+    username: string;
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+  }
+
+  /** Answer of `lookupThreadsProfile`. */
+  export interface LookupThreadsProfileResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    profile?: Record<string, any>;
+    cached?: boolean;
+  }
+
+  /** Options of `listThreadsProfilePosts` (`GET /api/uploadposts/threads/profiles/{username}/posts`). Any other API field is sent as well. */
+  export interface ListThreadsProfilePostsOptions extends ApiParams {
+    /** Exact Threads username (an @ is stripped). */
+    username: string;
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Page size, 1-100 (default 25). */
+    limit?: number;
+    /** next_cursor of the previous page. */
+    after?: string;
+    /** previous_cursor of the previous page (not together with after). */
+    before?: string;
+    /** Start: Unix timestamp or YYYY-MM-DD (on or after 1688540400). */
+    since?: string;
+    /** End: Unix timestamp or YYYY-MM-DD, after since and not in the future. */
+    until?: string;
+  }
+
+  /** Answer of `listThreadsProfilePosts`. */
+  export interface ListThreadsProfilePostsResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    items?: (Record<string, any>)[];
+    next_cursor?: string;
+    previous_cursor?: string;
+    has_more?: boolean;
+    cached?: boolean;
+  }
+
   /** Options of `listThreadsGhostPosts` (`GET /api/uploadposts/threads/ghost-posts`). Any other API field is sent as well. */
   export interface ListThreadsGhostPostsOptions extends ApiParams {
     /** Profile username as configured in Upload-Post. */
@@ -3105,6 +3275,46 @@ declare module 'upload-post' {
     previous_cursor?: string;
     has_more?: boolean;
     cached?: boolean;
+  }
+
+  /** Options of `getThreadsGeoGatingEligibility` (`GET /api/uploadposts/threads/geo-gating`). Any other API field is sent as well. */
+  export interface GetThreadsGeoGatingEligibilityOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+  }
+
+  /** Answer of `getThreadsGeoGatingEligibility`. */
+  export interface GetThreadsGeoGatingEligibilityResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    eligible?: boolean;
+    cached?: boolean;
+  }
+
+  /** Options of `listThreadsPendingReplies` (`GET /api/uploadposts/threads/pending-replies`). Any other API field is sent as well. */
+  export interface ListThreadsPendingRepliesOptions extends ApiParams {
+    /** Profile username as configured in Upload-Post. */
+    user: string;
+    /** Numeric Threads media id of your post. */
+    postId: string;
+    /** pending or ignored (default: both). */
+    approvalStatus?: "pending" | "ignored" | (string & {});
+    /** true (default): newest first. */
+    reverse?: boolean;
+    /** next_cursor of the previous page. */
+    after?: string;
+    /** previous_cursor of the previous page (not together with after). */
+    before?: string;
+  }
+
+  /** Answer of `listThreadsPendingReplies`. */
+  export interface ListThreadsPendingRepliesResponse extends ApiResponse {
+    success?: boolean;
+    platform?: string;
+    items?: ({ id?: string; text?: string; username?: string; permalink?: string; timestamp?: string; media_type?: string; media_url?: string; has_replies?: boolean; root_post?: { id?: string; [key: string]: any }; replied_to?: { id?: string; [key: string]: any }; is_reply?: boolean; hide_status?: string; reply_approval_status?: string; is_verified?: boolean; profile_picture_url?: string; [key: string]: any })[];
+    next_cursor?: string;
+    previous_cursor?: string;
+    has_more?: boolean;
   }
 
   /** Options of `listInstagramStories` (`GET /api/uploadposts/instagram/stories`). Any other API field is sent as well. */
@@ -16822,7 +17032,8 @@ declare module 'upload-post' {
      */
     deleteComment(options: {
       user: string;
-      platform: 'instagram' | 'facebook' | 'youtube' | 'linkedin' | 'tiktok';
+      /** Threads: a reply of the account, by its numeric Threads media id. */
+      platform: 'instagram' | 'facebook' | 'youtube' | 'linkedin' | 'tiktok' | 'threads';
       commentId: string;
       /**
        * Post identifier (the post URN for LinkedIn). Recommended on Facebook:
@@ -16948,7 +17159,10 @@ declare module 'upload-post' {
      */
     unpublishPost(options: {
       user: string;
-      /** Not available for Instagram, TikTok or Reddit (400 with the reason). */
+      /**
+       * Not available for Instagram, TikTok or Reddit (400 with the reason).
+       * Threads: the numeric media id; 100 deletes per account and 24 h.
+       */
       platform: 'facebook' | 'youtube' | 'x' | 'linkedin' | 'threads' | 'pinterest' | 'bluesky' | 'google_business' | 'telegram';
       postId: string;
       /** Telegram: delete every message of the post, not only postId */
@@ -18952,6 +19166,69 @@ declare module 'upload-post' {
     listRedditFlairs(options: ListRedditFlairsOptions): Promise<ListRedditFlairsResponse>;
 
     /**
+     * Search Threads locations to tag.
+     *
+     * GET /location_search (`threads_location_tagging`): id, name, address, city, country, latitude, longitude, postal_code. Send `q`, or `latitude` + `longitude` (or all three). Not paginated. Tag a post with the id in `threads_location_id`.
+     *
+     * `GET /api/uploadposts/threads/locations`
+     */
+    searchThreadsLocations(options: SearchThreadsLocationsOptions): Promise<SearchThreadsLocationsResponse>;
+
+    /**
+     * Get a Threads location.
+     *
+     * GET /{location-id} (`threads_location_tagging`).
+     *
+     * `GET /api/uploadposts/threads/locations/{location_id}`
+     */
+    getThreadsLocation(options: GetThreadsLocationOptions): Promise<GetThreadsLocationResponse>;
+
+    /**
+     * List posts that mention the Threads account.
+     *
+     * GET /{threads-user-id}/mentions (`threads_manage_mentions`): public posts by other profiles that tag the connected account (posts of private profiles are not returned).
+     *
+     * `GET /api/uploadposts/threads/mentions`
+     */
+    listThreadsMentions(options: ListThreadsMentionsOptions): Promise<ListThreadsMentionsResponse>;
+
+    /**
+     * Search public Threads posts by keyword or topic tag.
+     *
+     * GET /keyword_search (`threads_keyword_search`). Threads counts every query that returns results against 2,200 per user and rolling 24 h (all apps together); answers are cached briefly. Sensitive keywords return an empty list.
+     *
+     * `GET /api/uploadposts/threads/search`
+     */
+    searchThreadsPosts(options: SearchThreadsPostsOptions): Promise<SearchThreadsPostsResponse>;
+
+    /**
+     * Recently searched Threads keywords.
+     *
+     * GET /me?fields=recently_searched_keywords (`threads_keyword_search`): `items` of {query, timestamp}.
+     *
+     * `GET /api/uploadposts/threads/search/recent`
+     */
+    listThreadsRecentSearches(options: ListThreadsRecentSearchesOptions): Promise<ListThreadsRecentSearchesResponse>;
+
+    /**
+     * Look up a public Threads profile.
+     *
+     * GET /profile_lookup (`threads_profile_discovery`): username, name, profile_picture_url, biography, follower_count, is_verified and the likes/quotes/replies/reposts/views of the last 7 days. Only public profiles with at least 100 followers; 1,000 lookups per user and rolling 24 h.
+     *
+     * `GET /api/uploadposts/threads/profiles/{username}`
+     */
+    lookupThreadsProfile(options: LookupThreadsProfileOptions): Promise<LookupThreadsProfileResponse>;
+
+    /**
+     * List a public Threads profile's posts.
+     *
+     * GET /profile_posts (`threads_profile_discovery`), same limits as the profile lookup.
+     *
+     * `GET /api/uploadposts/threads/profiles/{username}/posts`
+     */
+    listThreadsProfilePosts(options: ListThreadsProfilePostsOptions): Promise<ListThreadsProfilePostsResponse>;
+
+    /**
      * List the account's Threads ghost posts.
      *
      * GET /{threads-user-id}/ghost_posts (`threads_basic`): ghost_post_status (ACTIVE / ARCHIVED) and ghost_post_expiration_timestamp. Create one with `threads_ghost_post=true` on /upload_text (text only; archived after 24 h).
@@ -18959,6 +19236,24 @@ declare module 'upload-post' {
      * `GET /api/uploadposts/threads/ghost-posts`
      */
     listThreadsGhostPosts(options: ListThreadsGhostPostsOptions): Promise<ListThreadsGhostPostsResponse>;
+
+    /**
+     * Whether the Threads account can geo-gate posts.
+     *
+     * GET /me?fields=is_eligible_for_geo_gating (`threads_basic`). Only eligible accounts can send `threads_allowlisted_country_codes`.
+     *
+     * `GET /api/uploadposts/threads/geo-gating`
+     */
+    getThreadsGeoGatingEligibility(options: GetThreadsGeoGatingEligibilityOptions): Promise<GetThreadsGeoGatingEligibilityResponse>;
+
+    /**
+     * List pending replies of a Threads post.
+     *
+     * GET /{threads-media-id}/pending_replies (`threads_read_replies`) of a post created with `threads_enable_reply_approvals=true`. Approve or ignore each with POST /uploadposts/comments/action (`approve` / `ignore`). Not cached.
+     *
+     * `GET /api/uploadposts/threads/pending-replies`
+     */
+    listThreadsPendingReplies(options: ListThreadsPendingRepliesOptions): Promise<ListThreadsPendingRepliesResponse>;
 
     /**
      * Instagram stories live now.

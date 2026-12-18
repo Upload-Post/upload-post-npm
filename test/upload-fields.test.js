@@ -43,7 +43,6 @@ const STRUCTURAL = new Set(['video', 'photos', 'document', 'platform', 'user', '
 // off in production (the SDK offers nothing that is off there). Move a field
 // out of here when its feature is switched on.
 const UNIFIED_LOGIN = 'Instagram Unified Login: off in production';
-const THREADS_PERMISSIONS = 'Threads: needs permissions not granted yet, off in production';
 const NOT_SENT = {
   instagram_audio_id: UNIFIED_LOGIN,
   instagram_audio_volume: UNIFIED_LOGIN,
@@ -54,11 +53,6 @@ const NOT_SENT = {
   instagram_poll_extended: UNIFIED_LOGIN,
   instagram_comment_prompt: UNIFIED_LOGIN,
   instagram_product_tags: UNIFIED_LOGIN,
-  threads_enable_reply_approvals: THREADS_PERMISSIONS,
-  threads_allowlisted_country_codes: THREADS_PERMISSIONS,
-  threads_location_id: THREADS_PERMISSIONS,
-  threads_share_to_instagram: THREADS_PERMISSIONS,
-  threads_share_to_instagram_dark_mode: THREADS_PERMISSIONS,
   facebook_tags: 'Facebook user tags: not confirmed as switched on in production',
 };
 

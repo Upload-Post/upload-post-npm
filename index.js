@@ -721,9 +721,17 @@ export class UploadPost {
       ['threads_spoiler_media', 'threadsSpoilerMedia'],
       ['threads_text_spoilers', 'threadsTextSpoilers'],
       ['threads_ghost_post', 'threadsGhostPost'],
+      // Location tag, share to the Instagram Story, reply approvals.
+      ['threads_location_id', 'threadsLocationId'],
+      ['threads_share_to_instagram', 'threadsShareToInstagram'],
+      ['threads_share_to_instagram_dark_mode', 'threadsShareToInstagramDarkMode'],
+      ['threads_enable_reply_approvals', 'threadsEnableReplyApprovals'],
     ]) {
       this._appendField(form, field, this._pick(options, key, field));
     }
+    // Geo-gating: the API reads comma-separated country codes ("US,CA").
+    const countries = this._pick(options, 'threadsAllowlistedCountryCodes', 'threads_allowlisted_country_codes');
+    this._appendField(form, 'threads_allowlisted_country_codes', Array.isArray(countries) ? countries.join(',') : countries);
   }
 
   /**
@@ -2234,7 +2242,8 @@ export class UploadPost {
    *
    * @param {Object} options - Delete options
    * @param {string} options.user - Profile username
-   * @param {string} options.platform - Platform (instagram, facebook, youtube, linkedin, tiktok)
+   * @param {string} options.platform - Platform (instagram, facebook, youtube, linkedin, tiktok,
+   *   threads: a reply of the account, by its numeric Threads media id)
    * @param {string} options.commentId - Comment ID to delete
    * @param {string} [options.postId] - Post identifier (the post URN for LinkedIn).
    *   Recommended on Facebook: the post as `{pageId}_{postId}`, as the comment
@@ -2270,7 +2279,9 @@ export class UploadPost {
    * @param {string} options.user - Profile username
    * @param {string} options.platform - Platform (tiktok, facebook, instagram, youtube, threads, bluesky, x)
    * @param {string} options.commentId - Comment to act on
-   * @param {('hide'|'unhide'|'like'|'unlike'|'pin'|'unpin')} options.action - What to do
+   * @param {('hide'|'unhide'|'like'|'unlike'|'pin'|'unpin'|'approve'|'ignore')} options.action - What to do.
+   *   Threads: `hide`/`unhide`, and `approve`/`ignore` for a pending reply of a post
+   *   published with `threadsEnableReplyApprovals` (see listThreadsPendingReplies()).
    * @param {string} [options.postId] - Native post ID. Required for hide/unhide and
    *   pin/unpin; never sent for like/unlike. Facebook: the post as
    *   `{pageId}_{postId}`, as the comment listing returns it, so the API finds
@@ -2950,9 +2961,14 @@ export class UploadPost {
    * Upload-Post connects Instagram with Instagram Login: delete it in the app),
    * TikTok (no delete API) or Reddit; those answer 400 with the reason.
    *
+   * Threads: `postId` is the numeric Threads media id Upload-Post returned. Threads
+   * allows 100 deletes per account and 24 h (`429 threads_rate_limited`); a
+   * connection made before the delete permission answers `403
+   * threads_reconnect_required` (reconnect Threads).
+   *
    * @param {Object} options - Unpublish options
    * @param {string} options.user - Profile username
-   * @param {string} options.platform - Platform (facebook, youtube, x, linkedin, pinterest, bluesky, google_business, telegram)
+   * @param {string} options.platform - Platform (facebook, youtube, x, linkedin, threads, pinterest, bluesky, google_business, telegram)
    * @param {string} options.postId - Native post ID to unpublish
    * @param {boolean} [options.deleteAllMessages] - Telegram: delete every message of the
    *   post (album, caption rest, first comment), not only `postId`
@@ -6395,6 +6411,97 @@ export class UploadPost {
   }
 
   /**
+   * Search Threads locations to tag.
+   *
+   * GET /location_search (`threads_location_tagging`): id, name, address, city, country, latitude, longitude, postal_code. Send `q`, or `latitude` + `longitude` (or all three). Not paginated. Tag a post with the id in `threads_location_id`.
+   *
+   * `GET /api/uploadposts/threads/locations`
+   * @param {SearchThreadsLocationsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async searchThreadsLocations(options = {}) {
+    return this._op('searchThreadsLocations', options);
+  }
+
+  /**
+   * Get a Threads location.
+   *
+   * GET /{location-id} (`threads_location_tagging`).
+   *
+   * `GET /api/uploadposts/threads/locations/{location_id}`
+   * @param {GetThreadsLocationOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getThreadsLocation(options = {}) {
+    return this._op('getThreadsLocation', options);
+  }
+
+  /**
+   * List posts that mention the Threads account.
+   *
+   * GET /{threads-user-id}/mentions (`threads_manage_mentions`): public posts by other profiles that tag the connected account (posts of private profiles are not returned).
+   *
+   * `GET /api/uploadposts/threads/mentions`
+   * @param {ListThreadsMentionsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listThreadsMentions(options = {}) {
+    return this._op('listThreadsMentions', options);
+  }
+
+  /**
+   * Search public Threads posts by keyword or topic tag.
+   *
+   * GET /keyword_search (`threads_keyword_search`). Threads counts every query that returns results against 2,200 per user and rolling 24 h (all apps together); answers are cached briefly. Sensitive keywords return an empty list.
+   *
+   * `GET /api/uploadposts/threads/search`
+   * @param {SearchThreadsPostsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async searchThreadsPosts(options = {}) {
+    return this._op('searchThreadsPosts', options);
+  }
+
+  /**
+   * Recently searched Threads keywords.
+   *
+   * GET /me?fields=recently_searched_keywords (`threads_keyword_search`): `items` of {query, timestamp}.
+   *
+   * `GET /api/uploadposts/threads/search/recent`
+   * @param {ListThreadsRecentSearchesOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listThreadsRecentSearches(options = {}) {
+    return this._op('listThreadsRecentSearches', options);
+  }
+
+  /**
+   * Look up a public Threads profile.
+   *
+   * GET /profile_lookup (`threads_profile_discovery`): username, name, profile_picture_url, biography, follower_count, is_verified and the likes/quotes/replies/reposts/views of the last 7 days. Only public profiles with at least 100 followers; 1,000 lookups per user and rolling 24 h.
+   *
+   * `GET /api/uploadposts/threads/profiles/{username}`
+   * @param {LookupThreadsProfileOptions} options
+   * @returns {Promise<Object>}
+   */
+  async lookupThreadsProfile(options = {}) {
+    return this._op('lookupThreadsProfile', options);
+  }
+
+  /**
+   * List a public Threads profile's posts.
+   *
+   * GET /profile_posts (`threads_profile_discovery`), same limits as the profile lookup.
+   *
+   * `GET /api/uploadposts/threads/profiles/{username}/posts`
+   * @param {ListThreadsProfilePostsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listThreadsProfilePosts(options = {}) {
+    return this._op('listThreadsProfilePosts', options);
+  }
+
+  /**
    * List the account's Threads ghost posts.
    *
    * GET /{threads-user-id}/ghost_posts (`threads_basic`): ghost_post_status (ACTIVE / ARCHIVED) and ghost_post_expiration_timestamp. Create one with `threads_ghost_post=true` on /upload_text (text only; archived after 24 h).
@@ -6405,6 +6512,32 @@ export class UploadPost {
    */
   async listThreadsGhostPosts(options = {}) {
     return this._op('listThreadsGhostPosts', options);
+  }
+
+  /**
+   * Whether the Threads account can geo-gate posts.
+   *
+   * GET /me?fields=is_eligible_for_geo_gating (`threads_basic`). Only eligible accounts can send `threads_allowlisted_country_codes`.
+   *
+   * `GET /api/uploadposts/threads/geo-gating`
+   * @param {GetThreadsGeoGatingEligibilityOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getThreadsGeoGatingEligibility(options = {}) {
+    return this._op('getThreadsGeoGatingEligibility', options);
+  }
+
+  /**
+   * List pending replies of a Threads post.
+   *
+   * GET /{threads-media-id}/pending_replies (`threads_read_replies`) of a post created with `threads_enable_reply_approvals=true`. Approve or ignore each with POST /uploadposts/comments/action (`approve` / `ignore`). Not cached.
+   *
+   * `GET /api/uploadposts/threads/pending-replies`
+   * @param {ListThreadsPendingRepliesOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listThreadsPendingReplies(options = {}) {
+    return this._op('listThreadsPendingReplies', options);
   }
 
   /**
@@ -14551,7 +14684,16 @@ UploadPost.OPENAPI_OPERATIONS = {
   listRedditSubreddits: ["GET", "/uploadposts/reddit/subreddits", {"q": ["profile"]}],
   getRedditPostTypes: ["GET", "/uploadposts/reddit/post-types", {"q": ["profile", "subreddit"]}],
   listRedditFlairs: ["GET", "/uploadposts/reddit/flairs", {"q": ["profile", "subreddit"]}],
+  searchThreadsLocations: ["GET", "/uploadposts/threads/locations", {"q": ["user", "q", "latitude", "longitude"]}],
+  getThreadsLocation: ["GET", "/uploadposts/threads/locations/{location_id}", {"q": ["user"]}],
+  listThreadsMentions: ["GET", "/uploadposts/threads/mentions", {"q": ["user", "limit", "after", "before", "since", "until"]}],
+  searchThreadsPosts: ["GET", "/uploadposts/threads/search", {"q": ["user", "q", "search_type", "search_mode", "media_type", "author_username", "limit", "after", "since", "until"]}],
+  listThreadsRecentSearches: ["GET", "/uploadposts/threads/search/recent", {"q": ["user"]}],
+  lookupThreadsProfile: ["GET", "/uploadposts/threads/profiles/{username}", {"q": ["user"]}],
+  listThreadsProfilePosts: ["GET", "/uploadposts/threads/profiles/{username}/posts", {"q": ["user", "limit", "after", "before", "since", "until"]}],
   listThreadsGhostPosts: ["GET", "/uploadposts/threads/ghost-posts", {"q": ["user", "limit", "after", "before", "since", "until"]}],
+  getThreadsGeoGatingEligibility: ["GET", "/uploadposts/threads/geo-gating", {"q": ["user"]}],
+  listThreadsPendingReplies: ["GET", "/uploadposts/threads/pending-replies", {"q": ["user", "post_id", "approval_status", "reverse", "after", "before"]}],
   listInstagramStories: ["GET", "/uploadposts/instagram/stories", {"q": ["profile"]}],
   listInstagramTaggedMedia: ["GET", "/uploadposts/instagram/tagged", {"q": ["profile", "limit", "after"]}],
   getUserProfile: ["GET", "/uploadposts/users/{username}", {}],

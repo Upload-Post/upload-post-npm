@@ -371,15 +371,6 @@
     "getTiktokMusicVideos": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. TikTok music videos.",
     "listLinkedInReactions": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. LinkedIn.",
     "getLinkedInMemberAnalytics": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. LinkedIn.",
-    "searchThreadsLocations": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "getThreadsLocation": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "listThreadsMentions": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "searchThreadsPosts": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "listThreadsRecentSearches": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "lookupThreadsProfile": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "listThreadsProfilePosts": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "getThreadsGeoGatingEligibility": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
-    "listThreadsPendingReplies": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Threads (needs permissions not granted yet).",
     "searchInstagramHashtag": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Instagram Unified Login.",
     "listInstagramHashtagMedia": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Instagram Unified Login.",
     "listInstagramRecentHashtags": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Instagram Unified Login.",
@@ -872,7 +863,16 @@
     "getTiktokAdsRuleResult": "TikTok Ads launch release: merge when production switches TikTok Ads on for every customer (TIKTOK_ADS_ALLOWLIST empty).",
     "updateTiktokAdsRuleStatus": "TikTok Ads launch release: merge when production switches TikTok Ads on for every customer (TIKTOK_ADS_ALLOWLIST empty).",
     "listTiktokAdsWelcomeMessages": "TikTok Ads launch release: merge when production switches TikTok Ads on for every customer (TIKTOK_ADS_ALLOWLIST empty).",
-    "createTiktokAdsWelcomeMessage": "TikTok Ads launch release: merge when production switches TikTok Ads on for every customer (TIKTOK_ADS_ALLOWLIST empty)."
+    "createTiktokAdsWelcomeMessage": "TikTok Ads launch release: merge when production switches TikTok Ads on for every customer (TIKTOK_ADS_ALLOWLIST empty).",
+    "searchThreadsLocations": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "getThreadsLocation": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "listThreadsMentions": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "searchThreadsPosts": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "listThreadsRecentSearches": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "lookupThreadsProfile": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "listThreadsProfilePosts": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "getThreadsGeoGatingEligibility": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "listThreadsPendingReplies": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off)."
   },
   "hidden_fields": {
     "startOAuthConnection": {
@@ -965,6 +965,10 @@
     "instagram_mention_received": "Instagram mention webhook: off in production."
   },
   "text_removals": [
-    "instagram_mention_received (another account @mentioned the connected Instagram account in a caption or a comment: `mention` {type comment|caption, comment_id, media_id; text/from/parent_id when Instagram sends them}) only while it is on. "
+    "instagram_mention_received (another account @mentioned the connected Instagram account in a caption or a comment: `mention` {type comment|caption, comment_id, media_id; text/from/parent_id when Instagram sends them}) only while it is on. ",
+    " Until Meta approves the permission for the app, Threads only searches \"Menlo Park\".",
+    " Until Meta approves the permission, only mentions by testers of the app come back.",
+    " Until Meta approves the permission, only the account's own posts are searched.",
+    " Until Meta approves the permission, only @meta, @threads, @instagram and @facebook."
   ]
 }
