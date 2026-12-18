@@ -16807,6 +16807,13 @@ declare module 'upload-post' {
        */
       preserveSettings?: boolean;
       /**
+       * `true` invalidates every link generated before for this profile; the one
+       * returned by this call keeps working. Use it when a link reached the wrong
+       * person or a client should lose access. Without it, earlier links stay
+       * valid until they expire (48 hours). Can be combined with `preserveSettings`.
+       */
+      revokePreviousLinks?: boolean;
+      /**
        * Not generally available yet (post approvals). `true` lets the end client
        * approve or reject the pending posts of this profile from the connect page
        * (`listClientPostApprovals` and friends, called with this JWT). Stored on

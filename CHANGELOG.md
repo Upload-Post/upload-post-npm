@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.34.0
+
+### Added
+
+- `generateJwt(username, { revokePreviousLinks: true })` invalidates every
+  connect link generated before for that profile; the link returned by the call
+  keeps working. Connect links now carry their own `readonlyCalendar` and
+  `showCalendar` (generating another link does not change the ones already
+  sent) and stop working when their profile is deleted.
+
 ## 2.33.0
 
 ### Added
