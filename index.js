@@ -450,6 +450,10 @@ export class UploadPost {
       }
       if (options.instagramAudioName) form.append('audio_name', options.instagramAudioName);
       if (options.instagramThumbOffset) form.append('thumb_offset', options.instagramThumbOffset);
+      // Music from Instagram's library on a Reel: the audio_id of searchInstagramAudio().
+      this._appendField(form, 'instagram_audio_id', this._pick(options, 'instagramAudioId', 'instagram_audio_id'));
+      this._appendField(form, 'instagram_audio_volume', this._pick(options, 'instagramAudioVolume', 'instagram_audio_volume'));
+      this._appendField(form, 'instagram_video_volume', this._pick(options, 'instagramVideoVolume', 'instagram_video_volume'));
     } else {
       this._appendField(form, 'instagram_alt_text', this._pick(options, 'instagramAltText', 'instagram_alt_text'));
       // A single video posted through /upload_photos is published as a Reel and
@@ -1102,6 +1106,9 @@ export class UploadPost {
    * @param {string} [options.instagramUserTags] - Comma-separated user tags
    * @param {string} [options.instagramLocationId] - Location ID
    * @param {string} [options.instagramThumbOffset] - Thumbnail offset
+   * @param {string} [options.instagramAudioId] - Music from Instagram's library on a Reel: the numeric `audio_id` from searchInstagramAudio(). Reels only; needs the current Instagram connection (`audio` capability)
+   * @param {number} [options.instagramAudioVolume] - Volume of instagramAudioId, 1-100 (Instagram's default: 100)
+   * @param {number} [options.instagramVideoVolume] - Volume of the video's own sound while instagramAudioId plays, 1-100 (Instagram's default: 100)
    * 
    * YouTube options:
    * @param {string|string[]} [options.youtubeTags] - Video tags
@@ -5466,6 +5473,35 @@ export class UploadPost {
    */
   async getTiktokLocations(profile, query) {
     return this._request('/uploadposts/tiktok/locations', 'GET', { profile, q: query });
+  }
+
+  /**
+   * Search Instagram's music for Reels: licensed tracks or original sounds from
+   * Reels. Without `q` it returns what is trending; with `audioId` it returns
+   * that one audio's details. Answers are cached for 10 minutes.
+   *
+   * Pass the `audio_id` of a result as `instagramAudioId` on upload() (Reels
+   * only), with `instagramAudioVolume` / `instagramVideoVolume` (1-100).
+   * Needs the current Instagram connection: the Instagram account returned by
+   * getUsers() lists `audio` in `capabilities`. An account connected before it
+   * answers 400 `instagram_reconnect_required` with `connect_url`: reconnect
+   * Instagram once with the same button.
+   *
+   * @param {string} profile - Profile username
+   * @param {Object} [options] - Query options
+   * @param {('music'|'original_sound')} [options.audioType='music'] - Licensed music or original sounds
+   * @param {string} [options.q] - Song, artist or keywords (max 100 chars). Omit for trending audio.
+   * @param {string} [options.audioId] - Numeric audio id: return that audio's details instead of a search
+   * @returns {Promise<Object>} `audio` list (`audio_id`, `title`, `display_artist`, `duration_in_ms`, ...), `trending`, `cached`
+   */
+  async searchInstagramAudio(profile, options = {}) {
+    const params = { profile };
+    const audioType = this._pick(options, 'audioType', 'audio_type');
+    if (audioType) params.audio_type = audioType;
+    if (options.q) params.q = options.q;
+    const audioId = this._pick(options, 'audioId', 'audio_id');
+    if (audioId !== undefined && audioId !== null && audioId !== '') params.audio_id = String(audioId);
+    return this._request('/uploadposts/instagram/audio', 'GET', params);
   }
 
   /**

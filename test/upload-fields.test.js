@@ -42,11 +42,10 @@ const STRUCTURAL = new Set(['video', 'photos', 'document', 'platform', 'user', '
 // Fields the SDK knowingly does not send, with the reason: features that are
 // off in production (the SDK offers nothing that is off there). Move a field
 // out of here when its feature is switched on.
+// Instagram music (instagram_audio_*) is on; the other features of the current
+// Instagram connection are not yet.
 const UNIFIED_LOGIN = 'Instagram Unified Login: off in production';
 const NOT_SENT = {
-  instagram_audio_id: UNIFIED_LOGIN,
-  instagram_audio_volume: UNIFIED_LOGIN,
-  instagram_video_volume: UNIFIED_LOGIN,
   instagram_paid_partnership: UNIFIED_LOGIN,
   instagram_sponsor_ids: UNIFIED_LOGIN,
   instagram_poll: UNIFIED_LOGIN,

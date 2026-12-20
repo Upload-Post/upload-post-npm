@@ -319,6 +319,12 @@ declare module 'upload-post' {
     instagramLocationId?: string;
     /** Thumbnail offset */
     instagramThumbOffset?: string;
+    /** Music from Instagram's library on a Reel: the numeric `audio_id` from searchInstagramAudio(). Reels only; needs the current Instagram connection (`audio` capability) */
+    instagramAudioId?: string;
+    /** Volume of instagramAudioId, 1-100 (Instagram's default: 100) */
+    instagramAudioVolume?: number;
+    /** Volume of the video's own sound while instagramAudioId plays, 1-100 (Instagram's default: 100) */
+    instagramVideoVolume?: number;
     /** Trial Reel: shown to non-followers first. Sent as share_mode */
     instagramShareMode?: InstagramShareMode;
     /** AI-generated content label. Sent as the generic is_ai_generated field */
@@ -1338,6 +1344,38 @@ declare module 'upload-post' {
     location_id: string;
     location_name?: string;
     location_address?: string;
+    [key: string]: any;
+  }
+
+  /** Instagram audio types: licensed music or original sounds from Reels. */
+  export type InstagramAudioType = 'music' | 'original_sound';
+
+  export interface InstagramAudio {
+    /** Pass this as `instagramAudioId` on an upload (Reels only). */
+    audio_id: string;
+    title?: string;
+    display_artist?: string;
+    duration_in_ms?: number;
+    audio_type?: InstagramAudioType | string;
+    /** The audio's page on Instagram, to preview it. */
+    on_platform_audio_preview_link?: string | null;
+    /** Creator of an original sound. */
+    ig_username?: string;
+    is_ads_eligible?: boolean | null;
+    [key: string]: any;
+  }
+
+  export interface InstagramAudioSearchResponse {
+    success: boolean;
+    /** Absent when `audioId` was sent. */
+    audio_type?: InstagramAudioType;
+    /** The search text, or null for trending. */
+    query?: string | null;
+    /** true when no `q` was sent. */
+    trending?: boolean;
+    /** true when the answer comes from the 10-minute cache. */
+    cached?: boolean;
+    audio?: InstagramAudio[];
     [key: string]: any;
   }
 
@@ -18584,6 +18622,27 @@ declare module 'upload-post' {
      * @param query - Search query (max 100 characters)
      */
     getTiktokLocations(profile: string, query: string): Promise<TikTokLocationsResponse>;
+
+    /**
+     * Search Instagram's music for Reels: licensed tracks or original sounds.
+     * Without `q` it returns what is trending; with `audioId`, that audio's
+     * details. Pass the `audio_id` of a result as `instagramAudioId` on upload().
+     *
+     * Needs the current Instagram connection (`audio` in the Instagram
+     * account's `capabilities`); an account connected before it answers 400
+     * `instagram_reconnect_required` with `connect_url`: reconnect Instagram once.
+     *
+     * @param profile - Profile username
+     * @param options - Query options
+     */
+    searchInstagramAudio(
+      profile: string,
+      options?: {
+        audioType?: InstagramAudioType;
+        q?: string;
+        audioId?: string | number;
+      }
+    ): Promise<InstagramAudioSearchResponse>;
 
     /**
      * Get what the connected TikTok account is allowed to publish.

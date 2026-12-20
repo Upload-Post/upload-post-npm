@@ -2,7 +2,7 @@
 // built but off there (codegen/sdk-map.json "excluded", upload-fields NOT_SENT)
 // must not reach the client: customers ask for them and they cannot be turned
 // on for them. The ones switched on on 2026-11-25 (and the Threads permissions
-// Meta approved, on 2026-12-18) are sent here.
+// Meta approved, on 2026-12-18, and Instagram music on Reels) are sent here.
 
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,7 +41,7 @@ describe('what is off in production is not in the SDK', () => {
   });
 
   for (const marker of [
-    '/ads/meta', 'spark/authorize-post', 'tiktok_spark_scope_missing', 'authorization_days', 'authorizationDays', 'Spark Ads permission', 'instagram_mention_received', 'message_reactions', 'messaging_seen', 'messaging_referral', 'instagram_connection', 'instagram/audio', 'business-discovery',
+    '/ads/meta', 'spark/authorize-post', 'tiktok_spark_scope_missing', 'authorization_days', 'authorizationDays', 'Spark Ads permission', 'instagram_mention_received', 'message_reactions', 'messaging_seen', 'messaging_referral', 'instagram_connection', 'business-discovery',
     'collaboration-invites', 'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
     'visitor-posts', 'whatsapp/flows', 'participant_ids', 'include_users', 'instagramPaidPartnership',
     'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
@@ -238,5 +238,39 @@ describe('Threads permissions switched on on 2026-12-18', () => {
       assert.match(sent.url, /\/uploadposts\/comments\/action$/);
       assert.deepEqual(json(), { platform: 'threads', user: 'u', comment_id: '1790', action });
     }
+  });
+});
+
+describe('Instagram music on Reels switched on', () => {
+  test('searchInstagramAudio: trending, search and one audio', async () => {
+    await client().searchInstagramAudio('my-profile');
+    assert.equal(sent.method, 'get');
+    assert.match(sent.url, /\/uploadposts\/instagram\/audio$/);
+    assert.deepEqual(sent.params, { profile: 'my-profile' });
+    await client().searchInstagramAudio('my-profile', { audioType: 'original_sound', q: 'summer vibes' });
+    assert.deepEqual(sent.params, { profile: 'my-profile', audio_type: 'original_sound', q: 'summer vibes' });
+    await client().searchInstagramAudio('my-profile', { audioId: 1234567890123456 });
+    assert.deepEqual(sent.params, { profile: 'my-profile', audio_id: '1234567890123456' });
+  });
+
+  test('upload sends the audio id and both volumes on an Instagram Reel', async () => {
+    await client().upload('https://example.com/v.mp4', {
+      ...base, platforms: ['instagram'], instagramMediaType: 'REELS',
+      instagramAudioId: '1234567890123456', instagramAudioVolume: 80, instagramVideoVolume: 20,
+    });
+    const f = formFields();
+    assert.deepEqual(f.instagram_audio_id, ['1234567890123456']);
+    assert.deepEqual(f.instagram_audio_volume, ['80']);
+    assert.deepEqual(f.instagram_video_volume, ['20']);
+    await client().upload('https://example.com/v.mp4', { ...base, platforms: ['instagram'], instagram_audio_id: '42' });
+    assert.deepEqual(formFields().instagram_audio_id, ['42']);
+  });
+
+  test('no audio fields when they are not set', async () => {
+    await client().upload('https://example.com/v.mp4', { ...base, platforms: ['instagram'] });
+    const f = formFields();
+    assert.equal(f.instagram_audio_id, undefined);
+    assert.equal(f.instagram_audio_volume, undefined);
+    assert.equal(f.instagram_video_volume, undefined);
   });
 });

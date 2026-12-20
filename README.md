@@ -261,6 +261,36 @@ user and 24 h, profile lookups against 1,000; Threads allows 100 deletes per acc
 24 h. A Threads account connected before these permissions answers `403`
 `threads_reconnect_required`: reconnect Threads to grant them.
 
+### Instagram music on Reels (2.34.0)
+
+Find a track in Instagram's library and publish a Reel with it:
+
+```javascript
+// Trending music (no q), a search, or original sounds from Reels
+const trending = await client.searchInstagramAudio('my-profile');
+const found = await client.searchInstagramAudio('my-profile', { q: 'summer vibes' });
+const sounds = await client.searchInstagramAudio('my-profile', { audioType: 'original_sound', q: 'cooking' });
+
+// Publish the Reel with the audio_id of a result
+await client.upload('/path/to/video.mp4', {
+  user: 'my-profile',
+  title: 'Golden hour at the beach',
+  platforms: ['instagram'],
+  instagramMediaType: 'REELS',
+  instagramAudioId: found.audio[0].audio_id,
+  instagramAudioVolume: 80, // music, 1-100
+  instagramVideoVolume: 20, // the video's own sound, 1-100
+});
+```
+
+Each result has `audio_id`, `title`, `display_artist`, `duration_in_ms`, `audio_type` and
+`on_platform_audio_preview_link`; `audioId` returns one audio's details. Music works on
+Reels only (`instagram_audio_reels_only` otherwise) and needs the current Instagram
+connection: the Instagram account lists `audio` in `capabilities`. An account connected
+before it answers `400` `instagram_reconnect_required` with `connect_url`: reconnect
+Instagram once with the same button. Docs:
+[Instagram Music for Reels](https://docs.upload-post.com/api/instagram-audio).
+
 ### Check Upload Status
 
 For async uploads, check the status using the request_id:
@@ -444,6 +474,9 @@ const found = await client.searchTiktokMusic('my-profile', {
 
 // TikTok: search locations to tag
 const locations = await client.getTiktokLocations('my-profile', 'Madrid');
+
+// Instagram: music for Reels (pass audio_id as instagramAudioId on upload)
+const igMusic = await client.searchInstagramAudio('my-profile', { q: 'summer vibes' });
 ```
 
 ### LinkedIn mentions

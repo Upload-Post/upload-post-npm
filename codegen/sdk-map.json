@@ -218,6 +218,7 @@
     "searchBlueskyPosts": "searchBlueskyPosts",
     "searchGoogleBusinessChains": "searchGoogleBusinessChains",
     "searchGoogleBusinessGoogleLocations": "searchGoogleBusinessGoogleLocations",
+    "searchInstagramAudio": "searchInstagramAudio",
     "searchTiktokMusic": "searchTiktokMusic",
     "searchYoutube": "searchYoutube",
     "sendDm": "sendDm",
@@ -305,7 +306,6 @@
     "replyToGoogleBusinessReviewPost": "Deprecated POST alias of PUT /uploadposts/google-business/reviews/reply; replyToGoogleBusinessReview covers it.",
     "batchGetGoogleBusinessReviewsPost": "Deprecated POST alias of GET /uploadposts/google-business/reviews/batch; batchGetGoogleBusinessReviews covers it.",
     "updateGoogleBusinessNotificationSettingsPatch": "Deprecated PATCH alias of PUT /uploadposts/google-business/notifications; updateGoogleBusinessNotificationSettings covers it.",
-    "searchInstagramAudio": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Instagram Unified Login.",
     "listFacebookPageVisitorPosts": "Not confirmed as switched on in production on 2026-11-25 (its switch covers routes that were not listed): left out until it is.",
     "startMetaAdsConnect": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Meta Ads.",
     "listMetaAdsGrantAdAccounts": "Off in production (switch off on 2026-11-25): the SDK must not offer it until it is switched on. Meta Ads.",
@@ -872,7 +872,8 @@
     "lookupThreadsProfile": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
     "listThreadsProfilePosts": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
     "getThreadsGeoGatingEligibility": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
-    "listThreadsPendingReplies": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off)."
+    "listThreadsPendingReplies": "Switched on in production on 2026-12-18, after Meta approved the Threads permissions (the spec keeps x-availability because the default in the code is still off).",
+    "searchInstagramAudio": "Instagram music on Reels: published with the release that switches the current Instagram connection on in production for every account (the spec keeps x-availability because the default in the code is still off). Merge only after that switch."
   },
   "hidden_fields": {
     "startOAuthConnection": {
