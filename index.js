@@ -433,6 +433,13 @@ export class UploadPost {
     // AI-content label. The API field is the generic is_ai_generated, which other
     // platforms in the same post also read (it is the same media).
     this._appendField(form, 'is_ai_generated', this._pick(options, 'instagramIsAiGenerated', 'isAiGenerated', 'is_ai_generated'));
+    // Newer Instagram connection: a poll or a comment prompt in the caption (feed
+    // posts, carousels and Reels; not Stories) and the "Paid partnership" label.
+    this._appendField(form, 'instagram_poll', this._pick(options, 'instagramPoll', 'instagram_poll'));
+    this._appendField(form, 'instagram_poll_extended', this._pick(options, 'instagramPollExtended', 'instagram_poll_extended'));
+    this._appendField(form, 'instagram_comment_prompt', this._pick(options, 'instagramCommentPrompt', 'instagram_comment_prompt'));
+    this._appendField(form, 'instagram_paid_partnership', this._pick(options, 'instagramPaidPartnership', 'instagram_paid_partnership'));
+    this._appendField(form, 'instagram_sponsor_ids', this._pick(options, 'instagramSponsorIds', 'instagram_sponsor_ids'));
 
     if (isVideo) {
       if (options.instagramShareToFeed !== undefined) form.append('share_to_feed', String(options.instagramShareToFeed));
@@ -1109,6 +1116,11 @@ export class UploadPost {
    * @param {string} [options.instagramAudioId] - Music from Instagram's library on a Reel: the numeric `audio_id` from searchInstagramAudio(). Reels only; needs the current Instagram connection (`audio` capability)
    * @param {number} [options.instagramAudioVolume] - Volume of instagramAudioId, 1-100 (Instagram's default: 100)
    * @param {number} [options.instagramVideoVolume] - Volume of the video's own sound while instagramAudioId plays, 1-100 (Instagram's default: 100)
+   * @param {string[]|Object} [options.instagramPoll] - Poll in the caption: 2-4 options of 1-25 characters (or {option_a..option_d}); the caption is the question. Feed posts, carousels and Reels; needs the newer Instagram connection
+   * @param {boolean} [options.instagramPollExtended] - Keep the poll open longer than Instagram's default of 3 days (only with instagramPoll)
+   * @param {boolean} [options.instagramCommentPrompt] - The caption becomes a prompt answered in the comments (not with instagramPoll); needs the newer Instagram connection
+   * @param {boolean} [options.instagramPaidPartnership] - Instagram's "Paid partnership" label; needs the newer Instagram connection
+   * @param {string[]|string} [options.instagramSponsorIds] - Up to 2 Instagram user ids of the brands (turns the label on); getInstagramBusinessDiscovery() returns an account's id
    * 
    * YouTube options:
    * @param {string|string[]} [options.youtubeTags] - Video tags
@@ -1254,6 +1266,11 @@ export class UploadPost {
    * @param {string} [options.instagramMediaType] - IMAGE or STORIES
    * @param {string} [options.instagramCollaborators] - Comma-separated collaborator usernames
    * @param {string} [options.instagramUserTags] - Comma-separated user tags (also on a video Story)
+   * @param {string[]|Object} [options.instagramPoll] - Poll in the caption: 2-4 options of 1-25 characters (or {option_a..option_d}); the caption is the question. Feed posts, carousels and Reels; needs the newer Instagram connection
+   * @param {boolean} [options.instagramPollExtended] - Keep the poll open longer than Instagram's default of 3 days (only with instagramPoll)
+   * @param {boolean} [options.instagramCommentPrompt] - The caption becomes a prompt answered in the comments (not with instagramPoll); needs the newer Instagram connection
+   * @param {boolean} [options.instagramPaidPartnership] - Instagram's "Paid partnership" label; needs the newer Instagram connection
+   * @param {string[]|string} [options.instagramSponsorIds] - Up to 2 Instagram user ids of the brands (turns the label on); getInstagramBusinessDiscovery() returns an account's id
    * @param {string} [options.instagramLocationId] - Location ID
    *
    * Instagram, a single video in `photos` (published as a Reel):
@@ -5504,6 +5521,132 @@ export class UploadPost {
     const audioId = this._pick(options, 'audioId', 'audio_id');
     if (audioId !== undefined && audioId !== null && audioId !== '') params.audio_id = String(audioId);
     return this._request('/uploadposts/instagram/audio', 'GET', params);
+  }
+
+  /**
+   * Public data of another Instagram professional (Business or Creator) account
+   * by username: followers, media count, bio and recent public posts. Cached 15
+   * minutes. `account.id` is the Instagram user id to send in
+   * `instagramSponsorIds`.
+   *
+   * Needs the newer Instagram connection (`business_discovery` in the Instagram
+   * account's `capabilities`); an older connection answers 400
+   * `instagram_reconnect_required` with `connect_url`: reconnect Instagram once.
+   *
+   * @param {string} profile - Profile username
+   * @param {string} username - Username of the other professional account
+   * @param {Object} [options]
+   * @param {number} [options.mediaLimit] - Recent posts to include, 0-50 (default 12)
+   * @param {string} [options.after] - `next_cursor` of the previous page
+   * @returns {Promise<Object>} `account`, `items`, `next_cursor`, `cached`
+   */
+  async getInstagramBusinessDiscovery(profile, username, options = {}) {
+    const params = { profile, username };
+    const mediaLimit = this._pick(options, 'mediaLimit', 'media_limit');
+    if (mediaLimit !== undefined && mediaLimit !== null && mediaLimit !== '') params.media_limit = mediaLimit;
+    if (options.after) params.after = options.after;
+    return this._request('/uploadposts/instagram/business-discovery', 'GET', params);
+  }
+
+  /**
+   * Pending Instagram collaboration invites: posts, Reels and carousels other
+   * accounts invited this account to co-author. Needs the newer Instagram
+   * connection (`collab_invites` capability; otherwise 400
+   * `instagram_reconnect_required` with `connect_url`).
+   *
+   * @param {string} profile - Profile username
+   * @param {Object} [options]
+   * @param {number} [options.limit] - Page size, 1-50
+   * @param {string} [options.after] - `next_cursor` of the previous page
+   * @returns {Promise<Object>} `items`, `next_cursor`, `cached`
+   */
+  async listInstagramCollaborationInvites(profile, options = {}) {
+    return this._request('/uploadposts/instagram/collaboration-invites', 'GET', this._igPage({ profile }, options));
+  }
+
+  /**
+   * Accept or decline an Instagram collaboration invite. Instagram allows 50
+   * answers per account and day. A 502 `instagram_write_outcome_unknown` means
+   * the answer may or may not have been applied: list the invites before
+   * retrying. Needs the newer Instagram connection.
+   *
+   * @param {string} profile - Profile username
+   * @param {string} mediaId - Media id of the invite
+   * @param {boolean} accept - true to accept, false to decline
+   * @returns {Promise<Object>} `media_id`, `accepted`
+   */
+  async answerInstagramCollaborationInvite(profile, mediaId, accept) {
+    return this._request('/uploadposts/instagram/collaboration-invites', 'POST',
+      { profile, media_id: String(mediaId), accept: Boolean(accept) }, false, {}, { params: { profile } });
+  }
+
+  /**
+   * Posts of other accounts this account co-authors (accepted collaborations),
+   * with their counters. Needs the newer Instagram connection.
+   *
+   * @param {string} profile - Profile username
+   * @param {Object} [options]
+   * @param {string} [options.mediaId] - Return only this post
+   * @param {number} [options.limit] - Page size, 1-50
+   * @param {string} [options.after] - `next_cursor` of the previous page
+   * @returns {Promise<Object>} `items`, `next_cursor`, `cached`
+   */
+  async listInstagramCollaborativeMedia(profile, options = {}) {
+    const params = this._igPage({ profile }, options);
+    const mediaId = this._pick(options, 'mediaId', 'media_id');
+    if (mediaId) params.media_id = String(mediaId);
+    return this._request('/uploadposts/instagram/collaborative-media', 'GET', params);
+  }
+
+  /**
+   * Results of the poll of an Instagram post published with `instagramPoll`:
+   * options and share of votes. `poll` is null when the post has none. Needs
+   * the newer Instagram connection.
+   *
+   * @param {string} profile - Profile username
+   * @param {string} mediaId - Numeric Instagram media id
+   * @returns {Promise<Object>} `media_id`, `poll`, `cached`
+   */
+  async getInstagramPollResults(profile, mediaId) {
+    return this._request(`/uploadposts/instagram/media/${encodeURIComponent(mediaId)}/poll`, 'GET', { profile });
+  }
+
+  /**
+   * Comments answering the prompt of an Instagram post published with
+   * `instagramCommentPrompt`. Needs the newer Instagram connection.
+   *
+   * @param {string} profile - Profile username
+   * @param {string} mediaId - Numeric Instagram media id
+   * @param {Object} [options]
+   * @param {number} [options.limit] - Page size, 1-50
+   * @param {string} [options.after] - `next_cursor` of the previous page
+   * @returns {Promise<Object>} `media_id`, `items`, `next_cursor`, `cached`
+   */
+  async listInstagramPromptResponses(profile, mediaId, options = {}) {
+    return this._request(`/uploadposts/instagram/media/${encodeURIComponent(mediaId)}/prompt-responses`, 'GET',
+      this._igPage({ profile }, options));
+  }
+
+  /**
+   * Instagram's copyright check of a video or Reel published through the API:
+   * `status`, `matches_found` and, if any, `copyright_matches` (owner, policy,
+   * matched segments). Videos and Reels only: a photo or carousel answers 400
+   * `instagram_copyright_video_only`. Cached 5 minutes. Needs the newer
+   * Instagram connection.
+   *
+   * @param {string} profile - Profile username
+   * @param {string} mediaId - Numeric Instagram media id of the video or Reel
+   * @returns {Promise<Object>} `media_id`, `status`, `matches_found`, `copyright_matches`, `cached`
+   */
+  async getInstagramCopyrightCheck(profile, mediaId) {
+    return this._request(`/uploadposts/instagram/media/${encodeURIComponent(mediaId)}/copyright`, 'GET', { profile });
+  }
+
+  /** `limit` / `after` of the paginated Instagram reads. @private */
+  _igPage(params, options = {}) {
+    if (options.limit !== undefined && options.limit !== null && options.limit !== '') params.limit = options.limit;
+    if (options.after) params.after = options.after;
+    return params;
   }
 
   /**

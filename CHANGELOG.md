@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.35.0
+
+### Added
+
+- Instagram upload options on `upload()` and `uploadPhotos()`: `instagramPoll`
+  (2-4 options of 1-25 characters, as a list or `{ option_a..option_d }`; the
+  caption is the question), `instagramPollExtended`, `instagramCommentPrompt`
+  (the caption becomes a prompt answered in the comments),
+  `instagramPaidPartnership` ("Paid partnership" label) and `instagramSponsorIds`
+  (up to 2 brands). Polls and prompts: one per post, feed photos, carousels and
+  Reels, not Stories.
+- Instagram methods: `getInstagramBusinessDiscovery(profile, username, options)`,
+  `listInstagramCollaborationInvites(profile, options)`,
+  `answerInstagramCollaborationInvite(profile, mediaId, accept)`,
+  `listInstagramCollaborativeMedia(profile, options)`,
+  `getInstagramPollResults(profile, mediaId)`,
+  `listInstagramPromptResponses(profile, mediaId, options)` and
+  `getInstagramCopyrightCheck(profile, mediaId)` (videos and Reels; a photo
+  answers `instagram_copyright_video_only`).
+- All of them need the newer Instagram connection; an account connected before it
+  answers `instagram_reconnect_required` with `connect_url`: reconnect Instagram
+  once. Instagram post analytics of these accounts also carry extra counters
+  (`shares_count`, `saved_count`, `reposts_count`, `total_like_count`,
+  `total_comments_count`, `total_views_count`).
+
 ## 2.34.0
 
 ### Added

@@ -329,6 +329,16 @@ declare module 'upload-post' {
     instagramShareMode?: InstagramShareMode;
     /** AI-generated content label. Sent as the generic is_ai_generated field */
     instagramIsAiGenerated?: boolean;
+    /** Poll in the caption: 2-4 options of 1-25 characters (or `{option_a..option_d}`); the caption is the question. Feed posts, carousels and Reels, not Stories. Needs the newer Instagram connection */
+    instagramPoll?: string[] | InstagramPollOptions | string;
+    /** Keep the poll open longer than Instagram's default of 3 days. Only with instagramPoll */
+    instagramPollExtended?: boolean;
+    /** The caption becomes a prompt answered in the comments. Not with instagramPoll. Needs the newer Instagram connection */
+    instagramCommentPrompt?: boolean;
+    /** Instagram's "Paid partnership" label. Needs the newer Instagram connection */
+    instagramPaidPartnership?: boolean;
+    /** Up to 2 Instagram user ids of the brands (turns the "Paid partnership" label on); getInstagramBusinessDiscovery() returns an account's id */
+    instagramSponsorIds?: string[] | string;
   }
 
   export interface InstagramPhotoOptions {
@@ -352,6 +362,24 @@ declare module 'upload-post' {
     instagramShareToFeed?: boolean;
     /** A single video in `photos`: name of the audio track embedded in the video */
     instagramAudioName?: string;
+    /** Poll in the caption: 2-4 options of 1-25 characters (or `{option_a..option_d}`); the caption is the question. Feed posts, carousels and Reels, not Stories. Needs the newer Instagram connection */
+    instagramPoll?: string[] | InstagramPollOptions | string;
+    /** Keep the poll open longer than Instagram's default of 3 days. Only with instagramPoll */
+    instagramPollExtended?: boolean;
+    /** The caption becomes a prompt answered in the comments. Not with instagramPoll. Needs the newer Instagram connection */
+    instagramCommentPrompt?: boolean;
+    /** Instagram's "Paid partnership" label. Needs the newer Instagram connection */
+    instagramPaidPartnership?: boolean;
+    /** Up to 2 Instagram user ids of the brands (turns the "Paid partnership" label on); getInstagramBusinessDiscovery() returns an account's id */
+    instagramSponsorIds?: string[] | string;
+  }
+
+  /** Instagram poll options as an object (option_c and option_d are optional). */
+  export interface InstagramPollOptions {
+    option_a: string;
+    option_b: string;
+    option_c?: string;
+    option_d?: string;
   }
 
   // ==================== YouTube Options ====================
@@ -1376,6 +1404,50 @@ declare module 'upload-post' {
     /** true when the answer comes from the 10-minute cache. */
     cached?: boolean;
     audio?: InstagramAudio[];
+    [key: string]: any;
+  }
+
+  /** Paginated answer of the Instagram reads (business discovery, collaborations, prompt answers). */
+  export interface InstagramPageResponse {
+    success: boolean;
+    items?: Record<string, any>[];
+    /** Pass as `after` to get the next page; null on the last one. */
+    next_cursor?: string | null;
+    /** true when the answer comes from a short cache. */
+    cached?: boolean;
+    [key: string]: any;
+  }
+
+  export interface InstagramBusinessDiscoveryResponse extends InstagramPageResponse {
+    /** id (the Instagram user id to send in instagramSponsorIds), username, name, biography, website, profile_picture_url, followers_count, follows_count, media_count. */
+    account?: Record<string, any>;
+  }
+
+  export interface InstagramCollaborationInviteAnswer {
+    success: boolean;
+    media_id?: string;
+    accepted?: boolean;
+    [key: string]: any;
+  }
+
+  export interface InstagramPollResultsResponse {
+    success: boolean;
+    media_id?: string;
+    /** Options and share of votes; null when the post has no poll. */
+    poll?: Record<string, any> | null;
+    cached?: boolean;
+    [key: string]: any;
+  }
+
+  export interface InstagramCopyrightCheckResponse {
+    success: boolean;
+    media_id?: string;
+    /** Status of Instagram's check. */
+    status?: string | null;
+    matches_found?: boolean | null;
+    /** Owner, policy (block/mute per country) and matched segments of each match. */
+    copyright_matches?: Record<string, any>[];
+    cached?: boolean;
     [key: string]: any;
   }
 
@@ -18644,6 +18716,57 @@ declare module 'upload-post' {
         audioId?: string | number;
       }
     ): Promise<InstagramAudioSearchResponse>;
+
+    /**
+     * Public data of another Instagram professional account by username:
+     * followers, media count, bio and recent public posts (cached 15 minutes).
+     * Needs the newer Instagram connection (`business_discovery` capability);
+     * an older connection answers 400 `instagram_reconnect_required` with
+     * `connect_url`: reconnect Instagram once.
+     */
+    getInstagramBusinessDiscovery(
+      profile: string,
+      username: string,
+      options?: { mediaLimit?: number; after?: string }
+    ): Promise<InstagramBusinessDiscoveryResponse>;
+
+    /** Pending Instagram collaboration invites. Needs the newer Instagram connection. */
+    listInstagramCollaborationInvites(
+      profile: string,
+      options?: { limit?: number; after?: string }
+    ): Promise<InstagramPageResponse>;
+
+    /**
+     * Accept (true) or decline (false) an Instagram collaboration invite; 50
+     * answers per account and day. Needs the newer Instagram connection.
+     */
+    answerInstagramCollaborationInvite(
+      profile: string,
+      mediaId: string,
+      accept: boolean
+    ): Promise<InstagramCollaborationInviteAnswer>;
+
+    /** Posts of other accounts this account co-authors. Needs the newer Instagram connection. */
+    listInstagramCollaborativeMedia(
+      profile: string,
+      options?: { mediaId?: string; limit?: number; after?: string }
+    ): Promise<InstagramPageResponse>;
+
+    /** Results of the poll of a post published with instagramPoll. Needs the newer Instagram connection. */
+    getInstagramPollResults(profile: string, mediaId: string): Promise<InstagramPollResultsResponse>;
+
+    /** Comments answering a prompt published with instagramCommentPrompt. Needs the newer Instagram connection. */
+    listInstagramPromptResponses(
+      profile: string,
+      mediaId: string,
+      options?: { limit?: number; after?: string }
+    ): Promise<InstagramPageResponse>;
+
+    /**
+     * Instagram's copyright check of a published video or Reel (a photo answers
+     * 400 `instagram_copyright_video_only`). Needs the newer Instagram connection.
+     */
+    getInstagramCopyrightCheck(profile: string, mediaId: string): Promise<InstagramCopyrightCheckResponse>;
 
     /**
      * Get what the connected TikTok account is allowed to publish.

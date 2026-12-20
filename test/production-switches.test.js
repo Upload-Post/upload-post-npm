@@ -41,9 +41,9 @@ describe('what is off in production is not in the SDK', () => {
   });
 
   for (const marker of [
-    '/ads/meta', 'spark/authorize-post', 'tiktok_spark_scope_missing', 'authorization_days', 'authorizationDays', 'Spark Ads permission', 'instagram_mention_received', 'message_reactions', 'messaging_seen', 'messaging_referral', 'instagram_connection', 'business-discovery',
-    'collaboration-invites', 'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
-    'visitor-posts', 'whatsapp/flows', 'participant_ids', 'include_users', 'instagramPaidPartnership',
+    '/ads/meta', 'spark/authorize-post', 'tiktok_spark_scope_missing', 'authorization_days', 'authorizationDays', 'Spark Ads permission', 'instagram_mention_received', 'message_reactions', 'messaging_seen', 'messaging_referral', 'instagram_connection',
+    'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
+    'visitor-posts', 'whatsapp/flows', 'participant_ids', 'include_users',
     'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
   ]) {
     test(`index.js, index.d.ts and README.md do not mention ${marker}`, () => {
@@ -272,5 +272,85 @@ describe('Instagram music on Reels switched on', () => {
     assert.equal(f.instagram_audio_id, undefined);
     assert.equal(f.instagram_audio_volume, undefined);
     assert.equal(f.instagram_video_volume, undefined);
+  });
+});
+
+describe('Instagram polls, comment prompts, paid partnership and reads switched on (2026-12-20)', () => {
+  test('upload sends a poll and the paid partnership label on a Reel', async () => {
+    await client().upload('https://example.com/v.mp4', {
+      ...base, platforms: ['instagram'],
+      instagramPoll: ['Yes', 'No'], instagramPollExtended: true,
+      instagramPaidPartnership: true, instagramSponsorIds: ['17841400000000001', '17841400000000002'],
+    });
+    const f = formFields();
+    assert.deepEqual(f.instagram_poll, ['["Yes","No"]']);
+    assert.deepEqual(f.instagram_poll_extended, ['true']);
+    assert.deepEqual(f.instagram_paid_partnership, ['true']);
+    assert.deepEqual(f.instagram_sponsor_ids, ['["17841400000000001","17841400000000002"]']);
+    assert.equal(f.instagram_comment_prompt, undefined);
+  });
+
+  test('uploadPhotos sends a comment prompt and snake_case aliases', async () => {
+    await client().uploadPhotos(['https://example.com/a.jpg'], {
+      ...base, platforms: ['instagram'], instagramCommentPrompt: true, instagram_sponsor_ids: '178414,178415',
+    });
+    const f = formFields();
+    assert.deepEqual(f.instagram_comment_prompt, ['true']);
+    assert.deepEqual(f.instagram_sponsor_ids, ['178414,178415']);
+    assert.equal(f.instagram_poll, undefined);
+    await client().uploadPhotos(['https://example.com/a.jpg'], {
+      ...base, platforms: ['instagram'], instagramPoll: { option_a: 'A', option_b: 'B' },
+    });
+    assert.deepEqual(formFields().instagram_poll, ['{"option_a":"A","option_b":"B"}']);
+  });
+
+  test('no new Instagram fields when they are not set', async () => {
+    await client().uploadPhotos(['https://example.com/a.jpg'], { ...base, platforms: ['instagram'] });
+    const f = formFields();
+    for (const field of ['instagram_poll', 'instagram_poll_extended', 'instagram_comment_prompt',
+      'instagram_paid_partnership', 'instagram_sponsor_ids']) {
+      assert.equal(f[field], undefined, field);
+    }
+  });
+
+  test('getInstagramBusinessDiscovery', async () => {
+    await client().getInstagramBusinessDiscovery('p', 'brand', { mediaLimit: 0, after: 'c1' });
+    assert.equal(sent.method, 'get');
+    assert.match(sent.url, /\/uploadposts\/instagram\/business-discovery$/);
+    assert.deepEqual(sent.params, { profile: 'p', username: 'brand', media_limit: 0, after: 'c1' });
+    await client().getInstagramBusinessDiscovery('p', 'brand');
+    assert.deepEqual(sent.params, { profile: 'p', username: 'brand' });
+  });
+
+  test('collaboration invites: list, accept and decline', async () => {
+    await client().listInstagramCollaborationInvites('p', { limit: 10 });
+    assert.equal(sent.method, 'get');
+    assert.match(sent.url, /\/uploadposts\/instagram\/collaboration-invites$/);
+    assert.deepEqual(sent.params, { profile: 'p', limit: 10 });
+    for (const accept of [true, false]) {
+      await client().answerInstagramCollaborationInvite('p', 1790, accept);
+      assert.equal(sent.method, 'post');
+      assert.match(sent.url, /\/uploadposts\/instagram\/collaboration-invites$/);
+      assert.deepEqual(sent.params, { profile: 'p' });
+      assert.deepEqual(json(), { profile: 'p', media_id: '1790', accept });
+    }
+  });
+
+  test('listInstagramCollaborativeMedia', async () => {
+    await client().listInstagramCollaborativeMedia('p', { mediaId: 1790, after: 'c' });
+    assert.match(sent.url, /\/uploadposts\/instagram\/collaborative-media$/);
+    assert.deepEqual(sent.params, { profile: 'p', after: 'c', media_id: '1790' });
+  });
+
+  test('poll results, prompt answers and copyright check of one post', async () => {
+    await client().getInstagramPollResults('p', '1790');
+    assert.match(sent.url, /\/uploadposts\/instagram\/media\/1790\/poll$/);
+    assert.deepEqual(sent.params, { profile: 'p' });
+    await client().listInstagramPromptResponses('p', '1790', { limit: 25, after: 'x' });
+    assert.match(sent.url, /\/uploadposts\/instagram\/media\/1790\/prompt-responses$/);
+    assert.deepEqual(sent.params, { profile: 'p', limit: 25, after: 'x' });
+    await client().getInstagramCopyrightCheck('p', '1790');
+    assert.match(sent.url, /\/uploadposts\/instagram\/media\/1790\/copyright$/);
+    assert.deepEqual(sent.params, { profile: 'p' });
   });
 });
