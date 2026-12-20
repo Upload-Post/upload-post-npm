@@ -2719,6 +2719,11 @@ TikTok account; check it before offering a feature.
 > working for everything else but will not list them — reconnect it from Manage
 > Users to enable them.
 
+The Instagram account reports `capabilities` too: `audio` unlocks
+`searchInstagramAudio()` and `instagramAudioId` / `instagramAudioVolume` /
+`instagramVideoVolume` on Reels. An account connected before the current
+Instagram connection gets it by reconnecting Instagram once.
+
 If a connection lacks a capability the upload field is simply ignored: the post
 still publishes and the response carries a per-field `warnings` entry. The
 methods above answer with an error asking for a reconnection.
