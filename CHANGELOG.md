@@ -12,7 +12,8 @@
   search result), `instagramAudioVolume` and `instagramVideoVolume` (1-100).
   Reels only. They need the current Instagram connection (`audio` in the
   Instagram account's `capabilities`); an account connected before it answers
-  `instagram_reconnect_required` with `connect_url`: reconnect Instagram once.
+  `instagram_reconnect_required` with `connect_url`: open it (or send a new
+  connection link for the profile) to reconnect Instagram once.
 
 ## 2.33.0
 

@@ -5484,8 +5484,10 @@ export class UploadPost {
    * only), with `instagramAudioVolume` / `instagramVideoVolume` (1-100).
    * Needs the current Instagram connection: the Instagram account returned by
    * getUsers() lists `audio` in `capabilities`. An account connected before it
-   * answers 400 `instagram_reconnect_required` with `connect_url`: reconnect
-   * Instagram once with the same button.
+   * answers 400 `instagram_reconnect_required` with `connect_url`: open it to
+   * reconnect that profile's Instagram once (white label: a new connection link
+   * for the profile from generateJwt()). Same Instagram account; posts,
+   * schedules and settings stay as they are.
    *
    * @param {string} profile - Profile username
    * @param {Object} [options] - Query options

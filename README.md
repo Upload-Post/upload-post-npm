@@ -287,8 +287,10 @@ Each result has `audio_id`, `title`, `display_artist`, `duration_in_ms`, `audio_
 `on_platform_audio_preview_link`; `audioId` returns one audio's details. Music works on
 Reels only (`instagram_audio_reels_only` otherwise) and needs the current Instagram
 connection: the Instagram account lists `audio` in `capabilities`. An account connected
-before it answers `400` `instagram_reconnect_required` with `connect_url`: reconnect
-Instagram once with the same button. Docs:
+before it answers `400` `instagram_reconnect_required` with `connect_url`: open it to
+reconnect that profile's Instagram once (white label: send your user a new connection
+link for the profile with `generateJwt()`). Same Instagram account; posts, schedules and
+settings stay as they are. Docs:
 [Instagram Music for Reels](https://docs.upload-post.com/api/instagram-audio).
 
 ### Check Upload Status
@@ -2722,7 +2724,8 @@ TikTok account; check it before offering a feature.
 The Instagram account reports `capabilities` too: `audio` unlocks
 `searchInstagramAudio()` and `instagramAudioId` / `instagramAudioVolume` /
 `instagramVideoVolume` on Reels. An account connected before the current
-Instagram connection gets it by reconnecting Instagram once.
+Instagram connection gets it by reconnecting Instagram once (open the `connect_url` of
+the `instagram_reconnect_required` error, or send a new connection link for the profile).
 
 If a connection lacks a capability the upload field is simply ignored: the post
 still publishes and the response carries a per-field `warnings` entry. The

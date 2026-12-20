@@ -18630,7 +18630,8 @@ declare module 'upload-post' {
      *
      * Needs the current Instagram connection (`audio` in the Instagram
      * account's `capabilities`); an account connected before it answers 400
-     * `instagram_reconnect_required` with `connect_url`: reconnect Instagram once.
+     * `instagram_reconnect_required` with `connect_url`: open it (white label: a
+     * new connection link from generateJwt()) to reconnect Instagram once.
      *
      * @param profile - Profile username
      * @param options - Query options
