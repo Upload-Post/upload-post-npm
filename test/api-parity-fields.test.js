@@ -151,6 +151,31 @@ describe('new whitelist fields', () => {
   });
 });
 
+describe('Threads "AI info" label', () => {
+  const media = ['https://cdn.example.com/a.jpg'];
+  const calls = {
+    upload: (c, o) => c.upload('https://cdn.example.com/v.mp4', o),
+    uploadPhotos: (c, o) => c.uploadPhotos(media, o),
+    uploadText: (c, o) => c.uploadText(o),
+  };
+  async function sent(method, options) {
+    const c = client();
+    c._request = async (_path, _method, form) => form;
+    return formFields(await calls[method](c, { user: 'p', title: 't', platforms: ['threads'], ...options }));
+  }
+
+  for (const method of Object.keys(calls)) {
+    test(`${method}() sends threads_is_made_with_ai`, async () => {
+      assert.equal((await sent(method, { threadsIsMadeWithAi: true })).threads_is_made_with_ai, 'true');
+      assert.equal((await sent(method, { threads_is_made_with_ai: true })).threads_is_made_with_ai, 'true');
+      // false is sent too: it overrides is_ai_generated on Threads.
+      assert.equal((await sent(method, { threadsIsMadeWithAi: false })).threads_is_made_with_ai, 'false');
+      assert.equal((await sent(method, {})).threads_is_made_with_ai, undefined);
+      assert.equal((await sent(method, { threadsIsMadeWithAi: true, platforms: ['bluesky'] })).threads_is_made_with_ai, undefined);
+    });
+  }
+});
+
 // Ticket #5385: the SDK never forwarded thumbnail_url or made_with_ai for X, so
 // customers had to drop to raw REST to use either.
 describe('X cover and AI disclosure', () => {

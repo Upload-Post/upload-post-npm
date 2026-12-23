@@ -248,6 +248,16 @@ describe('direct messages', () => {
     assert.deepEqual(body().cta_url, { url: 'https://e.com' });
   });
 
+  test('sendDm sends Instagram media, with or without text', async () => {
+    const image = { type: 'image', url: 'https://e.com/a.jpg' };
+    await client().sendDm({ platform: 'instagram', user: 'p1', recipientId: '178', attachments: image });
+    assert.deepEqual(body(), { platform: 'instagram', user: 'p1', recipient_id: '178', attachments: image });
+
+    const files = [image, { type: 'file', url: 'https://e.com/a.pdf' }];
+    await client().sendDm({ platform: 'instagram', user: 'p1', recipientId: '178', message: 'hi', attachments: files });
+    assert.deepEqual(body(), { platform: 'instagram', user: 'p1', recipient_id: '178', message: 'hi', attachments: files });
+  });
+
   test('sendDm sends every WhatsApp field with its API name and shape', async () => {
     const template = { name: 'order_update', language: 'en_US', components: [{ type: 'body', parameters: [{ type: 'text', text: '42' }] }] };
     await client().sendDm({

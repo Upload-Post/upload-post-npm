@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.37.0
+
+### Added
+
+- `threadsIsMadeWithAi` on `upload()`, `uploadPhotos()` and `uploadText()`: adds
+  Threads' "AI info" label to the post (API field `threads_is_made_with_ai`), on
+  text, image, video and carousel posts. The SDK dropped the field until now.
+  `false` turns the label off on Threads when the post also carries
+  `is_ai_generated`. A ghost post cannot carry it.
+
+### Changed
+
+- `sendDm()` documents media on Instagram, which it already sent: `attachments` is
+  one file or up to 10, `{ type: 'image' | 'video' | 'audio' | 'file', url }`, with
+  or without `message`.
+
 ## 2.36.0
 
 X Ads: run ads on your own X (Twitter) ad account (X charges the spend;

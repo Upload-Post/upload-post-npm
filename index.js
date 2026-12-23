@@ -737,6 +737,8 @@ export class UploadPost {
       ['threads_share_to_instagram', 'threadsShareToInstagram'],
       ['threads_share_to_instagram_dark_mode', 'threadsShareToInstagramDarkMode'],
       ['threads_enable_reply_approvals', 'threadsEnableReplyApprovals'],
+      // "AI info" label, on text, image, video and carousel posts.
+      ['threads_is_made_with_ai', 'threadsIsMadeWithAi'],
     ]) {
       this._appendField(form, field, this._pick(options, key, field));
     }
@@ -1178,6 +1180,7 @@ export class UploadPost {
    * @param {boolean} [options.threadsLongTextAsPost] - Post long text as single post (vs thread)
    * @param {string} [options.threadsThreadMediaLayout] - Comma-separated list of how many media items per Threads post (e.g. "5,5")
    * @param {string} [options.threadsTopicTag] - Topic tag for the Threads post (1-50 chars, no periods or ampersands)
+   * @param {boolean} [options.threadsIsMadeWithAi] - Add Threads' "AI info" label to the post (AI-generated content)
    * @param {boolean} [options.threadsSpoilerMedia] - Blur the images or videos of the post as a spoiler
    * @param {Object[]|string} [options.threadsTextSpoilers] - [{offset, length}] ranges of the first post's text hidden as spoilers (max 10)
    *
@@ -1301,6 +1304,7 @@ export class UploadPost {
    * @param {boolean} [options.threadsLongTextAsPost] - Post long text as single post
    * @param {string} [options.threadsThreadMediaLayout] - Comma-separated list of how many media items per Threads post (e.g. "5,5")
    * @param {string} [options.threadsTopicTag] - Topic tag for the Threads post (1-50 chars, no periods or ampersands)
+   * @param {boolean} [options.threadsIsMadeWithAi] - Add Threads' "AI info" label to the post (AI-generated content)
    * @param {boolean} [options.threadsSpoilerMedia] - Blur the images or videos of the post as a spoiler
    * @param {Object[]|string} [options.threadsTextSpoilers] - [{offset, length}] ranges of the first post's text hidden as spoilers (max 10)
    *
@@ -1388,6 +1392,7 @@ export class UploadPost {
    * @param {boolean} [options.threadsLongTextAsPost] - Post long text as single post
    * @param {string} [options.threadsThreadMediaLayout] - Comma-separated list of how many media items per Threads post (e.g. "5,5")
    * @param {string} [options.threadsTopicTag] - Topic tag for the Threads post (1-50 chars, no periods or ampersands)
+   * @param {boolean} [options.threadsIsMadeWithAi] - Add Threads' "AI info" label to the post (AI-generated content)
    * @param {string} [options.threadsGifId] - Attach a GIF: the id of a GIPHY GIF
    * @param {Object[]|string} [options.threadsTextSpoilers] - [{offset, length}] ranges of the first post's text hidden as spoilers (max 10)
    * @param {boolean} [options.threadsGhostPost] - Ghost post: a temporary text post of up to 500 characters (listThreadsGhostPosts shows when it expires; only text spoilers can go with it)
@@ -2579,6 +2584,12 @@ export class UploadPost {
    * attempt counts towards the daily DM limit (shared with AutoDM replies and
    * private replies to comments), which resets at 00:00 UTC.
    *
+   * Instagram takes `message`, `attachments` or both: one file or up to 10,
+   * `{ type: 'image'|'video'|'audio'|'file', url (public https) }`. Images are JPEG
+   * or PNG up to 8 MB; video, audio and `file` (PDF only) up to 25 MB. Several images
+   * go in one message; text always goes first, as its own message, so after a failed
+   * call check the conversation before sending it again.
+   *
    * Telegram (`platform: 'telegram'`) sends from your own connected bot to a
    * person who started it (`recipientId` = their user id): text, media, buttons
    * (`reply_markup`) and sender actions. Reading Telegram conversations needs
@@ -2645,7 +2656,7 @@ export class UploadPost {
    * @param {string} [options.recipientId] - Platform id of the person (WhatsApp: phone number; Messenger: PSID; Bluesky: handle/DID)
    * @param {string} [options.conversationId] - Bluesky: send into this conversation
    * @param {string} [options.message] - Text (optional with attachments, templates or senderAction)
-   * @param {Object|Object[]} [options.attachments] - Media/attachments (WhatsApp: `{ type, url | media_id, caption?, filename? }`; Messenger: `{ type, url | attachment_id }`; Bluesky: a shared post)
+   * @param {Object|Object[]} [options.attachments] - Media/attachments (Instagram: `{ type, url }`; WhatsApp: `{ type, url | media_id, caption?, filename? }`; Messenger: `{ type, url | attachment_id }`; Bluesky: a shared post)
    * @param {Array<Object|string>} [options.buttons] - Instagram link buttons `{ title, url }`; WhatsApp reply buttons `{ title, id? }`; Messenger `{ title, url }` or `{ title, payload }` (max 3)
    * @param {Array<Object|string>} [options.quickReplies] - Instagram quick replies; Messenger: up to 13, strings or `{ title, payload }`
    * @param {string} [options.pageId] - Messenger: send from this connected Page instead of the profile's

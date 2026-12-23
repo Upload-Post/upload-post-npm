@@ -720,6 +720,8 @@ declare module 'upload-post' {
     threadsPollOptions?: string | string[];
     /** Publish a text container without the second threads_publish call */
     threadsAutoPublishText?: boolean;
+    /** Add Threads' "AI info" label: the post is AI-generated (text, image, video and carousel posts) */
+    threadsIsMadeWithAi?: boolean;
     /** Text posts: attach a GIF (the id of a GIPHY GIF) */
     threadsGifId?: string;
     /** Image, video and carousel posts: blur the media as a spoiler */
@@ -2031,7 +2033,9 @@ declare module 'upload-post' {
      */
     message?: string;
     /**
-     * Media / attachments. WhatsApp: one or up to 10 `{ type, url | media_id, caption?, filename? }`.
+     * Media / attachments. Instagram: one or up to 10 `{ type: 'image' | 'video' | 'audio' | 'file', url }`
+     * (public https URL; JPEG/PNG up to 8 MB, the rest up to 25 MB, `file` is PDF only).
+     * WhatsApp: one or up to 10 `{ type, url | media_id, caption?, filename? }`.
      * Messenger: `{ type: 'image' | 'video' | 'audio' | 'file', url | attachment_id }`.
      * Bluesky: only a shared post, `{ type: 'post', url }` or `{ type: 'post', uri }`
      */

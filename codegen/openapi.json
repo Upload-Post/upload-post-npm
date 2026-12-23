@@ -2373,6 +2373,10 @@
                   "threads_spoiler_media": {
                     "type": "boolean",
                     "description": "[Threads] true = blur the images or videos of the post as a spoiler. Image, video and carousel posts. An invalid value is refused with 400 `threads_invalid_field` before anything is queued. Not generally available yet: ignored until it is turned on."
+                  },
+                  "threads_is_made_with_ai": {
+                    "type": "boolean",
+                    "description": "[Threads] Set to `true` to add Threads' \"AI info\" label (`is_made_with_ai`) to the post. Also accepted via the cross-platform `is_ai_generated` alias; this field wins if you send both. See Labeling AI-Generated Content."
                   }
                 }
               }
@@ -2992,6 +2996,10 @@
                   "threads_spoiler_media": {
                     "type": "boolean",
                     "description": "[Threads] true = blur the images or videos of the post as a spoiler. Image, video and carousel posts. An invalid value is refused with 400 `threads_invalid_field` before anything is queued. Not generally available yet: ignored until it is turned on."
+                  },
+                  "threads_is_made_with_ai": {
+                    "type": "boolean",
+                    "description": "[Threads] Set to `true` to add Threads' \"AI info\" label (`is_made_with_ai`) to the post. On a carousel it labels the whole post. Also accepted via the cross-platform `is_ai_generated` alias; this field wins if you send both. See Labeling AI-Generated Content."
                   }
                 }
               }
@@ -3522,6 +3530,10 @@
                   "threads_ghost_post": {
                     "type": "boolean",
                     "description": "[Threads] true = ghost post (a temporary post; GET /api/uploadposts/threads/ghost-posts shows when it expires). One text post of up to 500 characters; only text spoilers can go with it (no topic tag, reply, quote, link, poll, GIF, reply control, AI label, reply approvals, countries, location or Instagram share). An invalid value is refused with 400 `threads_invalid_field` before anything is queued. Not generally available yet: ignored until it is turned on."
+                  },
+                  "threads_is_made_with_ai": {
+                    "type": "boolean",
+                    "description": "[Threads] Set to `true` to add Threads' \"AI info\" label (`is_made_with_ai`) to the post. Also accepted via the cross-platform `is_ai_generated` alias; this field wins if you send both. See Labeling AI-Generated Content."
                   },
                   "facebook_tags": {
                     "type": "string",

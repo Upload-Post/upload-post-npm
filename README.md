@@ -778,7 +778,19 @@ await client.sendDm({
   message: 'Thanks for writing!',
   buttons: [{ title: 'Open the guide', url: 'https://example.com/guide' }],
 });
+
+// Send a photo (message is optional). Up to 10 files, by public https URL:
+// image (JPEG/PNG, 8 MB), video, audio or file (PDF), 25 MB each.
+await client.sendDm({
+  platform: 'instagram',
+  user: 'my-profile',
+  recipientId: '17841400000000000',
+  message: 'Here is the photo',
+  attachments: { type: 'image', url: 'https://example.com/photo.jpg' },
+});
 ```
+
+On Instagram the text goes first, as its own message, and the media follows.
 
 #### WhatsApp DMs
 
@@ -3109,6 +3121,7 @@ for those options.
 - `threadsLinkAttachment` - Force a link preview (text)
 - `threadsPollOptions` - 2–4 poll options (text)
 - `threadsAutoPublishText` - Skip the second publish call on text
+- `threadsIsMadeWithAi` - Add Threads' "AI info" label (`threads_is_made_with_ai`), on text, photo and video posts. Not on a ghost post
 - `threadsGifId` / `threadsSpoilerMedia` / `threadsTextSpoilers` / `threadsGhostPost` - GIF, spoilers and ghost posts
 - `threadsLocationId` - Tag a place (id from `searchThreadsLocations()`)
 - `threadsShareToInstagram` / `threadsShareToInstagramDarkMode` - Also share to the Instagram Story
