@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.36.0
+
+X Ads: run ads on your own X (Twitter) ad account (X charges the spend;
+Upload-Post never does). Only additions: no existing method changes its name,
+arguments or result.
+
+### Added
+
+- 41 methods under "X Ads":
+  - Connection and account: `startXAdsConnection`, `listXAdsGrantAccounts`,
+    `connectXAdsAccount`, `listXAdsAccounts`, `disconnectXAdsAccount`,
+    `getXAdsAccount`, `getXAdsAccountAccess`, `listXAdsFundingInstruments`,
+    `listXAdsPromotableUsers`.
+  - Boost a post that is already on X in one call: `boostXPost`.
+  - Campaigns and line items: `list*`, `get*`, `create*`, `update*`, `pause*`,
+    `resume*` and `delete*` of `XAdsCampaign` and `XAdsLineItem`.
+  - Targeting: `listXAdsTargeting`, `addXAdsTargeting`, `deleteXAdsTargeting`,
+    `listXAdsTargetingOptions`.
+  - Posts: `listXAdsPosts`, `createXAdsPost`, `listXAdsPromotedPosts`,
+    `createXAdsPromotedPosts`, `deleteXAdsPromotedPost`.
+  - Metrics: `getXAdsInsights`.
+  - Custom audiences and lead forms: `listXAdsAudiences`, `getXAdsAudience`,
+    `createXAdsAudience`, `updateXAdsAudienceUsers`, `deleteXAdsAudience`,
+    `listXAdsLeadForms`, `getXAdsLeadForm`.
+- Everything is created paused unless you send `status`. The daily budget goes on
+  each line item, where it is required; a campaign only takes an optional total cap.
+  Money is in micros and ids are strings.
+- The ad account is chosen per call with `accountId` (sent as the `account_id` query
+  parameter, which the API reads like the `X-Ads-Account-Id` header) or `profileUsername`.
+- Deletes need `confirm: true`. No write is retried: `write_outcome_unknown` means
+  that X did not confirm the change, so check X Ads Manager before repeating it.
+- TypeScript: the option fields the API empties with `null` accept it
+  (`totalBudgetAmountLocalMicro`, and also `displayName` of `renameUserProfile` and
+  `forwardTo` of `updatePhoneNumberVoice`).
+- README section "X Ads".
+- codegen/openapi.json gets only the X Ads paths, their tag and their components;
+  nothing else of the newer spec. codegen/generate.py can split an operation whose
+  path ends in a choice (`/{action}`) into one method per value.
+
 ## 2.35.0
 
 ### Added

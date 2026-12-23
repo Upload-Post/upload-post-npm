@@ -1441,6 +1441,76 @@ parameters and body fields. A body that is a list goes through the
 Pinterest answer `503`. Every method is listed under "Pinterest Ads" in
 [Everything else in the API](#everything-else-in-the-api).
 
+### X Ads
+
+Run X (Twitter) ads on your own X ad account
+([guide](https://docs.upload-post.com/api/x-ads)). X charges the ad spend to the
+payment method of that ad account; Upload-Post never does. Everything is created
+**paused** unless you send `status: 'ACTIVE'`. Money is a whole number of micros
+of the ad account's currency (`5500000` is 5.50), and every id is a string,
+post ids included.
+
+Connect the ad account once with `startXAdsConnection` (open the returned
+`authorize_url` in a browser; the Upload-Post dashboard finishes it). Ads and
+publishing share one X authorization per X user: your profiles keep publishing,
+but if that X user is also connected in another Upload-Post account, X has to be
+reconnected there. With several ad accounts, pick one per call with `accountId`,
+or send `profileUsername` to use only the account linked to that profile.
+
+The shortest way is to boost a post that is already on X:
+
+```javascript
+const xAds = { accountId: '18ce54abc1d' };
+
+const { options: [madrid] } = await client.listXAdsTargetingOptions({ ...xAds, kind: 'locations', q: 'Madrid', locationType: 'CITIES' });
+const boost = await client.boostXPost({
+  ...xAds, postId: '1990000000000000001', name: 'Launch post',
+  dailyBudgetAmountLocalMicro: 10000000,           // 10.00 a day
+  totalBudgetAmountLocalMicro: 50000000,           // optional cap
+  endTime: '2027-01-08T00:00:00Z',
+  targeting: [{ targeting_type: 'LOCATION', targeting_value: madrid.targeting_value }],
+});
+
+// Start it: the line item and its campaign must both be ACTIVE.
+await client.resumeXAdsLineItem({ ...xAds, lineItemId: boost.line_item_id });
+await client.resumeXAdsCampaign({ ...xAds, campaignId: boost.campaign_id });
+
+const report = await client.getXAdsInsights({ ...xAds, entity: 'CAMPAIGN', entityIds: boost.campaign_id, granularity: 'DAY' });
+```
+
+Or build it yourself, campaign → line item → targeting → promoted post:
+
+```javascript
+const { campaign_id } = await client.createXAdsCampaign({ ...xAds, name: 'Spring sale', totalBudgetAmountLocalMicro: 100000000 });
+const { line_item_id } = await client.createXAdsLineItem({
+  ...xAds, campaignId: campaign_id, objective: 'ENGAGEMENTS', productType: 'PROMOTED_TWEETS',
+  placements: ['ALL_ON_TWITTER'], dailyBudgetAmountLocalMicro: 10000000,
+  startTime: '2027-01-01T00:00:00Z', endTime: '2027-01-08T00:00:00Z',
+});
+await client.addXAdsTargeting({ ...xAds, lineItemId: line_item_id, criteria: [{ targeting_type: 'LANGUAGE', targeting_value: 'en' }] });
+await client.createXAdsPromotedPosts({ ...xAds, lineItemId: line_item_id, postId: '1990000000000000001' });
+```
+
+- **Budgets:** a campaign takes no daily budget, only an optional total cap; the
+  daily budget is required on every line item.
+- **Objective:** all the line items of a campaign share the same one.
+- **Targeting:** without it X serves the ad **worldwide**. Add it before you resume.
+- **Edit:** `updateXAdsCampaign` and `updateXAdsLineItem` change only the fields
+  you send; `null` empties an optional one, such as the total budget.
+- **Delete:** every `deleteXAds*` needs `confirm: true` and X cannot undo it.
+  `disconnectXAdsAccount` leaves the campaigns running on X: pause them first.
+- **Never repeat a write on your own:** the SDK sends each one once. If the error
+  has `err.code === 'write_outcome_unknown'`, the change may be applied: check X
+  Ads Manager. A boost that stops half way lists what it created in
+  `err.response.details.created`. With `idempotencyKey` (creates, edits, pause and
+  resume), a second request with the same key within 10 minutes answers `409`
+  `duplicate_request` instead of repeating the change.
+
+`createXAdsAudience` and `updateXAdsAudienceUsers` (up to 2500 users per call,
+hashed by Upload-Post before they reach X) reach your own customers, and
+`listXAdsLeadForms` reads your lead forms. Every method is listed under "X Ads" in
+[Everything else in the API](#everything-else-in-the-api).
+
 ### Teams
 
 A team member acts on the owner's account by passing the owner's email:
@@ -2745,6 +2815,52 @@ Methods marked *not generally available* answer HTTP 503 until the feature is sw
 | `postPinterestAdsApi` | `POST /api/uploadposts/ads/pinterest/api/{endpoint}` | Pinterest Ads API v5 POST (59 operations). |
 | `patchPinterestAdsApi` | `PATCH /api/uploadposts/ads/pinterest/api/{endpoint}` | Pinterest Ads API v5 PATCH (36 operations). |
 | `deletePinterestAdsApi` | `DELETE /api/uploadposts/ads/pinterest/api/{endpoint}` | Pinterest Ads API v5 DELETE (18 operations). |
+
+#### X Ads
+
+| Method | Endpoint | What it does |
+| :-- | :-- | :-- |
+| `startXAdsConnection` | `POST /api/uploadposts/ads/x/connect` | Connect an X ad account. |
+| `listXAdsGrantAccounts` | `GET /api/uploadposts/ads/x/grants/{grant_id}/accounts` | List the ad accounts of a sign-in. |
+| `listXAdsAccounts` | `GET /api/uploadposts/ads/x/accounts` | List connected ad accounts. |
+| `connectXAdsAccount` | `POST /api/uploadposts/ads/x/accounts` | Connect one ad account of a sign-in. |
+| `disconnectXAdsAccount` | `DELETE /api/uploadposts/ads/x/accounts/{account_id}` | Disconnect an ad account. |
+| `getXAdsAccount` | `GET /api/uploadposts/ads/x/account` | Get the ad account. |
+| `getXAdsAccountAccess` | `GET /api/uploadposts/ads/x/account/access` | Get what the X user may do. |
+| `listXAdsFundingInstruments` | `GET /api/uploadposts/ads/x/funding-instruments` | List funding instruments. |
+| `listXAdsPromotableUsers` | `GET /api/uploadposts/ads/x/promotable-users` | List promotable X users. |
+| `listXAdsCampaigns` | `GET /api/uploadposts/ads/x/campaigns` | List campaigns. |
+| `createXAdsCampaign` | `POST /api/uploadposts/ads/x/campaigns` | Create a campaign. |
+| `getXAdsCampaign` | `GET /api/uploadposts/ads/x/campaigns/{campaign_id}` | Get a campaign. |
+| `updateXAdsCampaign` | `PATCH /api/uploadposts/ads/x/campaigns/{campaign_id}` | Update a campaign. |
+| `deleteXAdsCampaign` | `DELETE /api/uploadposts/ads/x/campaigns/{campaign_id}` | Delete a campaign. |
+| `pauseXAdsCampaign` | `POST /api/uploadposts/ads/x/campaigns/{campaign_id}/pause` | Pause a campaign. |
+| `resumeXAdsCampaign` | `POST /api/uploadposts/ads/x/campaigns/{campaign_id}/resume` | Resume a campaign. |
+| `listXAdsLineItems` | `GET /api/uploadposts/ads/x/line-items` | List line items. |
+| `createXAdsLineItem` | `POST /api/uploadposts/ads/x/line-items` | Create a line item. |
+| `getXAdsLineItem` | `GET /api/uploadposts/ads/x/line-items/{line_item_id}` | Get a line item. |
+| `updateXAdsLineItem` | `PATCH /api/uploadposts/ads/x/line-items/{line_item_id}` | Update a line item. |
+| `deleteXAdsLineItem` | `DELETE /api/uploadposts/ads/x/line-items/{line_item_id}` | Delete a line item. |
+| `pauseXAdsLineItem` | `POST /api/uploadposts/ads/x/line-items/{line_item_id}/pause` | Pause a line item. |
+| `resumeXAdsLineItem` | `POST /api/uploadposts/ads/x/line-items/{line_item_id}/resume` | Resume a line item. |
+| `listXAdsPromotedPosts` | `GET /api/uploadposts/ads/x/promoted-posts` | List promoted posts. |
+| `createXAdsPromotedPosts` | `POST /api/uploadposts/ads/x/promoted-posts` | Promote posts in a line item. |
+| `deleteXAdsPromotedPost` | `DELETE /api/uploadposts/ads/x/promoted-posts/{promoted_post_id}` | Stop promoting a post. |
+| `listXAdsPosts` | `GET /api/uploadposts/ads/x/posts` | List posts to promote. |
+| `createXAdsPost` | `POST /api/uploadposts/ads/x/posts` | Create a post to promote. |
+| `boostXPost` | `POST /api/uploadposts/ads/x/boost` | Boost an existing post. |
+| `listXAdsTargeting` | `GET /api/uploadposts/ads/x/targeting` | List targeting criteria. |
+| `addXAdsTargeting` | `POST /api/uploadposts/ads/x/targeting` | Add targeting criteria. |
+| `deleteXAdsTargeting` | `DELETE /api/uploadposts/ads/x/targeting/{targeting_id}` | Remove a targeting criterion. |
+| `listXAdsTargetingOptions` | `GET /api/uploadposts/ads/x/targeting/options/{kind}` | Search targeting values. |
+| `getXAdsInsights` | `GET /api/uploadposts/ads/x/insights` | Get ad metrics. |
+| `listXAdsAudiences` | `GET /api/uploadposts/ads/x/audiences` | List custom audiences. |
+| `createXAdsAudience` | `POST /api/uploadposts/ads/x/audiences` | Create a custom audience. |
+| `getXAdsAudience` | `GET /api/uploadposts/ads/x/audiences/{audience_id}` | Get a custom audience. |
+| `deleteXAdsAudience` | `DELETE /api/uploadposts/ads/x/audiences/{audience_id}` | Delete a custom audience. |
+| `updateXAdsAudienceUsers` | `POST /api/uploadposts/ads/x/audiences/{audience_id}/users` | Add or remove audience users. |
+| `listXAdsLeadForms` | `GET /api/uploadposts/ads/x/lead-forms` | List lead forms. |
+| `getXAdsLeadForm` | `GET /api/uploadposts/ads/x/lead-forms/{lead_form_id}` | Get a lead form. |
 <!-- /openapi:methods -->
 
 ## What a TikTok connection can do (`capabilities`)

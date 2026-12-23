@@ -45,7 +45,13 @@ for (const [route, item] of Object.entries(spec.paths)) {
     for (const content of Object.values(op.requestBody?.content || {})) {
       for (const name of resolve(content.schema).required || []) required.add(name);
     }
-    OPS.push({ id: op.operationId, verb: verb.toUpperCase(), route, required: [...required], security: op.security });
+    // "split": one method per value of a path parameter (pause..., resume...).
+    const split = map.split?.[op.operationId];
+    const parts = split
+      ? Object.entries(split.methods).map(([value, m]) => ({ id: m.name, route: route.replace(`{${split.param}}`, value) }))
+      : [{ id: op.operationId, route }];
+    if (split) required.delete(split.param);
+    for (const part of parts) OPS.push({ ...part, verb: verb.toUpperCase(), required: [...required], security: op.security });
   }
 }
 

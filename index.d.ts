@@ -3476,7 +3476,7 @@ declare module 'upload-post' {
     /** The username of the profile to rename. It is not changed. */
     username: string;
     /** New label. Trimmed; no line breaks. Empty string or null clears it. */
-    displayName: string;
+    displayName: string | null;
   }
 
   /** Answer of `renameUserProfile`. */
@@ -15814,7 +15814,7 @@ declare module 'upload-post' {
   export interface UpdatePhoneNumberVoiceOptions extends ApiParams {
     /** Upload-Post id of the number (`pn_...`). */
     numberId: string;
-    forwardTo?: string;
+    forwardTo?: string | null;
     voicemailEnabled?: boolean;
     voicemailGreeting?: string;
     recordingEnabled?: boolean;
@@ -16587,6 +16587,1021 @@ declare module 'upload-post' {
     data?: any;
     cached?: boolean;
     born_paused?: number;
+  }
+
+  /** Options of `startXAdsConnection` (`POST /api/uploadposts/ads/x/connect`). Any other API field is sent as well. */
+  export interface StartXAdsConnectionOptions extends ApiParams {
+    /** Link the ad account to this profile. */
+    profileUsername?: string;
+    /** Where to send the advertiser afterwards. Receives `grant_id`, `ad_accounts_count` and, when it was connected at once, `account_id`. */
+    redirectUrl?: string;
+  }
+
+  /** Answer of `startXAdsConnection`. */
+  export interface StartXAdsConnectionResponse extends ApiResponse {
+    success?: boolean;
+    authorize_url?: string;
+    expires_in?: number;
+    scopes?: string[];
+  }
+
+  /** Options of `listXAdsGrantAccounts` (`GET /api/uploadposts/ads/x/grants/{grant_id}/accounts`). Any other API field is sent as well. */
+  export interface ListXAdsGrantAccountsOptions extends ApiParams {
+    /** `grant_id` returned when the sign-in finished. */
+    grantId: string;
+  }
+
+  /** Answer of `listXAdsGrantAccounts`. */
+  export interface ListXAdsGrantAccountsResponse extends ApiResponse {
+    success?: boolean;
+    grant_id?: string;
+    ad_accounts?: ({ account_id?: string; name?: string; business_name?: string; timezone?: string; status?: string; connected?: boolean; [key: string]: any })[];
+    count?: number;
+  }
+
+  /** Options of `listXAdsAccounts` (`GET /api/uploadposts/ads/x/accounts`). Any other API field is sent as well. */
+  export interface ListXAdsAccountsOptions extends ApiParams {
+  }
+
+  /** Answer of `listXAdsAccounts`. */
+  export interface ListXAdsAccountsResponse extends ApiResponse {
+    success?: boolean;
+    accounts?: ({ account_id?: string; name?: string; currency?: string; timezone?: string; status?: string; default?: boolean; reauth_required?: boolean; connected_at?: string; updated_at?: string; profiles?: string[]; [key: string]: any })[];
+    count?: number;
+  }
+
+  /** Options of `connectXAdsAccount` (`POST /api/uploadposts/ads/x/accounts`). Any other API field is sent as well. */
+  export interface ConnectXAdsAccountOptions extends ApiParams {
+    grantId: string;
+    accountId: string;
+    /** Link it to this profile. */
+    profileUsername?: string;
+    /** Use it when a request names no account. */
+    default?: boolean;
+  }
+
+  /** Answer of `connectXAdsAccount`. */
+  export interface ConnectXAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    account?: { account_id?: string; name?: string; currency?: string; timezone?: string; status?: string; default?: boolean; reauth_required?: boolean; connected_at?: string; updated_at?: string; profiles?: string[]; [key: string]: any };
+  }
+
+  /** Options of `disconnectXAdsAccount` (`DELETE /api/uploadposts/ads/x/accounts/{account_id}`). Any other API field is sent as well. */
+  export interface DisconnectXAdsAccountOptions extends ApiParams {
+    /** Ad account id. */
+    accountId: string;
+    /** Only unlink this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `disconnectXAdsAccount`. */
+  export interface DisconnectXAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    message?: string;
+    account_id?: string;
+    unlinked_profiles?: string[];
+  }
+
+  /** Options of `getXAdsAccount` (`GET /api/uploadposts/ads/x/account`). Any other API field is sent as well. */
+  export interface GetXAdsAccountOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getXAdsAccount`. */
+  export interface GetXAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    account?: Record<string, any>;
+  }
+
+  /** Options of `getXAdsAccountAccess` (`GET /api/uploadposts/ads/x/account/access`). Any other API field is sent as well. */
+  export interface GetXAdsAccountAccessOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getXAdsAccountAccess`. */
+  export interface GetXAdsAccountAccessResponse extends ApiResponse {
+    success?: boolean;
+    account_id?: string;
+    x_user_id?: string;
+    permissions?: string[];
+    scopes?: string[];
+  }
+
+  /** Options of `listXAdsFundingInstruments` (`GET /api/uploadposts/ads/x/funding-instruments`). Any other API field is sent as well. */
+  export interface ListXAdsFundingInstrumentsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Comma-separated ids (max 200). */
+    ids?: string;
+    /** Field and direction, like `created_at-desc`. */
+    sortBy?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsFundingInstruments`. */
+  export interface ListXAdsFundingInstrumentsResponse extends ApiResponse {
+    success?: boolean;
+    funding_instruments?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `listXAdsPromotableUsers` (`GET /api/uploadposts/ads/x/promotable-users`). Any other API field is sent as well. */
+  export interface ListXAdsPromotableUsersOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Comma-separated ids (max 200). */
+    ids?: string;
+    /** Field and direction, like `created_at-desc`. */
+    sortBy?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsPromotableUsers`. */
+  export interface ListXAdsPromotableUsersResponse extends ApiResponse {
+    success?: boolean;
+    promotable_users?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `listXAdsCampaigns` (`GET /api/uploadposts/ads/x/campaigns`). Any other API field is sent as well. */
+  export interface ListXAdsCampaignsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Comma-separated ids (max 200). */
+    ids?: string;
+    /** Comma-separated funding instrument ids. */
+    fundingInstrumentId?: string;
+    /** Text the name contains. */
+    name?: string;
+    /** Field and direction, like `created_at-desc`. */
+    sortBy?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Include drafts. */
+    withDraft?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsCampaigns`. */
+  export interface ListXAdsCampaignsResponse extends ApiResponse {
+    success?: boolean;
+    campaigns?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `createXAdsCampaign` (`POST /api/uploadposts/ads/x/campaigns`). Any other API field is sent as well. */
+  export interface CreateXAdsCampaignOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Who pays. Optional when the ad account has a single usable one. */
+    fundingInstrumentId?: string;
+    name: string;
+    /** Optional cap for the whole campaign, in micros of the ad account's currency: 5500000 is 5.50. */
+    totalBudgetAmountLocalMicro?: number;
+    purchaseOrderNumber?: string;
+    budgetOptimization?: "LINE_ITEM" | (string & {});
+    /** `PAUSED` unless you send another one. */
+    status?: "ACTIVE" | "PAUSED" | "DRAFT" | (string & {});
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `createXAdsCampaign`. */
+  export interface CreateXAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    status?: string;
+    campaign?: Record<string, any>;
+  }
+
+  /** Options of `getXAdsCampaign` (`GET /api/uploadposts/ads/x/campaigns/{campaign_id}`). Any other API field is sent as well. */
+  export interface GetXAdsCampaignOptions extends ApiParams {
+    /** Campaign id. */
+    campaignId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+  }
+
+  /** Answer of `getXAdsCampaign`. */
+  export interface GetXAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign?: Record<string, any>;
+  }
+
+  /** Options of `updateXAdsCampaign` (`PATCH /api/uploadposts/ads/x/campaigns/{campaign_id}`). Any other API field is sent as well. */
+  export interface UpdateXAdsCampaignOptions extends ApiParams {
+    /** Campaign id. */
+    campaignId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    name?: string;
+    /** Only for old campaigns that carry their own daily budget; every new one has it on its line items. */
+    dailyBudgetAmountLocalMicro?: number;
+    /** Micros of the ad account's currency. */
+    totalBudgetAmountLocalMicro?: number | null;
+    purchaseOrderNumber?: string;
+    budgetOptimization?: "LINE_ITEM" | (string & {});
+    status?: "ACTIVE" | "PAUSED" | (string & {});
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `updateXAdsCampaign`. */
+  export interface UpdateXAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    status?: string;
+    updated?: string[];
+    campaign?: Record<string, any>;
+  }
+
+  /** Options of `deleteXAdsCampaign` (`DELETE /api/uploadposts/ads/x/campaigns/{campaign_id}`). Any other API field is sent as well. */
+  export interface DeleteXAdsCampaignOptions extends ApiParams {
+    /** Campaign id. */
+    campaignId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Must be true: X cannot undo it. Also accepted as `?confirm=true`. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteXAdsCampaign`. */
+  export interface DeleteXAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    deleted?: boolean;
+  }
+
+  /** Options of `pauseXAdsCampaign` (`POST /api/uploadposts/ads/x/campaigns/{campaign_id}/pause`). Any other API field is sent as well. */
+  export interface PauseXAdsCampaignOptions extends ApiParams {
+    /** Campaign id. */
+    campaignId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `pauseXAdsCampaign`. */
+  export interface PauseXAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    status?: string;
+    updated?: string[];
+    campaign?: Record<string, any>;
+  }
+
+  /** Options of `resumeXAdsCampaign` (`POST /api/uploadposts/ads/x/campaigns/{campaign_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeXAdsCampaignOptions extends ApiParams {
+    /** Campaign id. */
+    campaignId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `resumeXAdsCampaign`. */
+  export interface ResumeXAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    status?: string;
+    updated?: string[];
+    campaign?: Record<string, any>;
+  }
+
+  /** Options of `listXAdsLineItems` (`GET /api/uploadposts/ads/x/line-items`). Any other API field is sent as well. */
+  export interface ListXAdsLineItemsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Comma-separated ids (max 200). */
+    ids?: string;
+    /** Comma-separated campaign ids. */
+    campaignId?: string;
+    /** Comma-separated funding instrument ids. */
+    fundingInstrumentId?: string;
+    /** Text the name contains. */
+    name?: string;
+    /** Field and direction, like `created_at-desc`. */
+    sortBy?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Include drafts. */
+    withDraft?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsLineItems`. */
+  export interface ListXAdsLineItemsResponse extends ApiResponse {
+    success?: boolean;
+    line_items?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `createXAdsLineItem` (`POST /api/uploadposts/ads/x/line-items`). Any other API field is sent as well. */
+  export interface CreateXAdsLineItemOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    campaignId: string;
+    objective: "APP_ENGAGEMENTS" | "APP_INSTALLS" | "REACH" | "FOLLOWERS" | "ENGAGEMENTS" | "VIDEO_VIEWS" | "PREROLL_VIEWS" | "WEBSITE_CLICKS" | (string & {});
+    /** Where the ads show. */
+    placements: ("ALL_ON_TWITTER" | "PUBLISHER_NETWORK" | "TAP_BANNER" | "TAP_FULL" | "TAP_FULL_LANDSCAPE" | "TAP_NATIVE" | "TAP_MRECT" | "TWITTER_PROFILE" | "TWITTER_REPLIES" | "TWITTER_SEARCH" | "TWITTER_TIMELINE" | (string & {}))[];
+    /** `PROMOTED_ACCOUNT` for the `FOLLOWERS` objective, `PROMOTED_TWEETS` for the rest of post promotions. */
+    productType: "MEDIA" | "PROMOTED_ACCOUNT" | "PROMOTED_TWEETS" | (string & {});
+    primaryWebEventTag?: string;
+    standardDelivery?: boolean;
+    name?: string;
+    /** Micros of the ad account's currency: 5500000 is 5.50. */
+    dailyBudgetAmountLocalMicro: number;
+    /** Micros of the ad account's currency. */
+    totalBudgetAmountLocalMicro?: number;
+    /** With its offset, like `2027-01-01T00:00:00Z`. */
+    startTime: string;
+    endTime: string;
+    /** Automatic when neither this nor `bid_amount_local_micro` is sent. `MAX` and `TARGET` need `bid_amount_local_micro`. `TARGET` is not available for every objective, and `FOLLOWERS` does not take `MAX`. */
+    bidStrategy?: "AUTO" | "MAX" | "TARGET" | (string & {});
+    bidAmountLocalMicro?: number;
+    /** `ENGAGEMENT`, `LINK_CLICKS`, `MAX_REACH`, `VIDEO_VIEW`, `VIEW_6S`, `VIEW_15S`, `SITE_VISITS`, `FOLLOWERS`, `APP_CLICKS`, `APP_INSTALLS`... */
+    goal?: string;
+    payBy?: "APP_CLICK" | "IMPRESSION" | "LINK_CLICK" | (string & {});
+    audienceExpansion?: "BROAD" | "DEFINED" | "EXPANDED" | (string & {});
+    frequencyCap?: number;
+    durationInDays?: 1 | 7 | 30;
+    /** Content categories of the advertiser. */
+    categories?: string[];
+    advertiserDomain?: string;
+    advertiserUserId?: string;
+    androidAppStoreIdentifier?: string;
+    iosAppStoreIdentifier?: string;
+    /** `PAUSED` unless you send another one. */
+    status?: "ACTIVE" | "PAUSED" | "DRAFT" | (string & {});
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `createXAdsLineItem`. */
+  export interface CreateXAdsLineItemResponse extends ApiResponse {
+    success?: boolean;
+    line_item_id?: string;
+    status?: string;
+    line_item?: Record<string, any>;
+  }
+
+  /** Options of `getXAdsLineItem` (`GET /api/uploadposts/ads/x/line-items/{line_item_id}`). Any other API field is sent as well. */
+  export interface GetXAdsLineItemOptions extends ApiParams {
+    /** Line item id. */
+    lineItemId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+  }
+
+  /** Answer of `getXAdsLineItem`. */
+  export interface GetXAdsLineItemResponse extends ApiResponse {
+    success?: boolean;
+    line_item?: Record<string, any>;
+  }
+
+  /** Options of `updateXAdsLineItem` (`PATCH /api/uploadposts/ads/x/line-items/{line_item_id}`). Any other API field is sent as well. */
+  export interface UpdateXAdsLineItemOptions extends ApiParams {
+    /** Line item id. */
+    lineItemId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    name?: string;
+    /** Micros of the ad account's currency: 5500000 is 5.50. */
+    dailyBudgetAmountLocalMicro?: number;
+    /** Micros of the ad account's currency. */
+    totalBudgetAmountLocalMicro?: number | null;
+    /** With its offset, like `2027-01-01T00:00:00Z`. */
+    startTime?: string;
+    endTime?: string;
+    /** `MAX` and `TARGET` need `bid_amount_local_micro`. */
+    bidStrategy?: "AUTO" | "MAX" | "TARGET" | (string & {});
+    bidAmountLocalMicro?: number;
+    /** `ENGAGEMENT`, `LINK_CLICKS`, `MAX_REACH`, `VIDEO_VIEW`, `VIEW_6S`, `VIEW_15S`, `SITE_VISITS`, `FOLLOWERS`, `APP_CLICKS`, `APP_INSTALLS`... */
+    goal?: string;
+    payBy?: "APP_CLICK" | "IMPRESSION" | "LINK_CLICK" | (string & {});
+    audienceExpansion?: "BROAD" | "DEFINED" | "EXPANDED" | (string & {});
+    frequencyCap?: number;
+    durationInDays?: 1 | 7 | 30;
+    /** Content categories of the advertiser. */
+    categories?: string[];
+    advertiserDomain?: string;
+    advertiserUserId?: string;
+    androidAppStoreIdentifier?: string;
+    iosAppStoreIdentifier?: string;
+    status?: "ACTIVE" | "PAUSED" | (string & {});
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `updateXAdsLineItem`. */
+  export interface UpdateXAdsLineItemResponse extends ApiResponse {
+    success?: boolean;
+    line_item_id?: string;
+    status?: string;
+    updated?: string[];
+    line_item?: Record<string, any>;
+  }
+
+  /** Options of `deleteXAdsLineItem` (`DELETE /api/uploadposts/ads/x/line-items/{line_item_id}`). Any other API field is sent as well. */
+  export interface DeleteXAdsLineItemOptions extends ApiParams {
+    /** Line item id. */
+    lineItemId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Must be true: X cannot undo it. Also accepted as `?confirm=true`. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteXAdsLineItem`. */
+  export interface DeleteXAdsLineItemResponse extends ApiResponse {
+    success?: boolean;
+    line_item_id?: string;
+    deleted?: boolean;
+  }
+
+  /** Options of `pauseXAdsLineItem` (`POST /api/uploadposts/ads/x/line-items/{line_item_id}/pause`). Any other API field is sent as well. */
+  export interface PauseXAdsLineItemOptions extends ApiParams {
+    /** Line item id. */
+    lineItemId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `pauseXAdsLineItem`. */
+  export interface PauseXAdsLineItemResponse extends ApiResponse {
+    success?: boolean;
+    line_item_id?: string;
+    status?: string;
+    updated?: string[];
+    line_item?: Record<string, any>;
+  }
+
+  /** Options of `resumeXAdsLineItem` (`POST /api/uploadposts/ads/x/line-items/{line_item_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeXAdsLineItemOptions extends ApiParams {
+    /** Line item id. */
+    lineItemId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `resumeXAdsLineItem`. */
+  export interface ResumeXAdsLineItemResponse extends ApiResponse {
+    success?: boolean;
+    line_item_id?: string;
+    status?: string;
+    updated?: string[];
+    line_item?: Record<string, any>;
+  }
+
+  /** Options of `listXAdsPromotedPosts` (`GET /api/uploadposts/ads/x/promoted-posts`). Any other API field is sent as well. */
+  export interface ListXAdsPromotedPostsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Comma-separated ids (max 200). */
+    ids?: string;
+    /** Comma-separated line item ids. */
+    lineItemId?: string;
+    /** Field and direction, like `created_at-desc`. */
+    sortBy?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsPromotedPosts`. */
+  export interface ListXAdsPromotedPostsResponse extends ApiResponse {
+    success?: boolean;
+    promoted_posts?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `createXAdsPromotedPosts` (`POST /api/uploadposts/ads/x/promoted-posts`). Any other API field is sent as well. */
+  export interface CreateXAdsPromotedPostsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    lineItemId: string;
+    /** Id of a post on X, as a string. */
+    postId?: string;
+    /** Up to 50 posts, instead of `post_id`. */
+    postIds?: string[];
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `createXAdsPromotedPosts`. */
+  export interface CreateXAdsPromotedPostsResponse extends ApiResponse {
+    success?: boolean;
+    line_item_id?: string;
+    promoted_posts?: (Record<string, any>)[];
+    count?: number;
+  }
+
+  /** Options of `deleteXAdsPromotedPost` (`DELETE /api/uploadposts/ads/x/promoted-posts/{promoted_post_id}`). Any other API field is sent as well. */
+  export interface DeleteXAdsPromotedPostOptions extends ApiParams {
+    /** Promoted post id (not the post id). */
+    promotedPostId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Must be true: X cannot undo it. Also accepted as `?confirm=true`. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteXAdsPromotedPost`. */
+  export interface DeleteXAdsPromotedPostResponse extends ApiResponse {
+    success?: boolean;
+    promoted_post_id?: string;
+    deleted?: boolean;
+  }
+
+  /** Options of `listXAdsPosts` (`GET /api/uploadposts/ads/x/posts`). Any other API field is sent as well. */
+  export interface ListXAdsPostsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** `all` (default), `organic` or `promoted_only` (never shown on the profile). */
+    type?: "all" | "organic" | "promoted_only" | (string & {});
+    /** Comma-separated post ids (max 200). */
+    ids?: string;
+    /** Only posts of this X user. Default: the ad account's own. */
+    xUserId?: string;
+    /** Text the ad name contains. */
+    name?: string;
+    /** Include mentions and replies. */
+    includeMentionsAndReplies?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsPosts`. */
+  export interface ListXAdsPostsResponse extends ApiResponse {
+    success?: boolean;
+    posts?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `createXAdsPost` (`POST /api/uploadposts/ads/x/posts`). Any other API field is sent as well. */
+  export interface CreateXAdsPostOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    text?: string;
+    promotedOnly?: boolean;
+    /** X user who writes it. Optional when the ad account has a single `FULL` promotable user. */
+    asUserId?: string;
+    mediaKeys?: string[];
+    cardUri?: string;
+    name?: string;
+    conversationSettings?: "EVERYONE" | "FOLLOWING" | "MENTIONED_USERS" | (string & {});
+    videoTitle?: string;
+    videoDescription?: string;
+    videoCta?: string;
+    videoCtaValue?: string;
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `createXAdsPost`. */
+  export interface CreateXAdsPostResponse extends ApiResponse {
+    success?: boolean;
+    post_id?: string;
+    promoted_only?: boolean;
+    post?: Record<string, any>;
+  }
+
+  /** Options of `boostXPost` (`POST /api/uploadposts/ads/x/boost`). Any other API field is sent as well. */
+  export interface BoostXPostOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Id of a post on X, as a string. */
+    postId?: string;
+    /** Up to 50 posts, instead of `post_id`. */
+    postIds?: string[];
+    name?: string;
+    /** Micros of the ad account's currency: 5500000 is 5.50. */
+    dailyBudgetAmountLocalMicro: number;
+    /** Micros of the ad account's currency. */
+    totalBudgetAmountLocalMicro?: number;
+    endTime: string;
+    /** Now when omitted. */
+    startTime?: string;
+    objective?: "ENGAGEMENTS" | "REACH" | "VIDEO_VIEWS" | "WEBSITE_CLICKS" | "FOLLOWERS" | (string & {});
+    /** Where the ads show. */
+    placements?: ("ALL_ON_TWITTER" | "PUBLISHER_NETWORK" | "TAP_BANNER" | "TAP_FULL" | "TAP_FULL_LANDSCAPE" | "TAP_NATIVE" | "TAP_MRECT" | "TWITTER_PROFILE" | "TWITTER_REPLIES" | "TWITTER_SEARCH" | "TWITTER_TIMELINE" | (string & {}))[];
+    targeting?: ({ targeting_type: string; targeting_value: string; operator_type?: "EQ" | "NE" | "GTE" | "LT" | (string & {}); [key: string]: any })[];
+    /** Automatic when neither this nor `bid_amount_local_micro` is sent. `MAX` and `TARGET` need `bid_amount_local_micro`. `TARGET` is not available for every objective, and `FOLLOWERS` does not take `MAX`. */
+    bidStrategy?: "AUTO" | "MAX" | "TARGET" | (string & {});
+    bidAmountLocalMicro?: number;
+    /** `ENGAGEMENT`, `LINK_CLICKS`, `MAX_REACH`, `VIDEO_VIEW`, `VIEW_6S`, `VIEW_15S`, `SITE_VISITS`, `FOLLOWERS`, `APP_CLICKS`, `APP_INSTALLS`... */
+    goal?: string;
+    payBy?: "APP_CLICK" | "IMPRESSION" | "LINK_CLICK" | (string & {});
+    audienceExpansion?: "BROAD" | "DEFINED" | "EXPANDED" | (string & {});
+    frequencyCap?: number;
+    durationInDays?: 1 | 7 | 30;
+    advertiserDomain?: string;
+    fundingInstrumentId?: string;
+    status?: "ACTIVE" | "PAUSED" | (string & {});
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `boostXPost`. */
+  export interface BoostXPostResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    line_item_id?: string;
+    promoted_post_ids?: string[];
+    targeting_ids?: string[];
+    post_ids?: string[];
+    status?: string;
+    objective?: string;
+  }
+
+  /** Options of `listXAdsTargeting` (`GET /api/uploadposts/ads/x/targeting`). Any other API field is sent as well. */
+  export interface ListXAdsTargetingOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Comma-separated line item ids. */
+    lineItemId: string;
+    /** Comma-separated ids (max 200). */
+    ids?: string;
+    /** Language of the names. */
+    lang?: string;
+    /** Field and direction, like `created_at-desc`. */
+    sortBy?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsTargeting`. */
+  export interface ListXAdsTargetingResponse extends ApiResponse {
+    success?: boolean;
+    targeting?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `addXAdsTargeting` (`POST /api/uploadposts/ads/x/targeting`). Any other API field is sent as well. */
+  export interface AddXAdsTargetingOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    lineItemId: string;
+    criteria?: ({ targeting_type: string; targeting_value: string; operator_type?: "EQ" | "NE" | "GTE" | "LT" | (string & {}); [key: string]: any })[];
+    /** `LOCATION`, `AGE`, `GENDER`, `LANGUAGE`, `INTEREST`, `PLATFORM`, `DEVICE`, `BROAD_KEYWORD`, `PHRASE_KEYWORD`, `SIMILAR_TO_FOLLOWERS_OF_USER`, `CUSTOM_AUDIENCE`, `CONVERSATION`, `EVENT`... TV targeting is not available. */
+    targetingType?: string;
+    targetingValue?: string;
+    operatorType?: "EQ" | "NE" | "GTE" | "LT" | (string & {});
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `addXAdsTargeting`. */
+  export interface AddXAdsTargetingResponse extends ApiResponse {
+    success?: boolean;
+    line_item_id?: string;
+    targeting?: (Record<string, any>)[];
+    count?: number;
+  }
+
+  /** Options of `deleteXAdsTargeting` (`DELETE /api/uploadposts/ads/x/targeting/{targeting_id}`). Any other API field is sent as well. */
+  export interface DeleteXAdsTargetingOptions extends ApiParams {
+    /** Targeting criterion id. */
+    targetingId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Must be true: X cannot undo it. Also accepted as `?confirm=true`. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteXAdsTargeting`. */
+  export interface DeleteXAdsTargetingResponse extends ApiResponse {
+    success?: boolean;
+    targeting_id?: string;
+    deleted?: boolean;
+  }
+
+  /** Options of `listXAdsTargetingOptions` (`GET /api/uploadposts/ads/x/targeting/options/{kind}`). Any other API field is sent as well. */
+  export interface ListXAdsTargetingOptionsOptions extends ApiParams {
+    /** Catalog. */
+    kind: "locations" | "interests" | "languages" | "devices" | "platforms" | "events" | "conversations" | (string & {});
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Search text (all but events and conversations). */
+    q?: string;
+    /** Locations: two-letter country code. */
+    countryCode?: string;
+    /** Locations. */
+    locationType?: "COUNTRIES" | "REGIONS" | "METROS" | "CITIES" | "POSTAL_CODES" | (string & {});
+    /** Events (required): comma-separated `CONFERENCE`, `HOLIDAY`, `MUSIC_AND_ENTERTAINMENT`, `OTHER`, `POLITICS`, `RECURRING`, `SPORTS`. */
+    eventTypes?: string;
+    /** Events: comma-separated country codes. */
+    countryCodes?: string;
+    /** Events. */
+    startTime?: string;
+    /** Events. */
+    endTime?: string;
+    /** Conversations. */
+    conversationType?: string;
+    /** Platforms: language of the names. */
+    lang?: string;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsTargetingOptions`. */
+  export interface ListXAdsTargetingOptionsResponse extends ApiResponse {
+    success?: boolean;
+    kind?: string;
+    options?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `getXAdsInsights` (`GET /api/uploadposts/ads/x/insights`). Any other API field is sent as well. */
+  export interface GetXAdsInsightsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** What the ids are. */
+    entity?: "ACCOUNT" | "CAMPAIGN" | "FUNDING_INSTRUMENT" | "LINE_ITEM" | "PROMOTED_ACCOUNT" | "PROMOTED_POST" | (string & {});
+    /** Comma-separated ids (max 20). Optional only for `ACCOUNT`. */
+    entityIds?: string;
+    /** A date (a day in the ad account's time zone) or a whole hour in ISO 8601. Default: 7 days. */
+    start?: string;
+    /** A date, included, or a whole hour in ISO 8601, not included. Default: today. */
+    end?: string;
+    /** `DAY` needs dates (or midnights in the ad account's time zone). */
+    granularity?: "TOTAL" | "DAY" | "HOUR" | (string & {});
+    /** Where the ads were shown. */
+    placement?: "ALL_ON_TWITTER" | "SPOTLIGHT" | "TREND" | (string & {});
+    /** Comma-separated `ENGAGEMENT`, `BILLING` (both by default), `VIDEO`, `WEB_CONVERSION`, `MOBILE_CONVERSION`, `LIFE_TIME_VALUE_MOBILE_CONVERSION`. `ACCOUNT` only has `ENGAGEMENT`. */
+    metricGroups?: string;
+  }
+
+  /** Answer of `getXAdsInsights`. */
+  export interface GetXAdsInsightsResponse extends ApiResponse {
+    success?: boolean;
+    entity?: string;
+    granularity?: string;
+    placement?: string;
+    metric_groups?: string[];
+    start?: string;
+    end?: string;
+    timezone?: string;
+    currency?: string;
+    periods?: string[];
+    totals?: Record<string, any>;
+    rows?: ({ id?: string; metrics?: Record<string, any>; [key: string]: any })[];
+  }
+
+  /** Options of `listXAdsAudiences` (`GET /api/uploadposts/ads/x/audiences`). Any other API field is sent as well. */
+  export interface ListXAdsAudiencesOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Comma-separated ids (max 200). */
+    ids?: string;
+    /** Text the name contains. */
+    name?: string;
+    /** Yours or shared with you. */
+    permissionScope?: "OWNER" | "SHARED" | (string & {});
+    /** Field and direction, like `created_at-desc`. */
+    sortBy?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Rows per page (1-1000, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsAudiences`. */
+  export interface ListXAdsAudiencesResponse extends ApiResponse {
+    success?: boolean;
+    audiences?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `createXAdsAudience` (`POST /api/uploadposts/ads/x/audiences`). Any other API field is sent as well. */
+  export interface CreateXAdsAudienceOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    name: string;
+    description?: string;
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `createXAdsAudience`. */
+  export interface CreateXAdsAudienceResponse extends ApiResponse {
+    success?: boolean;
+    audience_id?: string;
+    audience?: Record<string, any>;
+  }
+
+  /** Options of `getXAdsAudience` (`GET /api/uploadposts/ads/x/audiences/{audience_id}`). Any other API field is sent as well. */
+  export interface GetXAdsAudienceOptions extends ApiParams {
+    /** Audience id. */
+    audienceId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getXAdsAudience`. */
+  export interface GetXAdsAudienceResponse extends ApiResponse {
+    success?: boolean;
+    audience?: Record<string, any>;
+  }
+
+  /** Options of `deleteXAdsAudience` (`DELETE /api/uploadposts/ads/x/audiences/{audience_id}`). Any other API field is sent as well. */
+  export interface DeleteXAdsAudienceOptions extends ApiParams {
+    /** Audience id. */
+    audienceId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Must be true: X cannot undo it. Also accepted as `?confirm=true`. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteXAdsAudience`. */
+  export interface DeleteXAdsAudienceResponse extends ApiResponse {
+    success?: boolean;
+    audience_id?: string;
+    deleted?: boolean;
+  }
+
+  /** Options of `updateXAdsAudienceUsers` (`POST /api/uploadposts/ads/x/audiences/{audience_id}/users`). Any other API field is sent as well. */
+  export interface UpdateXAdsAudienceUsersOptions extends ApiParams {
+    /** Audience id. */
+    audienceId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    operation?: "add" | "remove" | (string & {});
+    /** Up to 2500 users, each with at least one identifier; every identifier is a text or a list of them. */
+    users: ({ email?: string | string[]; phone_number?: string | string[]; handle?: string | string[]; x_user_id?: string | string[]; device_id?: string | string[]; partner_user_id?: string | string[]; [key: string]: any })[];
+    effectiveAt?: string;
+    expiresAt?: string;
+    /** Optional. A second request with the same key in the next 10 minutes answers 409 instead of repeating the change. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `updateXAdsAudienceUsers`. */
+  export interface UpdateXAdsAudienceUsersResponse extends ApiResponse {
+    success?: boolean;
+    audience_id?: string;
+    operation?: string;
+    success_count?: number;
+    total_count?: number;
+  }
+
+  /** Options of `listXAdsLeadForms` (`GET /api/uploadposts/ads/x/lead-forms`). Any other API field is sent as well. */
+  export interface ListXAdsLeadFormsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+    /** Rows per page (1-200, default 100). */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+  }
+
+  /** Answer of `listXAdsLeadForms`. */
+  export interface ListXAdsLeadFormsResponse extends ApiResponse {
+    success?: boolean;
+    lead_forms?: (Record<string, any>)[];
+    count?: number;
+    next_page_token?: string;
+  }
+
+  /** Options of `getXAdsLeadForm` (`GET /api/uploadposts/ads/x/lead-forms/{lead_form_id}`). Any other API field is sent as well. */
+  export interface GetXAdsLeadFormOptions extends ApiParams {
+    /** Lead form id. */
+    leadFormId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). */
+    profileUsername?: string;
+    /** Include deleted ones. */
+    withDeleted?: boolean;
+  }
+
+  /** Answer of `getXAdsLeadForm`. */
+  export interface GetXAdsLeadFormResponse extends ApiResponse {
+    success?: boolean;
+    lead_form?: Record<string, any>;
   }
 
   // </openapi:types>
@@ -25068,6 +26083,377 @@ declare module 'upload-post' {
      * `DELETE /api/uploadposts/ads/pinterest/api/{endpoint}`
      */
     deletePinterestAdsApi(options: DeletePinterestAdsApiOptions): Promise<DeletePinterestAdsApiResponse>;
+
+    // ---- X Ads ----
+
+    /**
+     * Connect an X ad account.
+     *
+     * Returns the X authorization URL (OAuth 2.0 with PKCE). The advertiser signs in with X and authorizes the ads permissions on top of the publishing ones: both use the same X app. If they reach a single ad account it is connected at once; with several, `redirect_url` comes back with `grant_id` so you can list and connect one. It also carries `disconnected_elsewhere=true` when that X user was publishing from another Upload-Post account, which has just lost the connection.
+     *
+     * `POST /api/uploadposts/ads/x/connect`
+     */
+    startXAdsConnection(options?: StartXAdsConnectionOptions): Promise<StartXAdsConnectionResponse>;
+
+    /**
+     * List the ad accounts of a sign-in.
+     *
+     * Ad accounts the X user who signed in can use, with the ones already connected marked. Cached for 5 minutes (X allows very few of these calls).
+     *
+     * `GET /api/uploadposts/ads/x/grants/{grant_id}/accounts`
+     */
+    listXAdsGrantAccounts(options: ListXAdsGrantAccountsOptions): Promise<ListXAdsGrantAccountsResponse>;
+
+    /**
+     * List connected ad accounts.
+     *
+     * X ad accounts connected to your Upload-Post account and the profiles linked to each. Does not call X.
+     *
+     * `GET /api/uploadposts/ads/x/accounts`
+     */
+    listXAdsAccounts(options?: ListXAdsAccountsOptions): Promise<ListXAdsAccountsResponse>;
+
+    /**
+     * Connect one ad account of a sign-in.
+     *
+     * The X user must reach the ad account (checked live).
+     *
+     * `POST /api/uploadposts/ads/x/accounts`
+     */
+    connectXAdsAccount(options: ConnectXAdsAccountOptions): Promise<ConnectXAdsAccountResponse>;
+
+    /**
+     * Disconnect an ad account.
+     *
+     * With `profile_username` only that profile is unlinked. Without it the ad account is removed from Upload-Post. Campaigns keep running on X, and an X account connected for publishing is not affected.
+     *
+     * `DELETE /api/uploadposts/ads/x/accounts/{account_id}`
+     */
+    disconnectXAdsAccount(options: DisconnectXAdsAccountOptions): Promise<DisconnectXAdsAccountResponse>;
+
+    /**
+     * Get the ad account.
+     *
+     * The ad account as X describes it (name, time zone, approval status). `currency` comes from its funding instruments.
+     *
+     * `GET /api/uploadposts/ads/x/account`
+     */
+    getXAdsAccount(options?: GetXAdsAccountOptions): Promise<GetXAdsAccountResponse>;
+
+    /**
+     * Get what the X user may do.
+     *
+     * Roles of the connected X user in the ad account (`ACCOUNT_ADMIN`, `AD_MANAGER`, `CREATIVE_MANAGER`, `CAMPAIGN_ANALYST`, `ANALYST`, `TWEET_COMPOSER`...) and the scopes granted.
+     *
+     * `GET /api/uploadposts/ads/x/account/access`
+     */
+    getXAdsAccountAccess(options?: GetXAdsAccountAccessOptions): Promise<GetXAdsAccountAccessResponse>;
+
+    /**
+     * List funding instruments.
+     *
+     * Payment methods of the ad account. They are added in X Ads Manager, not here. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/funding-instruments`
+     */
+    listXAdsFundingInstruments(options?: ListXAdsFundingInstrumentsOptions): Promise<ListXAdsFundingInstrumentsResponse>;
+
+    /**
+     * List promotable X users.
+     *
+     * X users whose posts the ad account may promote. `FULL` ones can also be the author of new posts. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/promotable-users`
+     */
+    listXAdsPromotableUsers(options?: ListXAdsPromotableUsersOptions): Promise<ListXAdsPromotableUsersResponse>;
+
+    /**
+     * List campaigns.
+     *
+     * The campaigns of the ad account, with X's own fields. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/campaigns`
+     */
+    listXAdsCampaigns(options?: ListXAdsCampaignsOptions): Promise<ListXAdsCampaignsResponse>;
+
+    /**
+     * Create a campaign.
+     *
+     * Created `PAUSED` unless you send another `status`, so nothing is spent until you resume it. X takes the daily budget on each line item, so `daily_budget_amount_local_micro` is refused here (400 `invalid_field`); `total_budget_amount_local_micro` is an optional cap for the whole campaign. Fields with X's names; unknown ones answer 400 `invalid_field`, missing ones 400 `missing_field`.
+     *
+     * `POST /api/uploadposts/ads/x/campaigns`
+     */
+    createXAdsCampaign(options: CreateXAdsCampaignOptions): Promise<CreateXAdsCampaignResponse>;
+
+    /**
+     * Get a campaign.
+     *
+     * One campaign with X's own fields.
+     *
+     * `GET /api/uploadposts/ads/x/campaigns/{campaign_id}`
+     */
+    getXAdsCampaign(options: GetXAdsCampaignOptions): Promise<GetXAdsCampaignResponse>;
+
+    /**
+     * Update a campaign.
+     *
+     * Only the fields you send change; `null` empties an optional one, such as the total budget. X only takes the total budget here: the daily budget is on the line items. Unknown fields answer 400 `invalid_field`.
+     *
+     * `PATCH /api/uploadposts/ads/x/campaigns/{campaign_id}`
+     */
+    updateXAdsCampaign(options: UpdateXAdsCampaignOptions): Promise<UpdateXAdsCampaignResponse>;
+
+    /**
+     * Delete a campaign.
+     *
+     * Needs `confirm: true`: X cannot undo it.
+     *
+     * `DELETE /api/uploadposts/ads/x/campaigns/{campaign_id}`
+     */
+    deleteXAdsCampaign(options: DeleteXAdsCampaignOptions): Promise<DeleteXAdsCampaignResponse>;
+
+    /**
+     * Pause a campaign.
+     *
+     * Sets the campaign to `PAUSED` on X. Its ads stop being served.
+     *
+     * `POST /api/uploadposts/ads/x/campaigns/{campaign_id}/pause`
+     */
+    pauseXAdsCampaign(options: PauseXAdsCampaignOptions): Promise<PauseXAdsCampaignResponse>;
+
+    /**
+     * Resume a campaign.
+     *
+     * Sets the campaign to `ACTIVE` on X. **Delivery and spend start** on your X ad account as soon as the campaign and one of its line items are both active.
+     *
+     * `POST /api/uploadposts/ads/x/campaigns/{campaign_id}/resume`
+     */
+    resumeXAdsCampaign(options: ResumeXAdsCampaignOptions): Promise<ResumeXAdsCampaignResponse>;
+
+    /**
+     * List line items.
+     *
+     * The line items of the ad account, with X's own fields. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/line-items`
+     */
+    listXAdsLineItems(options?: ListXAdsLineItemsOptions): Promise<ListXAdsLineItemsResponse>;
+
+    /**
+     * Create a line item.
+     *
+     * Created `PAUSED` unless you send another `status`, so nothing is spent until you resume it. The ad group of X: objective, bid, dates and placements. `daily_budget_amount_local_micro` is always required; the total one is an optional cap. Without targeting criteria X serves it worldwide: add them before turning it on. Fields with X's names; unknown ones answer 400 `invalid_field`, missing ones 400 `missing_field`. Every line item of a campaign must have the same objective.
+     *
+     * `POST /api/uploadposts/ads/x/line-items`
+     */
+    createXAdsLineItem(options: CreateXAdsLineItemOptions): Promise<CreateXAdsLineItemResponse>;
+
+    /**
+     * Get a line item.
+     *
+     * One line item with X's own fields.
+     *
+     * `GET /api/uploadposts/ads/x/line-items/{line_item_id}`
+     */
+    getXAdsLineItem(options: GetXAdsLineItemOptions): Promise<GetXAdsLineItemResponse>;
+
+    /**
+     * Update a line item.
+     *
+     * Only the fields you send change; `null` empties an optional one, such as the total budget. The daily budget cannot be emptied. Unknown fields answer 400 `invalid_field`.
+     *
+     * `PATCH /api/uploadposts/ads/x/line-items/{line_item_id}`
+     */
+    updateXAdsLineItem(options: UpdateXAdsLineItemOptions): Promise<UpdateXAdsLineItemResponse>;
+
+    /**
+     * Delete a line item.
+     *
+     * Needs `confirm: true`: X cannot undo it.
+     *
+     * `DELETE /api/uploadposts/ads/x/line-items/{line_item_id}`
+     */
+    deleteXAdsLineItem(options: DeleteXAdsLineItemOptions): Promise<DeleteXAdsLineItemResponse>;
+
+    /**
+     * Pause a line item.
+     *
+     * Sets the line item to `PAUSED` on X. Its ads stop being served.
+     *
+     * `POST /api/uploadposts/ads/x/line-items/{line_item_id}/pause`
+     */
+    pauseXAdsLineItem(options: PauseXAdsLineItemOptions): Promise<PauseXAdsLineItemResponse>;
+
+    /**
+     * Resume a line item.
+     *
+     * Sets the line item to `ACTIVE` on X. **Delivery and spend start** on your X ad account as soon as the line item and its campaign are both active. Without targeting criteria X serves it worldwide: add them before.
+     *
+     * `POST /api/uploadposts/ads/x/line-items/{line_item_id}/resume`
+     */
+    resumeXAdsLineItem(options: ResumeXAdsLineItemOptions): Promise<ResumeXAdsLineItemResponse>;
+
+    /**
+     * List promoted posts.
+     *
+     * Posts attached to line items. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/promoted-posts`
+     */
+    listXAdsPromotedPosts(options?: ListXAdsPromotedPostsOptions): Promise<ListXAdsPromotedPostsResponse>;
+
+    /**
+     * Promote posts in a line item.
+     *
+     * Attaches one or more posts to a line item. X creates them active and has no paused state for them: whether they are served depends on the line item and its campaign.
+     *
+     * `POST /api/uploadposts/ads/x/promoted-posts`
+     */
+    createXAdsPromotedPosts(options: CreateXAdsPromotedPostsOptions): Promise<CreateXAdsPromotedPostsResponse>;
+
+    /**
+     * Stop promoting a post.
+     *
+     * Needs `confirm: true`. The post itself stays on X.
+     *
+     * `DELETE /api/uploadposts/ads/x/promoted-posts/{promoted_post_id}`
+     */
+    deleteXAdsPromotedPost(options: DeleteXAdsPromotedPostOptions): Promise<DeleteXAdsPromotedPostResponse>;
+
+    /**
+     * List posts to promote.
+     *
+     * Posts of the ad account's X users. Post ids are strings. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/posts`
+     */
+    listXAdsPosts(options?: ListXAdsPostsOptions): Promise<ListXAdsPostsResponse>;
+
+    /**
+     * Create a post to promote.
+     *
+     * Promoted-only by default: it never shows on the profile or in the followers' timeline. With `promoted_only: false` it is a normal public post of the X user who connected. Needs `text` or `media_keys` (keys of the ad account's media library).
+     *
+     * `POST /api/uploadposts/ads/x/posts`
+     */
+    createXAdsPost(options?: CreateXAdsPostOptions): Promise<CreateXAdsPostResponse>;
+
+    /**
+     * Boost an existing post.
+     *
+     * Creates a campaign, a line item, its targeting and the promoted post in one call, everything `PAUSED`. With `status: ACTIVE` it is turned on at the very end. `daily_budget_amount_local_micro` and `end_time` are required (the total budget is an optional cap); the objective is `ENGAGEMENTS` unless you send another one, and the bid is automatic without `bid_amount_local_micro`. Without `targeting` X serves it worldwide. If it stops half way, `details.created` of the error lists what was created and stays on X; with `write_outcome_unknown` check X Ads Manager first, it may be running.
+     *
+     * `POST /api/uploadposts/ads/x/boost`
+     */
+    boostXPost(options: BoostXPostOptions): Promise<BoostXPostResponse>;
+
+    /**
+     * List targeting criteria.
+     *
+     * Targeting criteria of one or more line items. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/targeting`
+     */
+    listXAdsTargeting(options: ListXAdsTargetingOptions): Promise<ListXAdsTargetingResponse>;
+
+    /**
+     * Add targeting criteria.
+     *
+     * One criterion, or up to 500 in `criteria`: either all of them are added or none.
+     *
+     * `POST /api/uploadposts/ads/x/targeting`
+     */
+    addXAdsTargeting(options: AddXAdsTargetingOptions): Promise<AddXAdsTargetingResponse>;
+
+    /**
+     * Remove a targeting criterion.
+     *
+     * Needs `confirm: true`. A line item left without criteria is served worldwide.
+     *
+     * `DELETE /api/uploadposts/ads/x/targeting/{targeting_id}`
+     */
+    deleteXAdsTargeting(options: DeleteXAdsTargetingOptions): Promise<DeleteXAdsTargetingResponse>;
+
+    /**
+     * Search targeting values.
+     *
+     * Values for `targeting_value`. Cached for a day.
+     *
+     * `GET /api/uploadposts/ads/x/targeting/options/{kind}`
+     */
+    listXAdsTargetingOptions(options: ListXAdsTargetingOptionsOptions): Promise<ListXAdsTargetingOptionsResponse>;
+
+    /**
+     * Get ad metrics.
+     *
+     * Metrics of up to 20 entities and 90 days. X answers 7 days at most per call; longer ranges are split and joined here. Every metric is a list with one value per item of `periods` (a single one with `TOTAL`), or null when X has no data; money is in micros. `totals` adds up every row.
+     *
+     * `GET /api/uploadposts/ads/x/insights`
+     */
+    getXAdsInsights(options?: GetXAdsInsightsOptions): Promise<GetXAdsInsightsResponse>;
+
+    /**
+     * List custom audiences.
+     *
+     * Custom audiences of the ad account. Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/audiences`
+     */
+    listXAdsAudiences(options?: ListXAdsAudiencesOptions): Promise<ListXAdsAudiencesResponse>;
+
+    /**
+     * Create a custom audience.
+     *
+     * Empty until you add users.
+     *
+     * `POST /api/uploadposts/ads/x/audiences`
+     */
+    createXAdsAudience(options: CreateXAdsAudienceOptions): Promise<CreateXAdsAudienceResponse>;
+
+    /**
+     * Get a custom audience.
+     *
+     * Size and whether it is big enough to target.
+     *
+     * `GET /api/uploadposts/ads/x/audiences/{audience_id}`
+     */
+    getXAdsAudience(options: GetXAdsAudienceOptions): Promise<GetXAdsAudienceResponse>;
+
+    /**
+     * Delete a custom audience.
+     *
+     * Needs `confirm: true`: X cannot undo it.
+     *
+     * `DELETE /api/uploadposts/ads/x/audiences/{audience_id}`
+     */
+    deleteXAdsAudience(options: DeleteXAdsAudienceOptions): Promise<DeleteXAdsAudienceResponse>;
+
+    /**
+     * Add or remove audience users.
+     *
+     * Up to 2500 users per request. Emails, phones, handles, X user ids and device ids are normalized and hashed (SHA-256) by Upload-Post before they are sent, and never stored; values already hashed are sent as they are.
+     *
+     * `POST /api/uploadposts/ads/x/audiences/{audience_id}/users`
+     */
+    updateXAdsAudienceUsers(options: UpdateXAdsAudienceUsersOptions): Promise<UpdateXAdsAudienceUsersResponse>;
+
+    /**
+     * List lead forms.
+     *
+     * Lead generation forms of the ad account (read only). Pages with `next_page_token`. Never cached.
+     *
+     * `GET /api/uploadposts/ads/x/lead-forms`
+     */
+    listXAdsLeadForms(options?: ListXAdsLeadFormsOptions): Promise<ListXAdsLeadFormsResponse>;
+
+    /**
+     * Get a lead form.
+     *
+     * One lead form (read only).
+     *
+     * `GET /api/uploadposts/ads/x/lead-forms/{lead_form_id}`
+     */
+    getXAdsLeadForm(options: GetXAdsLeadFormOptions): Promise<GetXAdsLeadFormResponse>;
 
     // </openapi:methods>
 

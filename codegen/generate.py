@@ -33,6 +33,10 @@ Inputs, both in codegen/:
                spec (e.g. a webhook event that is off in production).
     text_removals: exact pieces of text dropped from every text of the spec (the
                sentences that document what is off in production).
+    split:     operationId -> {"param", "methods": {value: {"name", "summary",
+               "description"}}}: an operation whose path ends in a choice
+               (`/campaigns/{campaign_id}/{action}`) gets one method per value
+               (pause..., resume...), like the routes of the other ads APIs.
 
 Every other operation gets a method named after its operationId (npm: as is,
 with the SDK's spelling of LinkedIn/AutoDM/OAuth...; pip: in snake_case). The
@@ -160,7 +164,9 @@ def sdk_js_name(op_id):
 
 
 def snake(name):
-    return re.sub(r'(?<=[a-z0-9])(?=[A-Z])', '_', name).lower()
+    # X as a word: start_x_ads_connection, boost_x_post. Only there: get_xmentions
+    # and manage_xlists were published without the underscore and keep their names.
+    return re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=X)(?=Ads|Post)', '_', name).lower()
 
 
 def camel(name):
@@ -223,6 +229,7 @@ def operations():
                 raw = 'mixed'  # JSON or a file, told apart by the answer's Content-Type
             ops.append({
                 'id': op['operationId'], 'verb': verb.upper(), 'path': path, 'tag': op.get('tags', ['Other'])[0],
+                'spec_id': op['operationId'], 'spec_path': path,
                 'summary': texts.get('summary') or op.get('summary', ''),
                 'description': texts.get('description') or op.get('description', ''),
                 'na': (op.get('x-availability') == 'not_generally_available'
@@ -237,17 +244,32 @@ def operations():
     return ops
 
 
+def split_operation(op):
+    """[op], or one operation per value of the path parameter that sdk-map.json "split" names."""
+    how = MAP.get('split', {}).get(op['id'])
+    if not how:
+        return [op]
+    param = next((p for p in resolve_params(op) if p.get('name') == how['param']), {})
+    values = resolve(param.get('schema', {})).get('enum', [])
+    if sorted(values) != sorted(how['methods']):
+        sys.exit(f'{op["id"]}: "split" of sdk-map.json covers {sorted(how["methods"])}, the spec has {sorted(values)}')
+    return [dict(op, id=method['name'], path=op['path'].replace('{%s}' % how['param'], value),
+                 path_params=[p for p in op['path_params'] if p != how['param']],
+                 summary=method['summary'], description=method['description'])
+            for value, method in how['methods'].items()]
+
+
 def generated_ops():
     existing, excluded = MAP.get('existing', {}), MAP.get('excluded', {})
     ids = {o['id'] for o in operations()}
     named = set(existing) | set(excluded)
-    for key in ('names', 'overrides', 'available', 'hidden_fields', 'descriptions'):
+    for key in ('names', 'overrides', 'available', 'hidden_fields', 'descriptions', 'split'):
         named |= set(MAP.get(key, {}))
     stale = sorted(named - ids)
     if stale:
         sys.exit(f'sdk-map.json names operations that are not in the spec: {", ".join(stale)}')
     out = []
-    for op in operations():
+    for op in (part for whole in operations() for part in split_operation(whole)):
         if op['id'] in existing or op['id'] in excluded:
             continue
         override = MAP.get('overrides', {}).get(op['id'], {})
@@ -290,9 +312,9 @@ def field_docs(op):
 
 
 def resolve_params(op):
-    item = SPEC['paths'].get(op['path']) or {}
+    item = SPEC['paths'].get(op['spec_path']) or {}
     verb = item.get(op['verb'].lower(), {})
-    texts = MAP.get('descriptions', {}).get(op['id'], {})
+    texts = MAP.get('descriptions', {}).get(op['spec_id'], {})
     return [param_override(resolve(p), texts) for p in item.get('parameters', []) + verb.get('parameters', [])]
 
 
@@ -461,7 +483,8 @@ def npm_types(ops):
             doc = one_line(desc)
             if doc:
                 body.append('    /** ' + doc.replace('*/', '*\\/') + ' */\n')
-            body.append(f'    {ts_key(name)}{"" if required else "?"}: {ts_type(schema, open_enums=True)};\n')
+            null = ' | null' if schema.get('nullable') else ''
+            body.append(f'    {ts_key(name)}{"" if required else "?"}: {ts_type(schema, open_enums=True)}{null};\n')
         out.append(f'  /** Options of `{op["js"]}` (`{endpoint(op)}`). Any other API field is sent as well. */\n'
                    f'  export interface {npm_options_type(op)} extends ApiParams {{\n' + ''.join(body) + '  }\n\n')
         schema = resolve(op['ok_schema'] or {})

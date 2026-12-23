@@ -14785,6 +14785,540 @@ export class UploadPost {
     return this._op('deletePinterestAdsApi', options);
   }
 
+  // ---- X Ads ----
+  /**
+   * Connect an X ad account.
+   *
+   * Returns the X authorization URL (OAuth 2.0 with PKCE). The advertiser signs in with X and authorizes the ads permissions on top of the publishing ones: both use the same X app. If they reach a single ad account it is connected at once; with several, `redirect_url` comes back with `grant_id` so you can list and connect one. It also carries `disconnected_elsewhere=true` when that X user was publishing from another Upload-Post account, which has just lost the connection.
+   *
+   * `POST /api/uploadposts/ads/x/connect`
+   * @param {StartXAdsConnectionOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async startXAdsConnection(options = {}) {
+    return this._op('startXAdsConnection', options);
+  }
+
+  /**
+   * List the ad accounts of a sign-in.
+   *
+   * Ad accounts the X user who signed in can use, with the ones already connected marked. Cached for 5 minutes (X allows very few of these calls).
+   *
+   * `GET /api/uploadposts/ads/x/grants/{grant_id}/accounts`
+   * @param {ListXAdsGrantAccountsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listXAdsGrantAccounts(options = {}) {
+    return this._op('listXAdsGrantAccounts', options);
+  }
+
+  /**
+   * List connected ad accounts.
+   *
+   * X ad accounts connected to your Upload-Post account and the profiles linked to each. Does not call X.
+   *
+   * `GET /api/uploadposts/ads/x/accounts`
+   * @param {ListXAdsAccountsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsAccounts(options = {}) {
+    return this._op('listXAdsAccounts', options);
+  }
+
+  /**
+   * Connect one ad account of a sign-in.
+   *
+   * The X user must reach the ad account (checked live).
+   *
+   * `POST /api/uploadposts/ads/x/accounts`
+   * @param {ConnectXAdsAccountOptions} options
+   * @returns {Promise<Object>}
+   */
+  async connectXAdsAccount(options = {}) {
+    return this._op('connectXAdsAccount', options);
+  }
+
+  /**
+   * Disconnect an ad account.
+   *
+   * With `profile_username` only that profile is unlinked. Without it the ad account is removed from Upload-Post. Campaigns keep running on X, and an X account connected for publishing is not affected.
+   *
+   * `DELETE /api/uploadposts/ads/x/accounts/{account_id}`
+   * @param {DisconnectXAdsAccountOptions} options
+   * @returns {Promise<Object>}
+   */
+  async disconnectXAdsAccount(options = {}) {
+    return this._op('disconnectXAdsAccount', options);
+  }
+
+  /**
+   * Get the ad account.
+   *
+   * The ad account as X describes it (name, time zone, approval status). `currency` comes from its funding instruments.
+   *
+   * `GET /api/uploadposts/ads/x/account`
+   * @param {GetXAdsAccountOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getXAdsAccount(options = {}) {
+    return this._op('getXAdsAccount', options);
+  }
+
+  /**
+   * Get what the X user may do.
+   *
+   * Roles of the connected X user in the ad account (`ACCOUNT_ADMIN`, `AD_MANAGER`, `CREATIVE_MANAGER`, `CAMPAIGN_ANALYST`, `ANALYST`, `TWEET_COMPOSER`...) and the scopes granted.
+   *
+   * `GET /api/uploadposts/ads/x/account/access`
+   * @param {GetXAdsAccountAccessOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getXAdsAccountAccess(options = {}) {
+    return this._op('getXAdsAccountAccess', options);
+  }
+
+  /**
+   * List funding instruments.
+   *
+   * Payment methods of the ad account. They are added in X Ads Manager, not here. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/funding-instruments`
+   * @param {ListXAdsFundingInstrumentsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsFundingInstruments(options = {}) {
+    return this._op('listXAdsFundingInstruments', options);
+  }
+
+  /**
+   * List promotable X users.
+   *
+   * X users whose posts the ad account may promote. `FULL` ones can also be the author of new posts. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/promotable-users`
+   * @param {ListXAdsPromotableUsersOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsPromotableUsers(options = {}) {
+    return this._op('listXAdsPromotableUsers', options);
+  }
+
+  /**
+   * List campaigns.
+   *
+   * The campaigns of the ad account, with X's own fields. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/campaigns`
+   * @param {ListXAdsCampaignsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsCampaigns(options = {}) {
+    return this._op('listXAdsCampaigns', options);
+  }
+
+  /**
+   * Create a campaign.
+   *
+   * Created `PAUSED` unless you send another `status`, so nothing is spent until you resume it. X takes the daily budget on each line item, so `daily_budget_amount_local_micro` is refused here (400 `invalid_field`); `total_budget_amount_local_micro` is an optional cap for the whole campaign. Fields with X's names; unknown ones answer 400 `invalid_field`, missing ones 400 `missing_field`.
+   *
+   * `POST /api/uploadposts/ads/x/campaigns`
+   * @param {CreateXAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createXAdsCampaign(options = {}) {
+    return this._op('createXAdsCampaign', options);
+  }
+
+  /**
+   * Get a campaign.
+   *
+   * One campaign with X's own fields.
+   *
+   * `GET /api/uploadposts/ads/x/campaigns/{campaign_id}`
+   * @param {GetXAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getXAdsCampaign(options = {}) {
+    return this._op('getXAdsCampaign', options);
+  }
+
+  /**
+   * Update a campaign.
+   *
+   * Only the fields you send change; `null` empties an optional one, such as the total budget. X only takes the total budget here: the daily budget is on the line items. Unknown fields answer 400 `invalid_field`.
+   *
+   * `PATCH /api/uploadposts/ads/x/campaigns/{campaign_id}`
+   * @param {UpdateXAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateXAdsCampaign(options = {}) {
+    return this._op('updateXAdsCampaign', options);
+  }
+
+  /**
+   * Delete a campaign.
+   *
+   * Needs `confirm: true`: X cannot undo it.
+   *
+   * `DELETE /api/uploadposts/ads/x/campaigns/{campaign_id}`
+   * @param {DeleteXAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteXAdsCampaign(options = {}) {
+    return this._op('deleteXAdsCampaign', options);
+  }
+
+  /**
+   * Pause a campaign.
+   *
+   * Sets the campaign to `PAUSED` on X. Its ads stop being served.
+   *
+   * `POST /api/uploadposts/ads/x/campaigns/{campaign_id}/pause`
+   * @param {PauseXAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pauseXAdsCampaign(options = {}) {
+    return this._op('pauseXAdsCampaign', options);
+  }
+
+  /**
+   * Resume a campaign.
+   *
+   * Sets the campaign to `ACTIVE` on X. **Delivery and spend start** on your X ad account as soon as the campaign and one of its line items are both active.
+   *
+   * `POST /api/uploadposts/ads/x/campaigns/{campaign_id}/resume`
+   * @param {ResumeXAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumeXAdsCampaign(options = {}) {
+    return this._op('resumeXAdsCampaign', options);
+  }
+
+  /**
+   * List line items.
+   *
+   * The line items of the ad account, with X's own fields. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/line-items`
+   * @param {ListXAdsLineItemsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsLineItems(options = {}) {
+    return this._op('listXAdsLineItems', options);
+  }
+
+  /**
+   * Create a line item.
+   *
+   * Created `PAUSED` unless you send another `status`, so nothing is spent until you resume it. The ad group of X: objective, bid, dates and placements. `daily_budget_amount_local_micro` is always required; the total one is an optional cap. Without targeting criteria X serves it worldwide: add them before turning it on. Fields with X's names; unknown ones answer 400 `invalid_field`, missing ones 400 `missing_field`. Every line item of a campaign must have the same objective.
+   *
+   * `POST /api/uploadposts/ads/x/line-items`
+   * @param {CreateXAdsLineItemOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createXAdsLineItem(options = {}) {
+    return this._op('createXAdsLineItem', options);
+  }
+
+  /**
+   * Get a line item.
+   *
+   * One line item with X's own fields.
+   *
+   * `GET /api/uploadposts/ads/x/line-items/{line_item_id}`
+   * @param {GetXAdsLineItemOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getXAdsLineItem(options = {}) {
+    return this._op('getXAdsLineItem', options);
+  }
+
+  /**
+   * Update a line item.
+   *
+   * Only the fields you send change; `null` empties an optional one, such as the total budget. The daily budget cannot be emptied. Unknown fields answer 400 `invalid_field`.
+   *
+   * `PATCH /api/uploadposts/ads/x/line-items/{line_item_id}`
+   * @param {UpdateXAdsLineItemOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateXAdsLineItem(options = {}) {
+    return this._op('updateXAdsLineItem', options);
+  }
+
+  /**
+   * Delete a line item.
+   *
+   * Needs `confirm: true`: X cannot undo it.
+   *
+   * `DELETE /api/uploadposts/ads/x/line-items/{line_item_id}`
+   * @param {DeleteXAdsLineItemOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteXAdsLineItem(options = {}) {
+    return this._op('deleteXAdsLineItem', options);
+  }
+
+  /**
+   * Pause a line item.
+   *
+   * Sets the line item to `PAUSED` on X. Its ads stop being served.
+   *
+   * `POST /api/uploadposts/ads/x/line-items/{line_item_id}/pause`
+   * @param {PauseXAdsLineItemOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pauseXAdsLineItem(options = {}) {
+    return this._op('pauseXAdsLineItem', options);
+  }
+
+  /**
+   * Resume a line item.
+   *
+   * Sets the line item to `ACTIVE` on X. **Delivery and spend start** on your X ad account as soon as the line item and its campaign are both active. Without targeting criteria X serves it worldwide: add them before.
+   *
+   * `POST /api/uploadposts/ads/x/line-items/{line_item_id}/resume`
+   * @param {ResumeXAdsLineItemOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumeXAdsLineItem(options = {}) {
+    return this._op('resumeXAdsLineItem', options);
+  }
+
+  /**
+   * List promoted posts.
+   *
+   * Posts attached to line items. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/promoted-posts`
+   * @param {ListXAdsPromotedPostsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsPromotedPosts(options = {}) {
+    return this._op('listXAdsPromotedPosts', options);
+  }
+
+  /**
+   * Promote posts in a line item.
+   *
+   * Attaches one or more posts to a line item. X creates them active and has no paused state for them: whether they are served depends on the line item and its campaign.
+   *
+   * `POST /api/uploadposts/ads/x/promoted-posts`
+   * @param {CreateXAdsPromotedPostsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createXAdsPromotedPosts(options = {}) {
+    return this._op('createXAdsPromotedPosts', options);
+  }
+
+  /**
+   * Stop promoting a post.
+   *
+   * Needs `confirm: true`. The post itself stays on X.
+   *
+   * `DELETE /api/uploadposts/ads/x/promoted-posts/{promoted_post_id}`
+   * @param {DeleteXAdsPromotedPostOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteXAdsPromotedPost(options = {}) {
+    return this._op('deleteXAdsPromotedPost', options);
+  }
+
+  /**
+   * List posts to promote.
+   *
+   * Posts of the ad account's X users. Post ids are strings. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/posts`
+   * @param {ListXAdsPostsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsPosts(options = {}) {
+    return this._op('listXAdsPosts', options);
+  }
+
+  /**
+   * Create a post to promote.
+   *
+   * Promoted-only by default: it never shows on the profile or in the followers' timeline. With `promoted_only: false` it is a normal public post of the X user who connected. Needs `text` or `media_keys` (keys of the ad account's media library).
+   *
+   * `POST /api/uploadposts/ads/x/posts`
+   * @param {CreateXAdsPostOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async createXAdsPost(options = {}) {
+    return this._op('createXAdsPost', options);
+  }
+
+  /**
+   * Boost an existing post.
+   *
+   * Creates a campaign, a line item, its targeting and the promoted post in one call, everything `PAUSED`. With `status: ACTIVE` it is turned on at the very end. `daily_budget_amount_local_micro` and `end_time` are required (the total budget is an optional cap); the objective is `ENGAGEMENTS` unless you send another one, and the bid is automatic without `bid_amount_local_micro`. Without `targeting` X serves it worldwide. If it stops half way, `details.created` of the error lists what was created and stays on X; with `write_outcome_unknown` check X Ads Manager first, it may be running.
+   *
+   * `POST /api/uploadposts/ads/x/boost`
+   * @param {BoostXPostOptions} options
+   * @returns {Promise<Object>}
+   */
+  async boostXPost(options = {}) {
+    return this._op('boostXPost', options);
+  }
+
+  /**
+   * List targeting criteria.
+   *
+   * Targeting criteria of one or more line items. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/targeting`
+   * @param {ListXAdsTargetingOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listXAdsTargeting(options = {}) {
+    return this._op('listXAdsTargeting', options);
+  }
+
+  /**
+   * Add targeting criteria.
+   *
+   * One criterion, or up to 500 in `criteria`: either all of them are added or none.
+   *
+   * `POST /api/uploadposts/ads/x/targeting`
+   * @param {AddXAdsTargetingOptions} options
+   * @returns {Promise<Object>}
+   */
+  async addXAdsTargeting(options = {}) {
+    return this._op('addXAdsTargeting', options);
+  }
+
+  /**
+   * Remove a targeting criterion.
+   *
+   * Needs `confirm: true`. A line item left without criteria is served worldwide.
+   *
+   * `DELETE /api/uploadposts/ads/x/targeting/{targeting_id}`
+   * @param {DeleteXAdsTargetingOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteXAdsTargeting(options = {}) {
+    return this._op('deleteXAdsTargeting', options);
+  }
+
+  /**
+   * Search targeting values.
+   *
+   * Values for `targeting_value`. Cached for a day.
+   *
+   * `GET /api/uploadposts/ads/x/targeting/options/{kind}`
+   * @param {ListXAdsTargetingOptionsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listXAdsTargetingOptions(options = {}) {
+    return this._op('listXAdsTargetingOptions', options);
+  }
+
+  /**
+   * Get ad metrics.
+   *
+   * Metrics of up to 20 entities and 90 days. X answers 7 days at most per call; longer ranges are split and joined here. Every metric is a list with one value per item of `periods` (a single one with `TOTAL`), or null when X has no data; money is in micros. `totals` adds up every row.
+   *
+   * `GET /api/uploadposts/ads/x/insights`
+   * @param {GetXAdsInsightsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getXAdsInsights(options = {}) {
+    return this._op('getXAdsInsights', options);
+  }
+
+  /**
+   * List custom audiences.
+   *
+   * Custom audiences of the ad account. Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/audiences`
+   * @param {ListXAdsAudiencesOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsAudiences(options = {}) {
+    return this._op('listXAdsAudiences', options);
+  }
+
+  /**
+   * Create a custom audience.
+   *
+   * Empty until you add users.
+   *
+   * `POST /api/uploadposts/ads/x/audiences`
+   * @param {CreateXAdsAudienceOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createXAdsAudience(options = {}) {
+    return this._op('createXAdsAudience', options);
+  }
+
+  /**
+   * Get a custom audience.
+   *
+   * Size and whether it is big enough to target.
+   *
+   * `GET /api/uploadposts/ads/x/audiences/{audience_id}`
+   * @param {GetXAdsAudienceOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getXAdsAudience(options = {}) {
+    return this._op('getXAdsAudience', options);
+  }
+
+  /**
+   * Delete a custom audience.
+   *
+   * Needs `confirm: true`: X cannot undo it.
+   *
+   * `DELETE /api/uploadposts/ads/x/audiences/{audience_id}`
+   * @param {DeleteXAdsAudienceOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteXAdsAudience(options = {}) {
+    return this._op('deleteXAdsAudience', options);
+  }
+
+  /**
+   * Add or remove audience users.
+   *
+   * Up to 2500 users per request. Emails, phones, handles, X user ids and device ids are normalized and hashed (SHA-256) by Upload-Post before they are sent, and never stored; values already hashed are sent as they are.
+   *
+   * `POST /api/uploadposts/ads/x/audiences/{audience_id}/users`
+   * @param {UpdateXAdsAudienceUsersOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateXAdsAudienceUsers(options = {}) {
+    return this._op('updateXAdsAudienceUsers', options);
+  }
+
+  /**
+   * List lead forms.
+   *
+   * Lead generation forms of the ad account (read only). Pages with `next_page_token`. Never cached.
+   *
+   * `GET /api/uploadposts/ads/x/lead-forms`
+   * @param {ListXAdsLeadFormsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listXAdsLeadForms(options = {}) {
+    return this._op('listXAdsLeadForms', options);
+  }
+
+  /**
+   * Get a lead form.
+   *
+   * One lead form (read only).
+   *
+   * `GET /api/uploadposts/ads/x/lead-forms/{lead_form_id}`
+   * @param {GetXAdsLeadFormOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getXAdsLeadForm(options = {}) {
+    return this._op('getXAdsLeadForm', options);
+  }
+
   // </openapi:methods>
 }
 
@@ -15487,6 +16021,47 @@ UploadPost.OPENAPI_OPERATIONS = {
   postPinterestAdsApi: ["POST", "/uploadposts/ads/pinterest/api/{endpoint}", {"q": ["ad_account_id", "profile_username"]}],
   patchPinterestAdsApi: ["PATCH", "/uploadposts/ads/pinterest/api/{endpoint}", {"q": ["ad_account_id", "profile_username"]}],
   deletePinterestAdsApi: ["DELETE", "/uploadposts/ads/pinterest/api/{endpoint}", {"q": ["ad_account_id", "profile_username", "confirm"]}],
+  startXAdsConnection: ["POST", "/uploadposts/ads/x/connect", {"b": ["profile_username", "redirect_url"]}],
+  listXAdsGrantAccounts: ["GET", "/uploadposts/ads/x/grants/{grant_id}/accounts", {}],
+  listXAdsAccounts: ["GET", "/uploadposts/ads/x/accounts", {}],
+  connectXAdsAccount: ["POST", "/uploadposts/ads/x/accounts", {"b": ["grant_id", "account_id", "profile_username", "default"]}],
+  disconnectXAdsAccount: ["DELETE", "/uploadposts/ads/x/accounts/{account_id}", {"q": ["profile_username"]}],
+  getXAdsAccount: ["GET", "/uploadposts/ads/x/account", {"q": ["account_id", "profile_username"]}],
+  getXAdsAccountAccess: ["GET", "/uploadposts/ads/x/account/access", {"q": ["account_id", "profile_username"]}],
+  listXAdsFundingInstruments: ["GET", "/uploadposts/ads/x/funding-instruments", {"q": ["account_id", "profile_username", "ids", "sort_by", "with_deleted", "page_size", "page_token"]}],
+  listXAdsPromotableUsers: ["GET", "/uploadposts/ads/x/promotable-users", {"q": ["account_id", "profile_username", "ids", "sort_by", "with_deleted", "page_size", "page_token"]}],
+  listXAdsCampaigns: ["GET", "/uploadposts/ads/x/campaigns", {"q": ["account_id", "profile_username", "ids", "funding_instrument_id", "name", "sort_by", "with_deleted", "with_draft", "page_size", "page_token"]}],
+  createXAdsCampaign: ["POST", "/uploadposts/ads/x/campaigns", {"q": ["account_id", "profile_username"], "b": ["funding_instrument_id", "name", "total_budget_amount_local_micro", "purchase_order_number", "budget_optimization", "status", "idempotency_key"]}],
+  getXAdsCampaign: ["GET", "/uploadposts/ads/x/campaigns/{campaign_id}", {"q": ["account_id", "profile_username", "with_deleted"]}],
+  updateXAdsCampaign: ["PATCH", "/uploadposts/ads/x/campaigns/{campaign_id}", {"q": ["account_id", "profile_username"], "b": ["name", "daily_budget_amount_local_micro", "total_budget_amount_local_micro", "purchase_order_number", "budget_optimization", "status", "idempotency_key"]}],
+  deleteXAdsCampaign: ["DELETE", "/uploadposts/ads/x/campaigns/{campaign_id}", {"q": ["account_id", "profile_username"], "b": ["confirm"]}],
+  pauseXAdsCampaign: ["POST", "/uploadposts/ads/x/campaigns/{campaign_id}/pause", {"q": ["account_id", "profile_username"], "b": ["idempotency_key"]}],
+  resumeXAdsCampaign: ["POST", "/uploadposts/ads/x/campaigns/{campaign_id}/resume", {"q": ["account_id", "profile_username"], "b": ["idempotency_key"]}],
+  listXAdsLineItems: ["GET", "/uploadposts/ads/x/line-items", {"q": ["account_id", "profile_username", "ids", "campaign_id", "funding_instrument_id", "name", "sort_by", "with_deleted", "with_draft", "page_size", "page_token"]}],
+  createXAdsLineItem: ["POST", "/uploadposts/ads/x/line-items", {"q": ["account_id", "profile_username"], "b": ["campaign_id", "objective", "placements", "product_type", "primary_web_event_tag", "standard_delivery", "name", "daily_budget_amount_local_micro", "total_budget_amount_local_micro", "start_time", "end_time", "bid_strategy", "bid_amount_local_micro", "goal", "pay_by", "audience_expansion", "frequency_cap", "duration_in_days", "categories", "advertiser_domain", "advertiser_user_id", "android_app_store_identifier", "ios_app_store_identifier", "status", "idempotency_key"]}],
+  getXAdsLineItem: ["GET", "/uploadposts/ads/x/line-items/{line_item_id}", {"q": ["account_id", "profile_username", "with_deleted"]}],
+  updateXAdsLineItem: ["PATCH", "/uploadposts/ads/x/line-items/{line_item_id}", {"q": ["account_id", "profile_username"], "b": ["name", "daily_budget_amount_local_micro", "total_budget_amount_local_micro", "start_time", "end_time", "bid_strategy", "bid_amount_local_micro", "goal", "pay_by", "audience_expansion", "frequency_cap", "duration_in_days", "categories", "advertiser_domain", "advertiser_user_id", "android_app_store_identifier", "ios_app_store_identifier", "status", "idempotency_key"]}],
+  deleteXAdsLineItem: ["DELETE", "/uploadposts/ads/x/line-items/{line_item_id}", {"q": ["account_id", "profile_username"], "b": ["confirm"]}],
+  pauseXAdsLineItem: ["POST", "/uploadposts/ads/x/line-items/{line_item_id}/pause", {"q": ["account_id", "profile_username"], "b": ["idempotency_key"]}],
+  resumeXAdsLineItem: ["POST", "/uploadposts/ads/x/line-items/{line_item_id}/resume", {"q": ["account_id", "profile_username"], "b": ["idempotency_key"]}],
+  listXAdsPromotedPosts: ["GET", "/uploadposts/ads/x/promoted-posts", {"q": ["account_id", "profile_username", "ids", "line_item_id", "sort_by", "with_deleted", "page_size", "page_token"]}],
+  createXAdsPromotedPosts: ["POST", "/uploadposts/ads/x/promoted-posts", {"q": ["account_id", "profile_username"], "b": ["line_item_id", "post_id", "post_ids", "idempotency_key"]}],
+  deleteXAdsPromotedPost: ["DELETE", "/uploadposts/ads/x/promoted-posts/{promoted_post_id}", {"q": ["account_id", "profile_username"], "b": ["confirm"]}],
+  listXAdsPosts: ["GET", "/uploadposts/ads/x/posts", {"q": ["account_id", "profile_username", "type", "ids", "x_user_id", "name", "include_mentions_and_replies", "page_size", "page_token"]}],
+  createXAdsPost: ["POST", "/uploadposts/ads/x/posts", {"q": ["account_id", "profile_username"], "b": ["text", "promoted_only", "as_user_id", "media_keys", "card_uri", "name", "conversation_settings", "video_title", "video_description", "video_cta", "video_cta_value", "idempotency_key"]}],
+  boostXPost: ["POST", "/uploadposts/ads/x/boost", {"q": ["account_id", "profile_username"], "b": ["post_id", "post_ids", "name", "daily_budget_amount_local_micro", "total_budget_amount_local_micro", "end_time", "start_time", "objective", "placements", "targeting", "bid_strategy", "bid_amount_local_micro", "goal", "pay_by", "audience_expansion", "frequency_cap", "duration_in_days", "advertiser_domain", "funding_instrument_id", "status", "idempotency_key"]}],
+  listXAdsTargeting: ["GET", "/uploadposts/ads/x/targeting", {"q": ["account_id", "profile_username", "line_item_id", "ids", "lang", "sort_by", "with_deleted", "page_size", "page_token"]}],
+  addXAdsTargeting: ["POST", "/uploadposts/ads/x/targeting", {"q": ["account_id", "profile_username"], "b": ["line_item_id", "criteria", "targeting_type", "targeting_value", "operator_type", "idempotency_key"]}],
+  deleteXAdsTargeting: ["DELETE", "/uploadposts/ads/x/targeting/{targeting_id}", {"q": ["account_id", "profile_username"], "b": ["confirm"]}],
+  listXAdsTargetingOptions: ["GET", "/uploadposts/ads/x/targeting/options/{kind}", {"q": ["account_id", "profile_username", "q", "country_code", "location_type", "event_types", "country_codes", "start_time", "end_time", "conversation_type", "lang", "page_size", "page_token"]}],
+  getXAdsInsights: ["GET", "/uploadposts/ads/x/insights", {"q": ["account_id", "profile_username", "entity", "entity_ids", "start", "end", "granularity", "placement", "metric_groups"]}],
+  listXAdsAudiences: ["GET", "/uploadposts/ads/x/audiences", {"q": ["account_id", "profile_username", "ids", "name", "permission_scope", "sort_by", "with_deleted", "page_size", "page_token"]}],
+  createXAdsAudience: ["POST", "/uploadposts/ads/x/audiences", {"q": ["account_id", "profile_username"], "b": ["name", "description", "idempotency_key"]}],
+  getXAdsAudience: ["GET", "/uploadposts/ads/x/audiences/{audience_id}", {"q": ["account_id", "profile_username"]}],
+  deleteXAdsAudience: ["DELETE", "/uploadposts/ads/x/audiences/{audience_id}", {"q": ["account_id", "profile_username"], "b": ["confirm"]}],
+  updateXAdsAudienceUsers: ["POST", "/uploadposts/ads/x/audiences/{audience_id}/users", {"q": ["account_id", "profile_username"], "b": ["operation", "users", "effective_at", "expires_at", "idempotency_key"]}],
+  listXAdsLeadForms: ["GET", "/uploadposts/ads/x/lead-forms", {"q": ["account_id", "profile_username", "with_deleted", "page_size", "page_token"]}],
+  getXAdsLeadForm: ["GET", "/uploadposts/ads/x/lead-forms/{lead_form_id}", {"q": ["account_id", "profile_username", "with_deleted"]}],
 };
 // </openapi:operations>
 

@@ -966,6 +966,113 @@
     },
     "listTiktokAds": {
       "description": "The ad account's ads as TikTok returns them (all fields), including the ones created outside Upload-Post. Read live from TikTok (not cached)."
+    },
+    "boostXPost": {
+      "description": "Creates a campaign, a line item, its targeting and the promoted post in one call, everything `PAUSED`. With `status: ACTIVE` it is turned on at the very end. `daily_budget_amount_local_micro` and `end_time` are required (the total budget is an optional cap); the objective is `ENGAGEMENTS` unless you send another one, and the bid is automatic without `bid_amount_local_micro`. Without `targeting` X serves it worldwide. If it stops half way, `details.created` of the error lists what was created and stays on X; with `write_outcome_unknown` check X Ads Manager first, it may be running."
+    },
+    "updateXAdsCampaign": {
+      "description": "Only the fields you send change; `null` empties an optional one, such as the total budget. X only takes the total budget here: the daily budget is on the line items. Unknown fields answer 400 `invalid_field`.",
+      "params": {
+        "daily_budget_amount_local_micro": "Only for old campaigns that carry their own daily budget; every new one has it on its line items."
+      }
+    },
+    "updateXAdsLineItem": {
+      "description": "Only the fields you send change; `null` empties an optional one, such as the total budget. The daily budget cannot be emptied. Unknown fields answer 400 `invalid_field`.",
+      "params": {
+        "total_budget_amount_local_micro": {
+          "nullable": true
+        }
+      }
+    },
+    "updateXAdsAudienceUsers": {
+      "params": {
+        "users": {
+          "description": "Up to 2500 users, each with at least one identifier; every identifier is a text or a list of them.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "phone_number": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "handle": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "x_user_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "device_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "partner_user_id": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "_comment_production": "Production (2026-11-25): 'excluded' leaves out every operation that is off in production; 'available' lists the ones switched on there although the spec still marks them not generally available; 'hidden_fields' and 'descriptions' keep fields and texts of features that are off out of the SDK.",
@@ -978,5 +1085,37 @@
     " Until Meta approves the permission, only mentions by testers of the app come back.",
     " Until Meta approves the permission, only the account's own posts are searched.",
     " Until Meta approves the permission, only @meta, @threads, @instagram and @facebook."
-  ]
+  ],
+  "split": {
+    "changeXAdsCampaignStatus": {
+      "param": "action",
+      "methods": {
+        "pause": {
+          "name": "pauseXAdsCampaign",
+          "summary": "Pause a campaign",
+          "description": "Sets the campaign to `PAUSED` on X. Its ads stop being served."
+        },
+        "resume": {
+          "name": "resumeXAdsCampaign",
+          "summary": "Resume a campaign",
+          "description": "Sets the campaign to `ACTIVE` on X. **Delivery and spend start** on your X ad account as soon as the campaign and one of its line items are both active."
+        }
+      }
+    },
+    "changeXAdsLineItemStatus": {
+      "param": "action",
+      "methods": {
+        "pause": {
+          "name": "pauseXAdsLineItem",
+          "summary": "Pause a line item",
+          "description": "Sets the line item to `PAUSED` on X. Its ads stop being served."
+        },
+        "resume": {
+          "name": "resumeXAdsLineItem",
+          "summary": "Resume a line item",
+          "description": "Sets the line item to `ACTIVE` on X. **Delivery and spend start** on your X ad account as soon as the line item and its campaign are both active. Without targeting criteria X serves it worldwide: add them before."
+        }
+      }
+    }
+  }
 }
