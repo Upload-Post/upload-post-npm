@@ -44,7 +44,7 @@ describe('what is off in production is not in the SDK', () => {
     '/ads/meta', 'spark/authorize-post', 'tiktok_spark_scope_missing', 'authorization_days', 'authorizationDays', 'Spark Ads permission', 'instagram_mention_received', 'message_reactions', 'messaging_seen', 'messaging_referral', 'instagram_connection',
     'linkedin/reactions', 'member-analytics', 'tiktok/mentions', 'ad-authorization',
     'visitor-posts', 'whatsapp/flows', 'participant_ids', 'include_users',
-    'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
+    'ads/linkedin/audiences', 'LinkedinAdsAudiences', 'atched audience', 'linkedin_ads_disabled', 'facebookTags', '| /catalogs', 'terms/related', 'trends/keywords',
   ]) {
     test(`index.js, index.d.ts and README.md do not mention ${marker}`, () => {
       assert.ok(!shipped.includes(marker), marker);

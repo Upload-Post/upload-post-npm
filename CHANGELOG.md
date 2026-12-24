@@ -1,5 +1,50 @@
 # Changelog
 
+## 2.38.0
+
+LinkedIn Ads: run ads on your own LinkedIn ad account (LinkedIn charges the spend;
+Upload-Post never does). Only additions: no existing method changes its name,
+arguments or result.
+
+### Added
+
+- 57 methods under "LinkedIn Ads":
+  - Connection and account: `startLinkedinAdsConnection`,
+    `listLinkedinAdsGrantAccounts`, `connectLinkedinAdsAccount`,
+    `listLinkedinAdsAccounts`, `disconnectLinkedinAdsAccount`,
+    `getLinkedinAdsAccount`, `updateLinkedinAdsAccount`,
+    `listLinkedinAdsAccountUsers`, `setLinkedinAdsAccountUser`,
+    `removeLinkedinAdsAccountUser`.
+  - Boost a post of a Page in one call: `boostLinkedinAdsPost`.
+  - Campaign groups, campaigns and creatives: `list*`, `get*`, `create*`, `update*`,
+    `pause*`, `resume*`, `archive*`, `delete*` and `get*Insights` of
+    `LinkedinAdsCampaignGroup`, `LinkedinAdsCampaign` and `LinkedinAdsCreative`.
+  - Targeting and bids: `listLinkedinAdsTargetingFacets`,
+    `searchLinkedinAdsTargetingEntities`, `countLinkedinAdsAudience`,
+    `getLinkedinAdsBudgetPricing`.
+  - Pages, posts and images: `listLinkedinAdsPages`, `listLinkedinAdsPagePosts`,
+    `createLinkedinAdsPost`, `uploadLinkedinAdsImage` (a file or `imageUrl`).
+  - Metrics: `getLinkedinAdsInsights`.
+  - Lead forms and leads: `listLinkedinAdsLeadForms`, `getLinkedinAdsLeadForm`,
+    `createLinkedinAdsLeadForm`, `updateLinkedinAdsLeadForm`, `listLinkedinAdsLeads`.
+  - Conversions: `listLinkedinAdsConversions`, `createLinkedinAdsConversion`,
+    `updateLinkedinAdsConversion`, `associateLinkedinAdsConversion`,
+    `sendLinkedinAdsConversionEvents`.
+- LinkedIn Ads has its own sign-in: connecting or disconnecting it never touches the
+  LinkedIn connection used to publish.
+- Everything is created as a draft unless you send another status. Campaign groups,
+  campaigns, creatives, lead forms and conversions take LinkedIn's own field names
+  (`runSchedule`, `targetingCriteria`...) and the SDK sends them as they are, also the
+  ones it does not list.
+- The ad account is chosen per call with `accountId` or `profileUsername`.
+- Deletes need `confirm: true`. No write is retried: `write_outcome_unknown` means
+  that LinkedIn did not confirm the change, so check Campaign Manager before
+  repeating it.
+- README section "LinkedIn Ads".
+- codegen/openapi.json gets only the LinkedIn Ads paths, their tag and their
+  components. codegen/generate.py reads "extra_fields" of sdk-map.json: body fields
+  the API takes and the spec does not list yet.
+
 ## 2.37.0
 
 ### Added

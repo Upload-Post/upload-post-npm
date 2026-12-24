@@ -1073,6 +1073,174 @@
           }
         }
       }
+    },
+    "deleteLinkedinAdsCampaignGroup": {
+      "params": {
+        "confirm": {
+          "required": true,
+          "schema": {
+            "type": "boolean"
+          },
+          "description": "Must be `true`: it cannot be undone."
+        }
+      }
+    },
+    "listLinkedinAdsCampaignGroups": {
+      "params": {
+        "test": {
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "deleteLinkedinAdsCampaign": {
+      "params": {
+        "confirm": {
+          "required": true,
+          "schema": {
+            "type": "boolean"
+          },
+          "description": "Must be `true`: it cannot be undone."
+        }
+      }
+    },
+    "listLinkedinAdsCampaigns": {
+      "params": {
+        "test": {
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "deleteLinkedinAdsCreative": {
+      "params": {
+        "confirm": {
+          "required": true,
+          "schema": {
+            "type": "boolean"
+          },
+          "description": "Must be `true`: it cannot be undone."
+        }
+      }
+    },
+    "listLinkedinAdsCreatives": {
+      "params": {
+        "test": {
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      },
+      "summary": "List creatives (ads)",
+      "description": "LinkedIn creatives (ads) of the ad account (cursor pages: pass `next_page_token` as `page_token`). Never cached."
+    },
+    "removeLinkedinAdsAccountUser": {
+      "params": {
+        "confirm": {
+          "required": true,
+          "schema": {
+            "type": "boolean"
+          },
+          "description": "Must be `true`: it cannot be undone."
+        }
+      }
+    },
+    "listLinkedinAdsLeads": {
+      "params": {
+        "test_leads": {
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "searchLinkedinAdsTargetingEntities": {
+      "params": {
+        "facet": {
+          "required": true
+        }
+      }
+    },
+    "updateLinkedinAdsCampaignGroup": {
+      "description": "Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Money in the ad account's currency. Unknown fields answer 400 `invalid_field`."
+    },
+    "updateLinkedinAdsCampaign": {
+      "description": "Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Money in the ad account's currency. Unknown fields answer 400 `invalid_field`."
+    },
+    "updateLinkedinAdsCreative": {
+      "description": "Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Unknown fields answer 400 `invalid_field`."
+    },
+    "createLinkedinAdsCampaignGroup": {
+      "description": "Created in `DRAFT` unless you send another `status`, so nothing is spent until you resume it. The fields have LinkedIn's own names. Unknown fields answer 400 `invalid_field`.",
+      "params": {
+        "name": "Up to 200 bytes in UTF-8.",
+        "runSchedule": "`{start, end}` in epoch milliseconds; `end` is required with `totalBudget`.",
+        "totalBudget": "Money in the ad account's currency: `{amount, currencyCode}`.",
+        "status": "`DRAFT` (default), `ACTIVE` or `PAUSED`."
+      }
+    },
+    "createLinkedinAdsCampaign": {
+      "description": "Created in `DRAFT` unless you send another `status`, so nothing is spent until you resume it. The fields have LinkedIn's own names. It needs its campaign group (`campaignGroup` or `campaign_group_id`), `runSchedule` and a `dailyBudget` or a `totalBudget`; `unitCost` too, unless `optimizationTargetType` is an automatic bid (`MAX_CLICK`, `MAX_IMPRESSION`...). LinkedIn only serves audiences of 300 members or more. Unknown fields answer 400 `invalid_field`, missing ones 400 `missing_field`.",
+      "params": {
+        "campaignGroup": "Campaign group: its URN or its id. Or send `campaign_group_id`.",
+        "type": "`TEXT_AD`, `SPONSORED_UPDATES`, `SPONSORED_INMAILS` or `DYNAMIC`.",
+        "costType": "`CPM`, `CPC` or `CPV`.",
+        "unitCost": "Bid. Money in the ad account's currency: `{amount, currencyCode}`. Not needed with an automatic bid (`optimizationTargetType` `MAX_*`).",
+        "dailyBudget": "Money in the ad account's currency: `{amount, currencyCode}`. This one or `totalBudget` is required.",
+        "totalBudget": "Money in the ad account's currency: `{amount, currencyCode}`.",
+        "objectiveType": "LinkedIn objective: `BRAND_AWARENESS`, `ENGAGEMENT`, `WEBSITE_VISIT`, `VIDEO_VIEW`, `WEBSITE_CONVERSION` or `LEAD_GENERATION`.",
+        "optimizationTargetType": "Bid strategy: `MAX_CLICK`, `MAX_IMPRESSION`... let LinkedIn set the bid; `NONE` is a manual bid.",
+        "locale": "`{country, language}`, e.g. `{\"country\": \"US\", \"language\": \"en\"}`. If the targeting has `interfaceLocales`, both must match or LinkedIn rejects the campaign.",
+        "targetingCriteria": "`include` / `exclude` with facet URNs (see the targeting facets and entities).",
+        "offsiteDeliveryEnabled": "Also serve the ads on the LinkedIn Audience Network.",
+        "politicalIntent": "`POLITICAL` or `NOT_POLITICAL`: a legal declaration that you make as the advertiser. LinkedIn does not accept political ads aimed at the EU.",
+        "status": "`DRAFT` (default), `ACTIVE` or `PAUSED`."
+      }
+    },
+    "createLinkedinAdsCreative": {
+      "description": "Created in `DRAFT` unless you send another `intendedStatus`, so nothing is spent until you resume it. The fields have LinkedIn's own names. It needs its campaign (`campaign` or `campaign_id`). Unknown fields answer 400 `invalid_field`.",
+      "params": {
+        "campaign": "Campaign: its URN or its id. Or send `campaign_id`.",
+        "content": "`{\"reference\": \"urn:li:share:...\"}` sponsors an existing post; also LinkedIn's `textAd`, `eventAd`... content.",
+        "intendedStatus": "`DRAFT` (default), `ACTIVE` or `PAUSED`."
+      }
+    },
+    "boostLinkedinAdsPost": {
+      "params": {
+        "daily_budget": "In the ad account's currency. This one or `total_budget` is required.",
+        "total_budget": "In the ad account's currency.",
+        "targeting_criteria": "LinkedIn's `include` / `exclude` with facet URNs.",
+        "political_intent": "`POLITICAL` or `NOT_POLITICAL`: a legal declaration that you make as the advertiser. LinkedIn does not accept political ads aimed at the EU.",
+        "campaign_group_id": "Use this campaign group instead of creating one. It keeps its status, also with `status` `active`.",
+        "objective_type": "`ENGAGEMENT` (default), `BRAND_AWARENESS`, `WEBSITE_VISIT`, `VIDEO_VIEW`, `WEBSITE_CONVERSION` or `LEAD_GENERATION` (it needs `leadgen_call_to_action`).",
+        "optimization_target_type": "Bid strategy: `MAX_CLICK`, `MAX_IMPRESSION`... let LinkedIn set the bid; `NONE` is a manual bid.",
+        "cost_type": "`CPM` (default), `CPC` or `CPV`.",
+        "status": "`draft` (default) or `active`: what this call creates goes active and **delivery and spend start**."
+      }
+    },
+    "createLinkedinAdsLeadForm": {
+      "params": {
+        "content": "`headline`, `questions` and `legalInfo` are required.",
+        "state": "`DRAFT` (default) or `PUBLISHED`."
+      }
+    },
+    "updateLinkedinAdsLeadForm": {
+      "params": {
+        "state": "`DRAFT`, `PUBLISHED` or `ARCHIVED`."
+      }
+    },
+    "createLinkedinAdsConversion": {
+      "params": {
+        "type": "`LEAD`, `PURCHASE`, `SIGN_UP`...",
+        "auto_association": "`ALL_CAMPAIGNS` or `OBJECTIVE_BASED`: attach it to campaigns on its own."
+      }
+    },
+    "associateLinkedinAdsConversion": {
+      "params": {
+        "campaign_ids": "1 to 50 campaign ids or URNs."
+      }
     }
   },
   "_comment_production": "Production (2026-11-25): 'excluded' leaves out every operation that is off in production; 'available' lists the ones switched on there although the spec still marks them not generally available; 'hidden_fields' and 'descriptions' keep fields and texts of features that are off out of the SDK.",
@@ -1114,6 +1282,370 @@
           "name": "resumeXAdsLineItem",
           "summary": "Resume a line item",
           "description": "Sets the line item to `ACTIVE` on X. **Delivery and spend start** on your X ad account as soon as the line item and its campaign are both active. Without targeting criteria X serves it worldwide: add them before."
+        }
+      }
+    },
+    "changeLinkedinAdsCampaignGroupStatus": {
+      "param": "action",
+      "methods": {
+        "pause": {
+          "name": "pauseLinkedinAdsCampaignGroup",
+          "summary": "Pause a campaign group",
+          "description": "Sets the campaign group to `PAUSED` on LinkedIn: its campaigns stop being served."
+        },
+        "resume": {
+          "name": "resumeLinkedinAdsCampaignGroup",
+          "summary": "Resume a campaign group",
+          "description": "Sets the campaign group to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the group, one of its campaigns and one of its creatives are all active."
+        },
+        "archive": {
+          "name": "archiveLinkedinAdsCampaignGroup",
+          "summary": "Archive a campaign group",
+          "description": "Sets the campaign group to `ARCHIVED` on LinkedIn: its campaigns stop being served."
+        }
+      }
+    },
+    "changeLinkedinAdsCampaignStatus": {
+      "param": "action",
+      "methods": {
+        "pause": {
+          "name": "pauseLinkedinAdsCampaign",
+          "summary": "Pause a campaign",
+          "description": "Sets the campaign to `PAUSED` on LinkedIn: its ads stop being served."
+        },
+        "resume": {
+          "name": "resumeLinkedinAdsCampaign",
+          "summary": "Resume a campaign",
+          "description": "Sets the campaign to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the campaign, its group and one of its creatives are all active."
+        },
+        "archive": {
+          "name": "archiveLinkedinAdsCampaign",
+          "summary": "Archive a campaign",
+          "description": "Sets the campaign to `ARCHIVED` on LinkedIn: its ads stop being served."
+        }
+      }
+    },
+    "changeLinkedinAdsCreativeStatus": {
+      "param": "action",
+      "methods": {
+        "pause": {
+          "name": "pauseLinkedinAdsCreative",
+          "summary": "Pause a creative (ad)",
+          "description": "Sets the creative (ad) to `PAUSED` on LinkedIn: it stops being served."
+        },
+        "resume": {
+          "name": "resumeLinkedinAdsCreative",
+          "summary": "Resume a creative (ad)",
+          "description": "Sets the creative (ad) to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the creative, its campaign and its campaign group are all active."
+        },
+        "archive": {
+          "name": "archiveLinkedinAdsCreative",
+          "summary": "Archive a creative (ad)",
+          "description": "Sets the creative (ad) to `ARCHIVED` on LinkedIn: it stops being served."
+        }
+      }
+    }
+  },
+  "extra_fields": {
+    "createLinkedinAdsCampaignGroup": {
+      "dailyBudget": {
+        "type": "object",
+        "description": "Money in the ad account's currency: `{amount, currencyCode}`."
+      },
+      "objectiveType": {
+        "type": "string",
+        "description": "LinkedIn objective of the group."
+      },
+      "budgetOptimization": {
+        "type": "object",
+        "description": "LinkedIn's budget optimization of the group."
+      },
+      "buyingType": {
+        "type": "string"
+      },
+      "billingReference": {},
+      "billingParentReference": {},
+      "beneficiaryReference": {}
+    },
+    "updateLinkedinAdsCampaignGroup": {
+      "name": {
+        "type": "string"
+      },
+      "runSchedule": {
+        "type": "object",
+        "description": "`{start, end}` in epoch milliseconds.",
+        "nullable": true
+      },
+      "totalBudget": {
+        "type": "object",
+        "description": "Money in the ad account's currency: `{amount, currencyCode}`.",
+        "nullable": true
+      },
+      "dailyBudget": {
+        "type": "object",
+        "description": "Money in the ad account's currency: `{amount, currencyCode}`.",
+        "nullable": true
+      },
+      "status": {
+        "type": "string",
+        "description": "`DRAFT`, `ACTIVE` (starts the spend), `PAUSED` or `ARCHIVED`."
+      },
+      "budgetOptimization": {
+        "type": "object",
+        "nullable": true
+      }
+    },
+    "createLinkedinAdsCampaign": {
+      "campaign_group_id": {
+        "type": "string",
+        "description": "Campaign group id, instead of `campaignGroup`."
+      },
+      "audienceExpansionEnabled": {
+        "type": "boolean",
+        "description": "Let LinkedIn add similar members."
+      },
+      "creativeSelection": {
+        "type": "string",
+        "description": "`OPTIMIZED` or `ROUND_ROBIN`."
+      },
+      "format": {
+        "type": "string",
+        "description": "Ad format of the campaign."
+      },
+      "pacingStrategy": {
+        "type": "string"
+      },
+      "associatedEntity": {
+        "type": "string",
+        "description": "URN of who the ads are for, such as a Page. Optional."
+      },
+      "offsitePreferences": {
+        "type": "object"
+      },
+      "connectedTelevisionOnly": {
+        "type": "boolean"
+      },
+      "storyDeliveryEnabled": {
+        "type": "boolean"
+      }
+    },
+    "updateLinkedinAdsCampaign": {
+      "name": {
+        "type": "string"
+      },
+      "campaignGroup": {
+        "type": "string",
+        "description": "Move it to this campaign group (URN or id)."
+      },
+      "unitCost": {
+        "type": "object",
+        "description": "Bid. Money in the ad account's currency: `{amount, currencyCode}`.",
+        "nullable": true
+      },
+      "dailyBudget": {
+        "type": "object",
+        "description": "Money in the ad account's currency: `{amount, currencyCode}`.",
+        "nullable": true
+      },
+      "totalBudget": {
+        "type": "object",
+        "description": "Money in the ad account's currency: `{amount, currencyCode}`.",
+        "nullable": true
+      },
+      "runSchedule": {
+        "type": "object",
+        "description": "`{start, end}` in epoch milliseconds.",
+        "nullable": true
+      },
+      "targetingCriteria": {
+        "type": "object",
+        "description": "`include` / `exclude` with facet URNs; it replaces the whole targeting.",
+        "nullable": true
+      },
+      "status": {
+        "type": "string",
+        "description": "`DRAFT`, `ACTIVE` (starts the spend), `PAUSED` or `ARCHIVED`."
+      },
+      "objectiveType": {
+        "type": "string",
+        "description": "LinkedIn objective.",
+        "nullable": true
+      },
+      "costType": {
+        "type": "string",
+        "description": "`CPM`, `CPC` or `CPV`.",
+        "nullable": true
+      },
+      "optimizationTargetType": {
+        "type": "string",
+        "description": "Bid strategy: `MAX_CLICK`, `MAX_IMPRESSION`... or `NONE` (manual bid).",
+        "nullable": true
+      },
+      "politicalIntent": {
+        "type": "string",
+        "description": "`POLITICAL` or `NOT_POLITICAL`: a legal declaration that you make as the advertiser. LinkedIn does not accept political ads aimed at the EU.",
+        "nullable": true
+      },
+      "locale": {
+        "type": "object",
+        "description": "`{country, language}`.",
+        "nullable": true
+      },
+      "offsiteDeliveryEnabled": {
+        "type": "boolean",
+        "nullable": true
+      },
+      "audienceExpansionEnabled": {
+        "type": "boolean",
+        "nullable": true
+      },
+      "creativeSelection": {
+        "type": "string",
+        "description": "`OPTIMIZED` or `ROUND_ROBIN`.",
+        "nullable": true
+      },
+      "pacingStrategy": {
+        "type": "string",
+        "nullable": true
+      },
+      "offsitePreferences": {
+        "type": "object",
+        "nullable": true
+      },
+      "connectedTelevisionOnly": {
+        "type": "boolean",
+        "nullable": true
+      }
+    },
+    "createLinkedinAdsCreative": {
+      "campaign_id": {
+        "type": "string",
+        "description": "Campaign id, instead of `campaign`."
+      },
+      "leadgenCallToAction": {
+        "type": "object",
+        "description": "Button that opens a lead form: `{\"destination\": \"urn:li:adForm:<form_id>\", \"label\": \"SIGN_UP\"}`."
+      }
+    },
+    "updateLinkedinAdsCreative": {
+      "name": {
+        "type": "string"
+      },
+      "content": {
+        "type": "object",
+        "nullable": true
+      },
+      "intendedStatus": {
+        "type": "string",
+        "description": "`DRAFT`, `ACTIVE` (starts the spend), `PAUSED` or `ARCHIVED`."
+      },
+      "leadgenCallToAction": {
+        "type": "object",
+        "description": "`{destination, label}`.",
+        "nullable": true
+      }
+    },
+    "createLinkedinAdsLeadForm": {
+      "hiddenFields": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Hidden fields that come back with each lead."
+      },
+      "versionTag": {
+        "type": "string"
+      }
+    },
+    "updateLinkedinAdsLeadForm": {
+      "name": {
+        "type": "string"
+      },
+      "content": {
+        "type": "object"
+      },
+      "creationLocale": {
+        "type": "object"
+      },
+      "hiddenFields": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "versionTag": {
+        "type": "string"
+      },
+      "landingPageUrl": {},
+      "privacyPolicyUrl": {},
+      "thankYouMessage": {},
+      "thankYouPageCta": {}
+    },
+    "createLinkedinAdsConversion": {
+      "attributionType": {
+        "type": "string",
+        "description": "E.g. `LAST_TOUCH_BY_CAMPAIGN`."
+      },
+      "postClickAttributionWindowSize": {
+        "type": "integer",
+        "description": "Days."
+      },
+      "viewThroughAttributionWindowSize": {
+        "type": "integer",
+        "description": "Days."
+      },
+      "conversionMethod": {
+        "type": "string",
+        "description": "Default `CONVERSIONS_API`."
+      },
+      "enabled": {
+        "type": "boolean",
+        "description": "Default `true`."
+      },
+      "value": {
+        "type": "object",
+        "description": "Default value of a conversion: `{amount, currencyCode}`."
+      },
+      "urlRules": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    },
+    "updateLinkedinAdsConversion": {
+      "name": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "attributionType": {
+        "type": "string"
+      },
+      "postClickAttributionWindowSize": {
+        "type": "integer",
+        "description": "Days."
+      },
+      "viewThroughAttributionWindowSize": {
+        "type": "integer",
+        "description": "Days."
+      },
+      "conversionMethod": {
+        "type": "string"
+      },
+      "value": {
+        "type": "object",
+        "description": "`{amount, currencyCode}`."
+      },
+      "valueType": {
+        "type": "string",
+        "description": "`DYNAMIC` or `FIXED` (`value` for every conversion)."
+      },
+      "urlRules": {
+        "type": "array",
+        "items": {
+          "type": "object"
         }
       }
     }

@@ -17608,6 +17608,1272 @@ declare module 'upload-post' {
     lead_form?: Record<string, any>;
   }
 
+  /** Options of `startLinkedinAdsConnection` (`POST /api/uploadposts/ads/linkedin/connect`). Any other API field is sent as well. */
+  export interface StartLinkedinAdsConnectionOptions extends ApiParams {
+    /** Link the ad account to this profile when it connects. */
+    profileUsername?: string;
+    /** Where the dashboard returns afterwards (http/https). On success it adds `connect_status=success`, `grant_id`, `ad_accounts_count` and, when the only ad account was connected right away, `account_id`. */
+    redirectUrl?: string;
+  }
+
+  /** Answer of `startLinkedinAdsConnection`. */
+  export interface StartLinkedinAdsConnectionResponse extends ApiResponse {
+    success?: boolean;
+    authorize_url?: string;
+    expires_in?: number;
+    scopes?: string[];
+  }
+
+  /** Options of `listLinkedinAdsGrantAccounts` (`GET /api/uploadposts/ads/linkedin/grants/{grant_id}/accounts`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsGrantAccountsOptions extends ApiParams {
+    /** From the connect redirect or the callback answer. */
+    grantId: string;
+  }
+
+  /** Answer of `listLinkedinAdsGrantAccounts`. */
+  export interface ListLinkedinAdsGrantAccountsResponse extends ApiResponse {
+    success?: boolean;
+    grant_id?: string;
+    ad_accounts?: (Record<string, any>)[];
+    count?: number;
+  }
+
+  /** Options of `listLinkedinAdsAccounts` (`GET /api/uploadposts/ads/linkedin/accounts`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsAccountsOptions extends ApiParams {
+  }
+
+  /** Answer of `listLinkedinAdsAccounts`. */
+  export interface ListLinkedinAdsAccountsResponse extends ApiResponse {
+    success?: boolean;
+    accounts?: (Record<string, any>)[];
+    count?: number;
+  }
+
+  /** Options of `connectLinkedinAdsAccount` (`POST /api/uploadposts/ads/linkedin/accounts`). Any other API field is sent as well. */
+  export interface ConnectLinkedinAdsAccountOptions extends ApiParams {
+    grantId: string;
+    accountId: string;
+    profileUsername?: string;
+    default?: boolean;
+  }
+
+  /** Answer of `connectLinkedinAdsAccount`. */
+  export interface ConnectLinkedinAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    account?: Record<string, any>;
+  }
+
+  /** Options of `disconnectLinkedinAdsAccount` (`DELETE /api/uploadposts/ads/linkedin/accounts/{account_id}`). Any other API field is sent as well. */
+  export interface DisconnectLinkedinAdsAccountOptions extends ApiParams {
+    /** LinkedIn ad account id. */
+    accountId: string;
+    /** Only unlink this profile. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `disconnectLinkedinAdsAccount`. */
+  export interface DisconnectLinkedinAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `getLinkedinAdsAccount` (`GET /api/uploadposts/ads/linkedin/account`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsAccountOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getLinkedinAdsAccount`. */
+  export interface GetLinkedinAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+    account?: Record<string, any>;
+  }
+
+  /** Options of `updateLinkedinAdsAccount` (`PATCH /api/uploadposts/ads/linkedin/account`). Any other API field is sent as well. */
+  export interface UpdateLinkedinAdsAccountOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    name?: string;
+    notifiedOnCampaignOptimization?: boolean;
+    notifiedOnCreativeApproval?: boolean;
+    notifiedOnCreativeRejection?: boolean;
+    notifiedOnEndOfCampaign?: boolean;
+    notifiedOnNewFeaturesEnabled?: boolean;
+  }
+
+  /** Answer of `updateLinkedinAdsAccount`. */
+  export interface UpdateLinkedinAdsAccountResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `listLinkedinAdsAccountUsers` (`GET /api/uploadposts/ads/linkedin/account/users`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsAccountUsersOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Offset. */
+    start?: number;
+    /** Page size (1-100). */
+    count?: number;
+  }
+
+  /** Answer of `listLinkedinAdsAccountUsers`. */
+  export interface ListLinkedinAdsAccountUsersResponse extends ApiResponse {
+    success?: boolean;
+    users?: (Record<string, any>)[];
+  }
+
+  /** Options of `setLinkedinAdsAccountUser` (`POST /api/uploadposts/ads/linkedin/account/users`). Any other API field is sent as well. */
+  export interface SetLinkedinAdsAccountUserOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** urn:li:person:... or its id. */
+    memberId: string;
+    role: "VIEWER" | "CREATIVE_MANAGER" | "CAMPAIGN_MANAGER" | "ACCOUNT_MANAGER" | (string & {});
+  }
+
+  /** Answer of `setLinkedinAdsAccountUser`. */
+  export interface SetLinkedinAdsAccountUserResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `removeLinkedinAdsAccountUser` (`DELETE /api/uploadposts/ads/linkedin/account/users/{member_id}`). Any other API field is sent as well. */
+  export interface RemoveLinkedinAdsAccountUserOptions extends ApiParams {
+    /** urn:li:person:... or its id. */
+    memberId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Must be `true`: it cannot be undone. */
+    confirm: boolean;
+  }
+
+  /** Answer of `removeLinkedinAdsAccountUser`. */
+  export interface RemoveLinkedinAdsAccountUserResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `listLinkedinAdsCampaignGroups` (`GET /api/uploadposts/ads/linkedin/campaign-groups`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsCampaignGroupsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Comma-separated LinkedIn statuses. */
+    status?: string;
+    /** Comma-separated ids (max 100). */
+    ids?: string;
+    /** Page size. */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+    /** ASCENDING or DESCENDING (default). */
+    sortOrder?: string;
+    /** true = only test objects, false = only real ones. */
+    test?: boolean;
+    /** Exact name. */
+    name?: string;
+  }
+
+  /** Answer of `listLinkedinAdsCampaignGroups`. */
+  export interface ListLinkedinAdsCampaignGroupsResponse extends ApiResponse {
+    success?: boolean;
+    campaign_groups?: (Record<string, any>)[];
+    next_page_token?: string;
+  }
+
+  /** Options of `createLinkedinAdsCampaignGroup` (`POST /api/uploadposts/ads/linkedin/campaign-groups`). Any other API field is sent as well. */
+  export interface CreateLinkedinAdsCampaignGroupOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Up to 200 bytes in UTF-8. */
+    name: string;
+    /** `{start, end}` in epoch milliseconds; `end` is required with `totalBudget`. */
+    runSchedule: Record<string, any>;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. */
+    totalBudget?: Record<string, any>;
+    /** `DRAFT` (default), `ACTIVE` or `PAUSED`. */
+    status?: string;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. */
+    dailyBudget?: Record<string, any>;
+    /** LinkedIn objective of the group. */
+    objectiveType?: string;
+    /** LinkedIn's budget optimization of the group. */
+    budgetOptimization?: Record<string, any>;
+    buyingType?: string;
+    billingReference?: any;
+    billingParentReference?: any;
+    beneficiaryReference?: any;
+  }
+
+  /** Answer of `createLinkedinAdsCampaignGroup`. */
+  export interface CreateLinkedinAdsCampaignGroupResponse extends ApiResponse {
+    success?: boolean;
+    campaign_group_id?: string;
+    status?: string;
+  }
+
+  /** Options of `getLinkedinAdsCampaignGroup` (`GET /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsCampaignGroupOptions extends ApiParams {
+    /** LinkedIn campaign group id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getLinkedinAdsCampaignGroup`. */
+  export interface GetLinkedinAdsCampaignGroupResponse extends ApiResponse {
+    success?: boolean;
+    campaign_group?: Record<string, any>;
+  }
+
+  /** Options of `updateLinkedinAdsCampaignGroup` (`PATCH /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`). Any other API field is sent as well. */
+  export interface UpdateLinkedinAdsCampaignGroupOptions extends ApiParams {
+    /** LinkedIn campaign group id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    set?: Record<string, any>;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    name?: string;
+    /** `{start, end}` in epoch milliseconds. */
+    runSchedule?: Record<string, any> | null;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. */
+    totalBudget?: Record<string, any> | null;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. */
+    dailyBudget?: Record<string, any> | null;
+    /** `DRAFT`, `ACTIVE` (starts the spend), `PAUSED` or `ARCHIVED`. */
+    status?: string;
+    budgetOptimization?: Record<string, any> | null;
+  }
+
+  /** Answer of `updateLinkedinAdsCampaignGroup`. */
+  export interface UpdateLinkedinAdsCampaignGroupResponse extends ApiResponse {
+    success?: boolean;
+    updated?: string[];
+  }
+
+  /** Options of `deleteLinkedinAdsCampaignGroup` (`DELETE /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`). Any other API field is sent as well. */
+  export interface DeleteLinkedinAdsCampaignGroupOptions extends ApiParams {
+    /** LinkedIn campaign group id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Must be `true`: it cannot be undone. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteLinkedinAdsCampaignGroup`. */
+  export interface DeleteLinkedinAdsCampaignGroupResponse extends ApiResponse {
+    success?: boolean;
+    result?: "deleted" | "pending_deletion";
+  }
+
+  /** Options of `pauseLinkedinAdsCampaignGroup` (`POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/pause`). Any other API field is sent as well. */
+  export interface PauseLinkedinAdsCampaignGroupOptions extends ApiParams {
+    /** LinkedIn campaign group id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pauseLinkedinAdsCampaignGroup`. */
+  export interface PauseLinkedinAdsCampaignGroupResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `resumeLinkedinAdsCampaignGroup` (`POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeLinkedinAdsCampaignGroupOptions extends ApiParams {
+    /** LinkedIn campaign group id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumeLinkedinAdsCampaignGroup`. */
+  export interface ResumeLinkedinAdsCampaignGroupResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `archiveLinkedinAdsCampaignGroup` (`POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/archive`). Any other API field is sent as well. */
+  export interface ArchiveLinkedinAdsCampaignGroupOptions extends ApiParams {
+    /** LinkedIn campaign group id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `archiveLinkedinAdsCampaignGroup`. */
+  export interface ArchiveLinkedinAdsCampaignGroupResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `getLinkedinAdsCampaignGroupInsights` (`GET /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/insights`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsCampaignGroupInsightsOptions extends ApiParams {
+    /** LinkedIn campaign group id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** YYYY-MM-DD. */
+    startDate?: string;
+    /** YYYY-MM-DD. */
+    endDate?: string;
+    /** all, daily, monthly or yearly. */
+    granularity?: string;
+    /** See /insights. */
+    breakdown?: string;
+    /** See /insights. */
+    metrics?: string;
+  }
+
+  /** Answer of `getLinkedinAdsCampaignGroupInsights`. */
+  export interface GetLinkedinAdsCampaignGroupInsightsResponse extends ApiResponse {
+    success?: boolean;
+    rows?: (Record<string, any>)[];
+    totals?: Record<string, any>;
+  }
+
+  /** Options of `listLinkedinAdsCampaigns` (`GET /api/uploadposts/ads/linkedin/campaigns`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsCampaignsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Comma-separated LinkedIn statuses. */
+    status?: string;
+    /** Comma-separated ids (max 100). */
+    ids?: string;
+    /** Page size. */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+    /** ASCENDING or DESCENDING (default). */
+    sortOrder?: string;
+    /** true = only test objects, false = only real ones. */
+    test?: boolean;
+    /** Comma-separated campaign group ids. */
+    campaignGroupId?: string;
+    /** Comma-separated campaign types. */
+    type?: string;
+    /** Exact name. */
+    name?: string;
+  }
+
+  /** Answer of `listLinkedinAdsCampaigns`. */
+  export interface ListLinkedinAdsCampaignsResponse extends ApiResponse {
+    success?: boolean;
+    campaigns?: (Record<string, any>)[];
+    next_page_token?: string;
+  }
+
+  /** Options of `createLinkedinAdsCampaign` (`POST /api/uploadposts/ads/linkedin/campaigns`). Any other API field is sent as well. */
+  export interface CreateLinkedinAdsCampaignOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Campaign group: its URN or its id. Or send `campaign_group_id`. */
+    campaignGroup?: string;
+    name: string;
+    /** `TEXT_AD`, `SPONSORED_UPDATES`, `SPONSORED_INMAILS` or `DYNAMIC`. */
+    type: string;
+    /** `CPM`, `CPC` or `CPV`. */
+    costType: string;
+    /** Bid. Money in the ad account's currency: `{amount, currencyCode}`. Not needed with an automatic bid (`optimizationTargetType` `MAX_*`). */
+    unitCost?: Record<string, any>;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. This one or `totalBudget` is required. */
+    dailyBudget?: Record<string, any>;
+    /** `{country, language}`, e.g. `{"country": "US", "language": "en"}`. If the targeting has `interfaceLocales`, both must match or LinkedIn rejects the campaign. */
+    locale: Record<string, any>;
+    /** `include` / `exclude` with facet URNs (see the targeting facets and entities). */
+    targetingCriteria: Record<string, any>;
+    /** Also serve the ads on the LinkedIn Audience Network. */
+    offsiteDeliveryEnabled: boolean;
+    /** `POLITICAL` or `NOT_POLITICAL`: a legal declaration that you make as the advertiser. LinkedIn does not accept political ads aimed at the EU. */
+    politicalIntent: "POLITICAL" | "NOT_POLITICAL" | (string & {});
+    /** `DRAFT` (default), `ACTIVE` or `PAUSED`. */
+    status?: string;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. */
+    totalBudget?: Record<string, any>;
+    /** LinkedIn objective: `BRAND_AWARENESS`, `ENGAGEMENT`, `WEBSITE_VISIT`, `VIDEO_VIEW`, `WEBSITE_CONVERSION` or `LEAD_GENERATION`. */
+    objectiveType?: string;
+    /** Bid strategy: `MAX_CLICK`, `MAX_IMPRESSION`... let LinkedIn set the bid; `NONE` is a manual bid. */
+    optimizationTargetType?: string;
+    /** `{start, end}` in epoch milliseconds; `start` is required. */
+    runSchedule: Record<string, any>;
+    /** Campaign group id, instead of `campaignGroup`. */
+    campaignGroupId?: string;
+    /** Let LinkedIn add similar members. */
+    audienceExpansionEnabled?: boolean;
+    /** `OPTIMIZED` or `ROUND_ROBIN`. */
+    creativeSelection?: string;
+    /** Ad format of the campaign. */
+    format?: string;
+    pacingStrategy?: string;
+    /** URN of who the ads are for, such as a Page. Optional. */
+    associatedEntity?: string;
+    offsitePreferences?: Record<string, any>;
+    connectedTelevisionOnly?: boolean;
+    storyDeliveryEnabled?: boolean;
+  }
+
+  /** Answer of `createLinkedinAdsCampaign`. */
+  export interface CreateLinkedinAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign_id?: string;
+    status?: string;
+  }
+
+  /** Options of `getLinkedinAdsCampaign` (`GET /api/uploadposts/ads/linkedin/campaigns/{object_id}`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsCampaignOptions extends ApiParams {
+    /** LinkedIn campaign id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getLinkedinAdsCampaign`. */
+  export interface GetLinkedinAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    campaign?: Record<string, any>;
+  }
+
+  /** Options of `updateLinkedinAdsCampaign` (`PATCH /api/uploadposts/ads/linkedin/campaigns/{object_id}`). Any other API field is sent as well. */
+  export interface UpdateLinkedinAdsCampaignOptions extends ApiParams {
+    /** LinkedIn campaign id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    set?: Record<string, any>;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    name?: string;
+    /** Move it to this campaign group (URN or id). */
+    campaignGroup?: string;
+    /** Bid. Money in the ad account's currency: `{amount, currencyCode}`. */
+    unitCost?: Record<string, any> | null;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. */
+    dailyBudget?: Record<string, any> | null;
+    /** Money in the ad account's currency: `{amount, currencyCode}`. */
+    totalBudget?: Record<string, any> | null;
+    /** `{start, end}` in epoch milliseconds. */
+    runSchedule?: Record<string, any> | null;
+    /** `include` / `exclude` with facet URNs; it replaces the whole targeting. */
+    targetingCriteria?: Record<string, any> | null;
+    /** `DRAFT`, `ACTIVE` (starts the spend), `PAUSED` or `ARCHIVED`. */
+    status?: string;
+    /** LinkedIn objective. */
+    objectiveType?: string | null;
+    /** `CPM`, `CPC` or `CPV`. */
+    costType?: string | null;
+    /** Bid strategy: `MAX_CLICK`, `MAX_IMPRESSION`... or `NONE` (manual bid). */
+    optimizationTargetType?: string | null;
+    /** `POLITICAL` or `NOT_POLITICAL`: a legal declaration that you make as the advertiser. LinkedIn does not accept political ads aimed at the EU. */
+    politicalIntent?: string | null;
+    /** `{country, language}`. */
+    locale?: Record<string, any> | null;
+    offsiteDeliveryEnabled?: boolean | null;
+    audienceExpansionEnabled?: boolean | null;
+    /** `OPTIMIZED` or `ROUND_ROBIN`. */
+    creativeSelection?: string | null;
+    pacingStrategy?: string | null;
+    offsitePreferences?: Record<string, any> | null;
+    connectedTelevisionOnly?: boolean | null;
+  }
+
+  /** Answer of `updateLinkedinAdsCampaign`. */
+  export interface UpdateLinkedinAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    updated?: string[];
+  }
+
+  /** Options of `deleteLinkedinAdsCampaign` (`DELETE /api/uploadposts/ads/linkedin/campaigns/{object_id}`). Any other API field is sent as well. */
+  export interface DeleteLinkedinAdsCampaignOptions extends ApiParams {
+    /** LinkedIn campaign id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Must be `true`: it cannot be undone. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteLinkedinAdsCampaign`. */
+  export interface DeleteLinkedinAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    result?: "deleted" | "pending_deletion";
+  }
+
+  /** Options of `pauseLinkedinAdsCampaign` (`POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/pause`). Any other API field is sent as well. */
+  export interface PauseLinkedinAdsCampaignOptions extends ApiParams {
+    /** LinkedIn campaign id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pauseLinkedinAdsCampaign`. */
+  export interface PauseLinkedinAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `resumeLinkedinAdsCampaign` (`POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeLinkedinAdsCampaignOptions extends ApiParams {
+    /** LinkedIn campaign id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumeLinkedinAdsCampaign`. */
+  export interface ResumeLinkedinAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `archiveLinkedinAdsCampaign` (`POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/archive`). Any other API field is sent as well. */
+  export interface ArchiveLinkedinAdsCampaignOptions extends ApiParams {
+    /** LinkedIn campaign id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `archiveLinkedinAdsCampaign`. */
+  export interface ArchiveLinkedinAdsCampaignResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `getLinkedinAdsCampaignInsights` (`GET /api/uploadposts/ads/linkedin/campaigns/{object_id}/insights`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsCampaignInsightsOptions extends ApiParams {
+    /** LinkedIn campaign id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** YYYY-MM-DD. */
+    startDate?: string;
+    /** YYYY-MM-DD. */
+    endDate?: string;
+    /** all, daily, monthly or yearly. */
+    granularity?: string;
+    /** See /insights. */
+    breakdown?: string;
+    /** See /insights. */
+    metrics?: string;
+  }
+
+  /** Answer of `getLinkedinAdsCampaignInsights`. */
+  export interface GetLinkedinAdsCampaignInsightsResponse extends ApiResponse {
+    success?: boolean;
+    rows?: (Record<string, any>)[];
+    totals?: Record<string, any>;
+  }
+
+  /** Options of `listLinkedinAdsCreatives` (`GET /api/uploadposts/ads/linkedin/creatives`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsCreativesOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Comma-separated LinkedIn statuses. */
+    status?: string;
+    /** Comma-separated ids (max 100). */
+    ids?: string;
+    /** Page size. */
+    pageSize?: number;
+    /** `next_page_token` of the previous page. */
+    pageToken?: string;
+    /** ASCENDING or DESCENDING (default). */
+    sortOrder?: string;
+    /** true = only test objects, false = only real ones. */
+    test?: boolean;
+    /** Comma-separated campaign ids. */
+    campaignId?: string;
+  }
+
+  /** Answer of `listLinkedinAdsCreatives`. */
+  export interface ListLinkedinAdsCreativesResponse extends ApiResponse {
+    success?: boolean;
+    creatives?: (Record<string, any>)[];
+    next_page_token?: string;
+  }
+
+  /** Options of `createLinkedinAdsCreative` (`POST /api/uploadposts/ads/linkedin/creatives`). Any other API field is sent as well. */
+  export interface CreateLinkedinAdsCreativeOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Campaign: its URN or its id. Or send `campaign_id`. */
+    campaign?: string;
+    name: string;
+    /** `{"reference": "urn:li:share:..."}` sponsors an existing post; also LinkedIn's `textAd`, `eventAd`... content. */
+    content: Record<string, any>;
+    /** `DRAFT` (default), `ACTIVE` or `PAUSED`. */
+    intendedStatus?: string;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    /** Campaign id, instead of `campaign`. */
+    campaignId?: string;
+    /** Button that opens a lead form: `{"destination": "urn:li:adForm:<form_id>", "label": "SIGN_UP"}`. */
+    leadgenCallToAction?: Record<string, any>;
+  }
+
+  /** Answer of `createLinkedinAdsCreative`. */
+  export interface CreateLinkedinAdsCreativeResponse extends ApiResponse {
+    success?: boolean;
+    creative_id?: string;
+    status?: string;
+  }
+
+  /** Options of `getLinkedinAdsCreative` (`GET /api/uploadposts/ads/linkedin/creatives/{object_id}`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsCreativeOptions extends ApiParams {
+    /** LinkedIn creative (ad) id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getLinkedinAdsCreative`. */
+  export interface GetLinkedinAdsCreativeResponse extends ApiResponse {
+    success?: boolean;
+    creative?: Record<string, any>;
+  }
+
+  /** Options of `updateLinkedinAdsCreative` (`PATCH /api/uploadposts/ads/linkedin/creatives/{object_id}`). Any other API field is sent as well. */
+  export interface UpdateLinkedinAdsCreativeOptions extends ApiParams {
+    /** LinkedIn creative (ad) id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    set?: Record<string, any>;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    name?: string;
+    content?: Record<string, any> | null;
+    /** `DRAFT`, `ACTIVE` (starts the spend), `PAUSED` or `ARCHIVED`. */
+    intendedStatus?: string;
+    /** `{destination, label}`. */
+    leadgenCallToAction?: Record<string, any> | null;
+  }
+
+  /** Answer of `updateLinkedinAdsCreative`. */
+  export interface UpdateLinkedinAdsCreativeResponse extends ApiResponse {
+    success?: boolean;
+    updated?: string[];
+  }
+
+  /** Options of `deleteLinkedinAdsCreative` (`DELETE /api/uploadposts/ads/linkedin/creatives/{object_id}`). Any other API field is sent as well. */
+  export interface DeleteLinkedinAdsCreativeOptions extends ApiParams {
+    /** LinkedIn creative (ad) id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Must be `true`: it cannot be undone. */
+    confirm: boolean;
+  }
+
+  /** Answer of `deleteLinkedinAdsCreative`. */
+  export interface DeleteLinkedinAdsCreativeResponse extends ApiResponse {
+    success?: boolean;
+    result?: "deleted" | "pending_deletion";
+  }
+
+  /** Options of `pauseLinkedinAdsCreative` (`POST /api/uploadposts/ads/linkedin/creatives/{object_id}/pause`). Any other API field is sent as well. */
+  export interface PauseLinkedinAdsCreativeOptions extends ApiParams {
+    /** LinkedIn creative (ad) id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `pauseLinkedinAdsCreative`. */
+  export interface PauseLinkedinAdsCreativeResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `resumeLinkedinAdsCreative` (`POST /api/uploadposts/ads/linkedin/creatives/{object_id}/resume`). Any other API field is sent as well. */
+  export interface ResumeLinkedinAdsCreativeOptions extends ApiParams {
+    /** LinkedIn creative (ad) id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `resumeLinkedinAdsCreative`. */
+  export interface ResumeLinkedinAdsCreativeResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `archiveLinkedinAdsCreative` (`POST /api/uploadposts/ads/linkedin/creatives/{object_id}/archive`). Any other API field is sent as well. */
+  export interface ArchiveLinkedinAdsCreativeOptions extends ApiParams {
+    /** LinkedIn creative (ad) id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `archiveLinkedinAdsCreative`. */
+  export interface ArchiveLinkedinAdsCreativeResponse extends ApiResponse {
+    success?: boolean;
+    status?: string;
+  }
+
+  /** Options of `getLinkedinAdsCreativeInsights` (`GET /api/uploadposts/ads/linkedin/creatives/{object_id}/insights`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsCreativeInsightsOptions extends ApiParams {
+    /** LinkedIn creative (ad) id. */
+    objectId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** YYYY-MM-DD. */
+    startDate?: string;
+    /** YYYY-MM-DD. */
+    endDate?: string;
+    /** all, daily, monthly or yearly. */
+    granularity?: string;
+    /** See /insights. */
+    breakdown?: string;
+    /** See /insights. */
+    metrics?: string;
+  }
+
+  /** Answer of `getLinkedinAdsCreativeInsights`. */
+  export interface GetLinkedinAdsCreativeInsightsResponse extends ApiResponse {
+    success?: boolean;
+    rows?: (Record<string, any>)[];
+    totals?: Record<string, any>;
+  }
+
+  /** Options of `boostLinkedinAdsPost` (`POST /api/uploadposts/ads/linkedin/boost`). Any other API field is sent as well. */
+  export interface BoostLinkedinAdsPostOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** urn:li:share:... or urn:li:ugcPost:... (GET /pages/{id}/posts). */
+    postUrn: string;
+    name?: string;
+    /** In the ad account's currency. This one or `total_budget` is required. */
+    dailyBudget?: number;
+    /** In the ad account's currency. */
+    totalBudget?: number;
+    /** Bid in the account currency (POST /budget-pricing suggests one). Optional with an automatic bid (`optimization_target_type` MAX_CLICK, MAX_IMPRESSION...). */
+    unitCost?: number;
+    /** LinkedIn's `include` / `exclude` with facet URNs. */
+    targetingCriteria: Record<string, any>;
+    /** `POLITICAL` or `NOT_POLITICAL`: a legal declaration that you make as the advertiser. LinkedIn does not accept political ads aimed at the EU. */
+    politicalIntent: "POLITICAL" | "NOT_POLITICAL" | (string & {});
+    /** Use this campaign group instead of creating one. It keeps its status, also with `status` `active`. */
+    campaignGroupId?: string;
+    /** `ENGAGEMENT` (default), `BRAND_AWARENESS`, `WEBSITE_VISIT`, `VIDEO_VIEW`, `WEBSITE_CONVERSION` or `LEAD_GENERATION` (it needs `leadgen_call_to_action`). */
+    objectiveType?: string;
+    /** `CPM` (default), `CPC` or `CPV`. */
+    costType?: string;
+    /** Bid strategy: `MAX_CLICK`, `MAX_IMPRESSION`... let LinkedIn set the bid; `NONE` is a manual bid. */
+    optimizationTargetType?: string;
+    /** `{start, end}` in epoch milliseconds. Starts now without it; without `end` it runs until you pause it. */
+    runSchedule?: Record<string, any>;
+    /** `{country, language}`. Defaults to the interface language of the targeting, else en_US. */
+    locale?: Record<string, any>;
+    /** Also show the ad on the LinkedIn Audience Network. */
+    offsiteDeliveryEnabled?: boolean;
+    /** Button that opens a lead form: `{"destination": "urn:li:adForm:<form_id>", "label": "SIGN_UP"}`. Required with `objective_type` LEAD_GENERATION. */
+    leadgenCallToAction?: Record<string, any>;
+    /** `draft` (default) or `active`: what this call creates goes active and **delivery and spend start**. */
+    status?: "draft" | "active" | (string & {});
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `boostLinkedinAdsPost`. */
+  export interface BoostLinkedinAdsPostResponse extends ApiResponse {
+    success?: boolean;
+    campaign_group_id?: string;
+    campaign_id?: string;
+    creative_id?: string;
+    status?: string;
+  }
+
+  /** Options of `getLinkedinAdsInsights` (`GET /api/uploadposts/ads/linkedin/insights`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsInsightsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** account, campaign_group, campaign (default) or creative. */
+    level?: string;
+    /** Comma-separated ids. */
+    ids?: string;
+    /** YYYY-MM-DD (default: 30 days ago). */
+    startDate?: string;
+    /** YYYY-MM-DD (default: today). */
+    endDate?: string;
+    /** all (default), daily, monthly or yearly. */
+    granularity?: string;
+    /** company_size, industry, seniority, job_title, job_function, country, region, company, dma, placement, device, serving_location, conversion, share, card_index, objective_type, event_stage. */
+    breakdown?: string;
+    /** Comma-separated LinkedIn metric names (max 18; unknown ones answer 400 `invalid_metric`). */
+    metrics?: string;
+    /** Only these campaigns (comma-separated), at any level. */
+    campaignId?: string;
+  }
+
+  /** Answer of `getLinkedinAdsInsights`. */
+  export interface GetLinkedinAdsInsightsResponse extends ApiResponse {
+    success?: boolean;
+    rows?: (Record<string, any>)[];
+    totals?: Record<string, any>;
+    currency?: string;
+  }
+
+  /** Options of `listLinkedinAdsTargetingFacets` (`GET /api/uploadposts/ads/linkedin/targeting/facets`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsTargetingFacetsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `listLinkedinAdsTargetingFacets`. */
+  export interface ListLinkedinAdsTargetingFacetsResponse extends ApiResponse {
+    success?: boolean;
+    facets?: (Record<string, any>)[];
+  }
+
+  /** Options of `searchLinkedinAdsTargetingEntities` (`GET /api/uploadposts/ads/linkedin/targeting/entities`). Any other API field is sent as well. */
+  export interface SearchLinkedinAdsTargetingEntitiesOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** urn:li:adTargetingFacet:... or its name (titles, skills...). */
+    facet: string;
+    /** Text to search. */
+    query?: string;
+    /** 2 letters (en). */
+    language?: string;
+    /** 2 letters (US). */
+    country?: string;
+    /** Offset. */
+    start?: number;
+    /** 1-100. */
+    count?: number;
+  }
+
+  /** Answer of `searchLinkedinAdsTargetingEntities`. */
+  export interface SearchLinkedinAdsTargetingEntitiesResponse extends ApiResponse {
+    success?: boolean;
+    entities?: (Record<string, any>)[];
+  }
+
+  /** Options of `countLinkedinAdsAudience` (`POST /api/uploadposts/ads/linkedin/targeting/audience-count`). Any other API field is sent as well. */
+  export interface CountLinkedinAdsAudienceOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    targetingCriteria: Record<string, any>;
+  }
+
+  /** Answer of `countLinkedinAdsAudience`. */
+  export interface CountLinkedinAdsAudienceResponse extends ApiResponse {
+    success?: boolean;
+    total?: number;
+    serveable?: boolean;
+  }
+
+  /** Options of `getLinkedinAdsBudgetPricing` (`POST /api/uploadposts/ads/linkedin/budget-pricing`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsBudgetPricingOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    targetingCriteria: Record<string, any>;
+    bidType?: "CPM" | "CPC" | "CPV" | (string & {});
+    campaignType?: string;
+    matchType?: string;
+    dailyBudget?: number;
+    objectiveType?: string;
+    optimizationTargetType?: string;
+  }
+
+  /** Answer of `getLinkedinAdsBudgetPricing`. */
+  export interface GetLinkedinAdsBudgetPricingResponse extends ApiResponse {
+    success?: boolean;
+    pricing?: Record<string, any>;
+  }
+
+  /** Options of `listLinkedinAdsPages` (`GET /api/uploadposts/ads/linkedin/pages`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsPagesOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `listLinkedinAdsPages`. */
+  export interface ListLinkedinAdsPagesResponse extends ApiResponse {
+    success?: boolean;
+    pages?: (Record<string, any>)[];
+  }
+
+  /** Options of `listLinkedinAdsPagePosts` (`GET /api/uploadposts/ads/linkedin/pages/{organization_id}/posts`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsPagePostsOptions extends ApiParams {
+    /** Page (organization) id. */
+    organizationId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Offset. */
+    start?: number;
+    /** 1-100. */
+    count?: number;
+  }
+
+  /** Answer of `listLinkedinAdsPagePosts`. */
+  export interface ListLinkedinAdsPagePostsResponse extends ApiResponse {
+    success?: boolean;
+    posts?: (Record<string, any>)[];
+  }
+
+  /** Options of `createLinkedinAdsPost` (`POST /api/uploadposts/ads/linkedin/posts`). Any other API field is sent as well. */
+  export interface CreateLinkedinAdsPostOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    organizationId: string;
+    /** Up to 3000 characters. */
+    commentary?: string;
+    content?: Record<string, any>;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    disableReshare?: boolean;
+  }
+
+  /** Answer of `createLinkedinAdsPost`. */
+  export interface CreateLinkedinAdsPostResponse extends ApiResponse {
+    success?: boolean;
+    post_urn?: string;
+  }
+
+  /** Options of `uploadLinkedinAdsImage` (`POST /api/uploadposts/ads/linkedin/images`). Any other API field is sent as well. */
+  export interface UploadLinkedinAdsImageOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    organizationId: string;
+    imageUrl?: string;
+    name?: string;
+    file?: string | Buffer | NodeJS.ReadableStream;
+  }
+
+  /** Answer of `uploadLinkedinAdsImage`. */
+  export interface UploadLinkedinAdsImageResponse extends ApiResponse {
+    success?: boolean;
+    image_urn?: string;
+  }
+
+  /** Options of `listLinkedinAdsLeadForms` (`GET /api/uploadposts/ads/linkedin/lead-forms`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsLeadFormsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Offset. */
+    start?: number;
+    /** 1-100. */
+    count?: number;
+  }
+
+  /** Answer of `listLinkedinAdsLeadForms`. */
+  export interface ListLinkedinAdsLeadFormsResponse extends ApiResponse {
+    success?: boolean;
+    lead_forms?: (Record<string, any>)[];
+  }
+
+  /** Options of `createLinkedinAdsLeadForm` (`POST /api/uploadposts/ads/linkedin/lead-forms`). Any other API field is sent as well. */
+  export interface CreateLinkedinAdsLeadFormOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    name: string;
+    creationLocale: Record<string, any>;
+    /** `headline`, `questions` and `legalInfo` are required. */
+    content: Record<string, any>;
+    /** `DRAFT` (default) or `PUBLISHED`. */
+    state?: string;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    /** Hidden fields that come back with each lead. */
+    hiddenFields?: (Record<string, any>)[];
+    versionTag?: string;
+  }
+
+  /** Answer of `createLinkedinAdsLeadForm`. */
+  export interface CreateLinkedinAdsLeadFormResponse extends ApiResponse {
+    success?: boolean;
+    form_id?: string;
+  }
+
+  /** Options of `getLinkedinAdsLeadForm` (`GET /api/uploadposts/ads/linkedin/lead-forms/{form_id}`). Any other API field is sent as well. */
+  export interface GetLinkedinAdsLeadFormOptions extends ApiParams {
+    /** Lead form id. */
+    formId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+  }
+
+  /** Answer of `getLinkedinAdsLeadForm`. */
+  export interface GetLinkedinAdsLeadFormResponse extends ApiResponse {
+    success?: boolean;
+    lead_form?: Record<string, any>;
+  }
+
+  /** Options of `updateLinkedinAdsLeadForm` (`PATCH /api/uploadposts/ads/linkedin/lead-forms/{form_id}`). Any other API field is sent as well. */
+  export interface UpdateLinkedinAdsLeadFormOptions extends ApiParams {
+    /** Lead form id. */
+    formId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** `DRAFT`, `PUBLISHED` or `ARCHIVED`. */
+    state?: string;
+    name?: string;
+    content?: Record<string, any>;
+    creationLocale?: Record<string, any>;
+    hiddenFields?: (Record<string, any>)[];
+    versionTag?: string;
+    landingPageUrl?: any;
+    privacyPolicyUrl?: any;
+    thankYouMessage?: any;
+    thankYouPageCta?: any;
+  }
+
+  /** Answer of `updateLinkedinAdsLeadForm`. */
+  export interface UpdateLinkedinAdsLeadFormResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `listLinkedinAdsLeads` (`GET /api/uploadposts/ads/linkedin/leads`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsLeadsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Only this form, in one version (see `form_version`). */
+    formId?: string;
+    /** Version of the form (default: the current one). An edited form has one version per edit; the answer says which one it read. */
+    formVersion?: number;
+    /** SPONSORED (default), EVENT, COMPANY or ORGANIZATION_PRODUCT. */
+    leadType?: string;
+    /** Page that owns the leads. Required with `lead_type` EVENT, COMPANY or ORGANIZATION_PRODUCT. */
+    organizationId?: string;
+    /** ISO 8601 date or time (UTC without an offset). */
+    since?: string;
+    /** ISO 8601 date or time (UTC without an offset). A date includes that whole day. */
+    until?: string;
+    /** true = only test leads. */
+    testLeads?: boolean;
+    /** Offset. */
+    start?: number;
+    /** 1-100. */
+    count?: number;
+  }
+
+  /** Answer of `listLinkedinAdsLeads`. */
+  export interface ListLinkedinAdsLeadsResponse extends ApiResponse {
+    success?: boolean;
+    leads?: (Record<string, any>)[];
+  }
+
+  /** Options of `listLinkedinAdsConversions` (`GET /api/uploadposts/ads/linkedin/conversions`). Any other API field is sent as well. */
+  export interface ListLinkedinAdsConversionsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** Offset. */
+    start?: number;
+    /** 1-100. */
+    count?: number;
+  }
+
+  /** Answer of `listLinkedinAdsConversions`. */
+  export interface ListLinkedinAdsConversionsResponse extends ApiResponse {
+    success?: boolean;
+    conversions?: (Record<string, any>)[];
+  }
+
+  /** Options of `createLinkedinAdsConversion` (`POST /api/uploadposts/ads/linkedin/conversions`). Any other API field is sent as well. */
+  export interface CreateLinkedinAdsConversionOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    name: string;
+    /** `LEAD`, `PURCHASE`, `SIGN_UP`... */
+    type: string;
+    /** `ALL_CAMPAIGNS` or `OBJECTIVE_BASED`: attach it to campaigns on its own. */
+    autoAssociation?: string;
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+    /** FIXED uses `value` for every conversion. */
+    valueType?: "DYNAMIC" | "FIXED" | (string & {});
+    /** E.g. `LAST_TOUCH_BY_CAMPAIGN`. */
+    attributionType?: string;
+    /** Days. */
+    postClickAttributionWindowSize?: number;
+    /** Days. */
+    viewThroughAttributionWindowSize?: number;
+    /** Default `CONVERSIONS_API`. */
+    conversionMethod?: string;
+    /** Default `true`. */
+    enabled?: boolean;
+    /** Default value of a conversion: `{amount, currencyCode}`. */
+    value?: Record<string, any>;
+    urlRules?: (Record<string, any>)[];
+  }
+
+  /** Answer of `createLinkedinAdsConversion`. */
+  export interface CreateLinkedinAdsConversionResponse extends ApiResponse {
+    success?: boolean;
+    conversion_id?: string;
+    conversion_urn?: string;
+  }
+
+  /** Options of `updateLinkedinAdsConversion` (`PATCH /api/uploadposts/ads/linkedin/conversions/{conversion_id}`). Any other API field is sent as well. */
+  export interface UpdateLinkedinAdsConversionOptions extends ApiParams {
+    /** Conversion id. */
+    conversionId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    enabled?: boolean;
+    name?: string;
+    type?: string;
+    attributionType?: string;
+    /** Days. */
+    postClickAttributionWindowSize?: number;
+    /** Days. */
+    viewThroughAttributionWindowSize?: number;
+    conversionMethod?: string;
+    /** `{amount, currencyCode}`. */
+    value?: Record<string, any>;
+    /** `DYNAMIC` or `FIXED` (`value` for every conversion). */
+    valueType?: string;
+    urlRules?: (Record<string, any>)[];
+  }
+
+  /** Answer of `updateLinkedinAdsConversion`. */
+  export interface UpdateLinkedinAdsConversionResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `associateLinkedinAdsConversion` (`POST /api/uploadposts/ads/linkedin/conversions/{conversion_id}/campaigns`). Any other API field is sent as well. */
+  export interface AssociateLinkedinAdsConversionOptions extends ApiParams {
+    /** Conversion id. */
+    conversionId: string;
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    /** 1 to 50 campaign ids or URNs. */
+    campaignIds: string[];
+  }
+
+  /** Answer of `associateLinkedinAdsConversion`. */
+  export interface AssociateLinkedinAdsConversionResponse extends ApiResponse {
+    success?: boolean;
+  }
+
+  /** Options of `sendLinkedinAdsConversionEvents` (`POST /api/uploadposts/ads/linkedin/conversions/events`). Any other API field is sent as well. */
+  export interface SendLinkedinAdsConversionEventsOptions extends ApiParams {
+    /** Alternative to the `X-Ads-Account-Id` header (the header wins). Without either: the account linked to `profile_username`, the only one, or the default one (several and no default = 400). */
+    accountId?: string;
+    /** Use the ad account linked to this profile (404 if it has none linked; never falls back to the default). With an account id of another ad account: 400 `account_profile_mismatch`. */
+    profileUsername?: string;
+    conversionId: string;
+    events: ({ happened_at?: number; email?: string; value?: number; currency?: string; event_id?: string; sha256_email?: string; user_ids?: (Record<string, any>)[]; external_ids?: string[]; first_name?: string; last_name?: string; company?: string; title?: string; country?: string; [key: string]: any })[];
+    /** Optional, 1-128 characters. The same key within 10 minutes answers 409 `duplicate_request` instead of creating twice. */
+    idempotencyKey?: string;
+  }
+
+  /** Answer of `sendLinkedinAdsConversionEvents`. */
+  export interface SendLinkedinAdsConversionEventsResponse extends ApiResponse {
+    success?: boolean;
+    sent?: number;
+  }
+
   // </openapi:types>
 
   export class UploadPost {
@@ -26458,6 +27724,521 @@ declare module 'upload-post' {
      * `GET /api/uploadposts/ads/x/lead-forms/{lead_form_id}`
      */
     getXAdsLeadForm(options: GetXAdsLeadFormOptions): Promise<GetXAdsLeadFormResponse>;
+
+    // ---- LinkedIn Ads ----
+
+    /**
+     * Start connecting a LinkedIn ad account.
+     *
+     * Returns `authorize_url`, LinkedIn's sign-in page for Upload-Post's LinkedIn Ads app. The member approves it and is sent back to the Upload-Post dashboard, which finishes the connection. This authorization is separate from the LinkedIn connection used to publish (connecting ads never touches it). Spend always runs on the customer's own LinkedIn ad account: Upload-Post never charges it.
+     *
+     * `POST /api/uploadposts/ads/linkedin/connect`
+     */
+    startLinkedinAdsConnection(options?: StartLinkedinAdsConnectionOptions): Promise<StartLinkedinAdsConnectionResponse>;
+
+    /**
+     * List the ad accounts a LinkedIn sign-in reaches.
+     *
+     * Ad accounts where the member who signed in has a role, with `connected` for the ones already connected.
+     *
+     * `GET /api/uploadposts/ads/linkedin/grants/{grant_id}/accounts`
+     */
+    listLinkedinAdsGrantAccounts(options: ListLinkedinAdsGrantAccountsOptions): Promise<ListLinkedinAdsGrantAccountsResponse>;
+
+    /**
+     * List connected LinkedIn ad accounts.
+     *
+     * Connected ad accounts (no LinkedIn call): name, currency, status, role, token expiry, linked profiles and `reauth_required`.
+     *
+     * `GET /api/uploadposts/ads/linkedin/accounts`
+     */
+    listLinkedinAdsAccounts(options?: ListLinkedinAdsAccountsOptions): Promise<ListLinkedinAdsAccountsResponse>;
+
+    /**
+     * Connect one ad account of a LinkedIn sign-in.
+     *
+     * Connects an ad account the sign-in reaches (checked live with LinkedIn).
+     *
+     * `POST /api/uploadposts/ads/linkedin/accounts`
+     */
+    connectLinkedinAdsAccount(options: ConnectLinkedinAdsAccountOptions): Promise<ConnectLinkedinAdsAccountResponse>;
+
+    /**
+     * Disconnect a LinkedIn ad account.
+     *
+     * Without `profile_username` the account is removed from Upload-Post, unlinked from every profile and its LinkedIn authorization deleted from our side when no other connected account uses it (to withdraw it on LinkedIn too: Settings > Data privacy > Permitted services). With it, only that profile is unlinked. Campaigns keep running on LinkedIn. If it was the default account and several remain, none becomes the default.
+     *
+     * `DELETE /api/uploadposts/ads/linkedin/accounts/{account_id}`
+     */
+    disconnectLinkedinAdsAccount(options: DisconnectLinkedinAdsAccountOptions): Promise<DisconnectLinkedinAdsAccountResponse>;
+
+    /**
+     * Get the LinkedIn ad account.
+     *
+     * The ad account as LinkedIn has it now (status, serving statuses, currency, reference Page).
+     *
+     * `GET /api/uploadposts/ads/linkedin/account`
+     */
+    getLinkedinAdsAccount(options?: GetLinkedinAdsAccountOptions): Promise<GetLinkedinAdsAccountResponse>;
+
+    /**
+     * Update the LinkedIn ad account.
+     *
+     * Only `name` and the `notifiedOn...` e-mail settings of LinkedIn.
+     *
+     * `PATCH /api/uploadposts/ads/linkedin/account`
+     */
+    updateLinkedinAdsAccount(options?: UpdateLinkedinAdsAccountOptions): Promise<UpdateLinkedinAdsAccountResponse>;
+
+    /**
+     * List the members of the ad account and their roles.
+     *
+     * LinkedIn `adAccountUsers` of the account.
+     *
+     * `GET /api/uploadposts/ads/linkedin/account/users`
+     */
+    listLinkedinAdsAccountUsers(options?: ListLinkedinAdsAccountUsersOptions): Promise<ListLinkedinAdsAccountUsersResponse>;
+
+    /**
+     * Give or change a member's role on the ad account.
+     *
+     * Roles `VIEWER`, `CREATIVE_MANAGER`, `CAMPAIGN_MANAGER`, `ACCOUNT_MANAGER` (never the billing admin).
+     *
+     * `POST /api/uploadposts/ads/linkedin/account/users`
+     */
+    setLinkedinAdsAccountUser(options: SetLinkedinAdsAccountUserOptions): Promise<SetLinkedinAdsAccountUserResponse>;
+
+    /**
+     * Remove a member from the ad account.
+     *
+     * Needs `confirm=true`.
+     *
+     * `DELETE /api/uploadposts/ads/linkedin/account/users/{member_id}`
+     */
+    removeLinkedinAdsAccountUser(options: RemoveLinkedinAdsAccountUserOptions): Promise<RemoveLinkedinAdsAccountUserResponse>;
+
+    /**
+     * List campaign groups.
+     *
+     * LinkedIn campaign groups of the ad account (cursor pages: pass `next_page_token` as `page_token`). Never cached.
+     *
+     * `GET /api/uploadposts/ads/linkedin/campaign-groups`
+     */
+    listLinkedinAdsCampaignGroups(options?: ListLinkedinAdsCampaignGroupsOptions): Promise<ListLinkedinAdsCampaignGroupsResponse>;
+
+    /**
+     * Create a campaign group.
+     *
+     * Created in `DRAFT` unless you send another `status`, so nothing is spent until you resume it. The fields have LinkedIn's own names. Unknown fields answer 400 `invalid_field`.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaign-groups`
+     */
+    createLinkedinAdsCampaignGroup(options: CreateLinkedinAdsCampaignGroupOptions): Promise<CreateLinkedinAdsCampaignGroupResponse>;
+
+    /**
+     * Get a campaign group.
+     *
+     * As LinkedIn returns it.
+     *
+     * `GET /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`
+     */
+    getLinkedinAdsCampaignGroup(options: GetLinkedinAdsCampaignGroupOptions): Promise<GetLinkedinAdsCampaignGroupResponse>;
+
+    /**
+     * Update a campaign group.
+     *
+     * Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Money in the ad account's currency. Unknown fields answer 400 `invalid_field`.
+     *
+     * `PATCH /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`
+     */
+    updateLinkedinAdsCampaignGroup(options: UpdateLinkedinAdsCampaignGroupOptions): Promise<UpdateLinkedinAdsCampaignGroupResponse>;
+
+    /**
+     * Delete a campaign group.
+     *
+     * Needs `confirm=true`. A DRAFT is deleted; anything else moves to `PENDING_DELETION` (LinkedIn keeps objects with performance data fetchable).
+     *
+     * `DELETE /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`
+     */
+    deleteLinkedinAdsCampaignGroup(options: DeleteLinkedinAdsCampaignGroupOptions): Promise<DeleteLinkedinAdsCampaignGroupResponse>;
+
+    /**
+     * Pause a campaign group.
+     *
+     * Sets the campaign group to `PAUSED` on LinkedIn: its campaigns stop being served.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/pause`
+     */
+    pauseLinkedinAdsCampaignGroup(options: PauseLinkedinAdsCampaignGroupOptions): Promise<PauseLinkedinAdsCampaignGroupResponse>;
+
+    /**
+     * Resume a campaign group.
+     *
+     * Sets the campaign group to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the group, one of its campaigns and one of its creatives are all active.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/resume`
+     */
+    resumeLinkedinAdsCampaignGroup(options: ResumeLinkedinAdsCampaignGroupOptions): Promise<ResumeLinkedinAdsCampaignGroupResponse>;
+
+    /**
+     * Archive a campaign group.
+     *
+     * Sets the campaign group to `ARCHIVED` on LinkedIn: its campaigns stop being served.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/archive`
+     */
+    archiveLinkedinAdsCampaignGroup(options: ArchiveLinkedinAdsCampaignGroupOptions): Promise<ArchiveLinkedinAdsCampaignGroupResponse>;
+
+    /**
+     * Report of a campaign group.
+     *
+     * Same parameters as GET /uploadposts/ads/linkedin/insights for this object.
+     *
+     * `GET /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/insights`
+     */
+    getLinkedinAdsCampaignGroupInsights(options: GetLinkedinAdsCampaignGroupInsightsOptions): Promise<GetLinkedinAdsCampaignGroupInsightsResponse>;
+
+    /**
+     * List campaigns.
+     *
+     * LinkedIn campaigns of the ad account (cursor pages: pass `next_page_token` as `page_token`). Never cached.
+     *
+     * `GET /api/uploadposts/ads/linkedin/campaigns`
+     */
+    listLinkedinAdsCampaigns(options?: ListLinkedinAdsCampaignsOptions): Promise<ListLinkedinAdsCampaignsResponse>;
+
+    /**
+     * Create a campaign.
+     *
+     * Created in `DRAFT` unless you send another `status`, so nothing is spent until you resume it. The fields have LinkedIn's own names. It needs its campaign group (`campaignGroup` or `campaign_group_id`), `runSchedule` and a `dailyBudget` or a `totalBudget`; `unitCost` too, unless `optimizationTargetType` is an automatic bid (`MAX_CLICK`, `MAX_IMPRESSION`...). LinkedIn only serves audiences of 300 members or more. Unknown fields answer 400 `invalid_field`, missing ones 400 `missing_field`.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaigns`
+     */
+    createLinkedinAdsCampaign(options: CreateLinkedinAdsCampaignOptions): Promise<CreateLinkedinAdsCampaignResponse>;
+
+    /**
+     * Get a campaign.
+     *
+     * As LinkedIn returns it.
+     *
+     * `GET /api/uploadposts/ads/linkedin/campaigns/{object_id}`
+     */
+    getLinkedinAdsCampaign(options: GetLinkedinAdsCampaignOptions): Promise<GetLinkedinAdsCampaignResponse>;
+
+    /**
+     * Update a campaign.
+     *
+     * Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Money in the ad account's currency. Unknown fields answer 400 `invalid_field`.
+     *
+     * `PATCH /api/uploadposts/ads/linkedin/campaigns/{object_id}`
+     */
+    updateLinkedinAdsCampaign(options: UpdateLinkedinAdsCampaignOptions): Promise<UpdateLinkedinAdsCampaignResponse>;
+
+    /**
+     * Delete a campaign.
+     *
+     * Needs `confirm=true`. A DRAFT is deleted; anything else moves to `PENDING_DELETION` (LinkedIn keeps objects with performance data fetchable).
+     *
+     * `DELETE /api/uploadposts/ads/linkedin/campaigns/{object_id}`
+     */
+    deleteLinkedinAdsCampaign(options: DeleteLinkedinAdsCampaignOptions): Promise<DeleteLinkedinAdsCampaignResponse>;
+
+    /**
+     * Pause a campaign.
+     *
+     * Sets the campaign to `PAUSED` on LinkedIn: its ads stop being served.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/pause`
+     */
+    pauseLinkedinAdsCampaign(options: PauseLinkedinAdsCampaignOptions): Promise<PauseLinkedinAdsCampaignResponse>;
+
+    /**
+     * Resume a campaign.
+     *
+     * Sets the campaign to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the campaign, its group and one of its creatives are all active.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/resume`
+     */
+    resumeLinkedinAdsCampaign(options: ResumeLinkedinAdsCampaignOptions): Promise<ResumeLinkedinAdsCampaignResponse>;
+
+    /**
+     * Archive a campaign.
+     *
+     * Sets the campaign to `ARCHIVED` on LinkedIn: its ads stop being served.
+     *
+     * `POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/archive`
+     */
+    archiveLinkedinAdsCampaign(options: ArchiveLinkedinAdsCampaignOptions): Promise<ArchiveLinkedinAdsCampaignResponse>;
+
+    /**
+     * Report of a campaign.
+     *
+     * Same parameters as GET /uploadposts/ads/linkedin/insights for this object.
+     *
+     * `GET /api/uploadposts/ads/linkedin/campaigns/{object_id}/insights`
+     */
+    getLinkedinAdsCampaignInsights(options: GetLinkedinAdsCampaignInsightsOptions): Promise<GetLinkedinAdsCampaignInsightsResponse>;
+
+    /**
+     * List creatives (ads).
+     *
+     * LinkedIn creatives (ads) of the ad account (cursor pages: pass `next_page_token` as `page_token`). Never cached.
+     *
+     * `GET /api/uploadposts/ads/linkedin/creatives`
+     */
+    listLinkedinAdsCreatives(options?: ListLinkedinAdsCreativesOptions): Promise<ListLinkedinAdsCreativesResponse>;
+
+    /**
+     * Create a creative (ad).
+     *
+     * Created in `DRAFT` unless you send another `intendedStatus`, so nothing is spent until you resume it. The fields have LinkedIn's own names. It needs its campaign (`campaign` or `campaign_id`). Unknown fields answer 400 `invalid_field`.
+     *
+     * `POST /api/uploadposts/ads/linkedin/creatives`
+     */
+    createLinkedinAdsCreative(options: CreateLinkedinAdsCreativeOptions): Promise<CreateLinkedinAdsCreativeResponse>;
+
+    /**
+     * Get a creative (ad).
+     *
+     * As LinkedIn returns it.
+     *
+     * `GET /api/uploadposts/ads/linkedin/creatives/{object_id}`
+     */
+    getLinkedinAdsCreative(options: GetLinkedinAdsCreativeOptions): Promise<GetLinkedinAdsCreativeResponse>;
+
+    /**
+     * Update a creative (ad).
+     *
+     * Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Unknown fields answer 400 `invalid_field`.
+     *
+     * `PATCH /api/uploadposts/ads/linkedin/creatives/{object_id}`
+     */
+    updateLinkedinAdsCreative(options: UpdateLinkedinAdsCreativeOptions): Promise<UpdateLinkedinAdsCreativeResponse>;
+
+    /**
+     * Delete a creative (ad).
+     *
+     * Needs `confirm=true`. A DRAFT is deleted; anything else moves to `PENDING_DELETION` (LinkedIn keeps objects with performance data fetchable).
+     *
+     * `DELETE /api/uploadposts/ads/linkedin/creatives/{object_id}`
+     */
+    deleteLinkedinAdsCreative(options: DeleteLinkedinAdsCreativeOptions): Promise<DeleteLinkedinAdsCreativeResponse>;
+
+    /**
+     * Pause a creative (ad).
+     *
+     * Sets the creative (ad) to `PAUSED` on LinkedIn: it stops being served.
+     *
+     * `POST /api/uploadposts/ads/linkedin/creatives/{object_id}/pause`
+     */
+    pauseLinkedinAdsCreative(options: PauseLinkedinAdsCreativeOptions): Promise<PauseLinkedinAdsCreativeResponse>;
+
+    /**
+     * Resume a creative (ad).
+     *
+     * Sets the creative (ad) to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the creative, its campaign and its campaign group are all active.
+     *
+     * `POST /api/uploadposts/ads/linkedin/creatives/{object_id}/resume`
+     */
+    resumeLinkedinAdsCreative(options: ResumeLinkedinAdsCreativeOptions): Promise<ResumeLinkedinAdsCreativeResponse>;
+
+    /**
+     * Archive a creative (ad).
+     *
+     * Sets the creative (ad) to `ARCHIVED` on LinkedIn: it stops being served.
+     *
+     * `POST /api/uploadposts/ads/linkedin/creatives/{object_id}/archive`
+     */
+    archiveLinkedinAdsCreative(options: ArchiveLinkedinAdsCreativeOptions): Promise<ArchiveLinkedinAdsCreativeResponse>;
+
+    /**
+     * Report of a creative (ad).
+     *
+     * Same parameters as GET /uploadposts/ads/linkedin/insights for this object.
+     *
+     * `GET /api/uploadposts/ads/linkedin/creatives/{object_id}/insights`
+     */
+    getLinkedinAdsCreativeInsights(options: GetLinkedinAdsCreativeInsightsOptions): Promise<GetLinkedinAdsCreativeInsightsResponse>;
+
+    /**
+     * Sponsor an existing Page post.
+     *
+     * Creates a campaign group (or uses `campaign_group_id`), a `SPONSORED_UPDATES` campaign and a creative that references the post, all in DRAFT. `status: active` activates what this call created, group first; a `campaign_group_id` that already existed keeps its status. If LinkedIn refuses a step, the drafts already created are deleted. If something could not be deleted, or the failure came while activating, the error lists it in `details.created`: check its status in LinkedIn. Unknown fields answer 400 `invalid_field`.
+     *
+     * `POST /api/uploadposts/ads/linkedin/boost`
+     */
+    boostLinkedinAdsPost(options: BoostLinkedinAdsPostOptions): Promise<BoostLinkedinAdsPostResponse>;
+
+    /**
+     * Ads report.
+     *
+     * LinkedIn `adAnalytics` of the account at `level` account, campaign_group, campaign or creative. Cached a few minutes. Daily rows reach back 6 months; a report that starts earlier covers whole months, and each row says its dates. Demographic breakdowns are approximated by LinkedIn (values with fewer than 3 events are dropped, 24-48 h late).
+     *
+     * `GET /api/uploadposts/ads/linkedin/insights`
+     */
+    getLinkedinAdsInsights(options?: GetLinkedinAdsInsightsOptions): Promise<GetLinkedinAdsInsightsResponse>;
+
+    /**
+     * List targeting facets.
+     *
+     * LinkedIn targeting facets (locations, titles, skills, industries...). Cached.
+     *
+     * `GET /api/uploadposts/ads/linkedin/targeting/facets`
+     */
+    listLinkedinAdsTargetingFacets(options?: ListLinkedinAdsTargetingFacetsOptions): Promise<ListLinkedinAdsTargetingFacetsResponse>;
+
+    /**
+     * Search targeting values.
+     *
+     * Values of a facet: with `query`, LinkedIn's typeahead; without it, the whole list of a small facet. Cached.
+     *
+     * `GET /api/uploadposts/ads/linkedin/targeting/entities`
+     */
+    searchLinkedinAdsTargetingEntities(options: SearchLinkedinAdsTargetingEntitiesOptions): Promise<SearchLinkedinAdsTargetingEntitiesResponse>;
+
+    /**
+     * Forecast an audience size.
+     *
+     * Members a `targeting_criteria` reaches (LinkedIn needs at least 300 to serve).
+     *
+     * `POST /api/uploadposts/ads/linkedin/targeting/audience-count`
+     */
+    countLinkedinAdsAudience(options: CountLinkedinAdsAudienceOptions): Promise<CountLinkedinAdsAudienceResponse>;
+
+    /**
+     * Suggested bid and budget limits.
+     *
+     * LinkedIn `adBudgetPricing`: suggested, minimum and maximum bid and daily budget limits for a targeting, in the currency of the ad account.
+     *
+     * `POST /api/uploadposts/ads/linkedin/budget-pricing`
+     */
+    getLinkedinAdsBudgetPricing(options: GetLinkedinAdsBudgetPricingOptions): Promise<GetLinkedinAdsBudgetPricingResponse>;
+
+    /**
+     * List LinkedIn Pages of the signed-in member.
+     *
+     * Pages where the member who connected the ad account has an approved role (from the ads sign-in, not the publishing connection).
+     *
+     * `GET /api/uploadposts/ads/linkedin/pages`
+     */
+    listLinkedinAdsPages(options?: ListLinkedinAdsPagesOptions): Promise<ListLinkedinAdsPagesResponse>;
+
+    /**
+     * List posts of a Page to sponsor.
+     *
+     * The Page's posts, organic and ads-only, last modified first. `commentary` is the text as people read it, up to 500 characters.
+     *
+     * `GET /api/uploadposts/ads/linkedin/pages/{organization_id}/posts`
+     */
+    listLinkedinAdsPagePosts(options: ListLinkedinAdsPagePostsOptions): Promise<ListLinkedinAdsPagePostsResponse>;
+
+    /**
+     * Create an ads-only post.
+     *
+     * A Direct Sponsored Content post: published only for ads, never shown on the Page. The text is taken literally (LinkedIn's reserved characters are escaped for you; hashtags work). Spends nothing by itself; sponsor it with a creative whose `content.reference` is the returned `post_urn`.
+     *
+     * `POST /api/uploadposts/ads/linkedin/posts`
+     */
+    createLinkedinAdsPost(options: CreateLinkedinAdsPostOptions): Promise<CreateLinkedinAdsPostResponse>;
+
+    /**
+     * Upload an image for ads.
+     *
+     * Multipart `file` or JSON `image_url` (PNG, JPEG or GIF, 5 MB) and `organization_id` → `image_urn` for an ads-only post.
+     *
+     * `POST /api/uploadposts/ads/linkedin/images`
+     */
+    uploadLinkedinAdsImage(options: UploadLinkedinAdsImageOptions): Promise<UploadLinkedinAdsImageResponse>;
+
+    /**
+     * List lead gen forms.
+     *
+     * Forms owned by the ad account.
+     *
+     * `GET /api/uploadposts/ads/linkedin/lead-forms`
+     */
+    listLinkedinAdsLeadForms(options?: ListLinkedinAdsLeadFormsOptions): Promise<ListLinkedinAdsLeadFormsResponse>;
+
+    /**
+     * Create a lead gen form.
+     *
+     * LinkedIn field names: `name`, `creationLocale`, `content` (headline, questions, legalInfo), `hiddenFields`. Created in DRAFT unless `state: PUBLISHED`.
+     *
+     * `POST /api/uploadposts/ads/linkedin/lead-forms`
+     */
+    createLinkedinAdsLeadForm(options: CreateLinkedinAdsLeadFormOptions): Promise<CreateLinkedinAdsLeadFormResponse>;
+
+    /**
+     * Get a lead gen form.
+     *
+     * As LinkedIn returns it.
+     *
+     * `GET /api/uploadposts/ads/linkedin/lead-forms/{form_id}`
+     */
+    getLinkedinAdsLeadForm(options: GetLinkedinAdsLeadFormOptions): Promise<GetLinkedinAdsLeadFormResponse>;
+
+    /**
+     * Update a lead gen form.
+     *
+     * Partial update; `state: ARCHIVED` archives it. Once published LinkedIn only lets a few fields change.
+     *
+     * `PATCH /api/uploadposts/ads/linkedin/lead-forms/{form_id}`
+     */
+    updateLinkedinAdsLeadForm(options: UpdateLinkedinAdsLeadFormOptions): Promise<UpdateLinkedinAdsLeadFormResponse>;
+
+    /**
+     * List leads.
+     *
+     * Lead form responses of the ad account; the ones of events, Page forms and product pages (`lead_type`) belong to a LinkedIn Page and need `organization_id`. Needs LinkedIn's Lead Sync permission on the connection (403 `linkedin_ads_scope_missing` otherwise). Returned as LinkedIn sends them; Upload-Post does not store them.
+     *
+     * `GET /api/uploadposts/ads/linkedin/leads`
+     */
+    listLinkedinAdsLeads(options?: ListLinkedinAdsLeadsOptions): Promise<ListLinkedinAdsLeadsResponse>;
+
+    /**
+     * List conversion rules.
+     *
+     * Conversion rules of the account.
+     *
+     * `GET /api/uploadposts/ads/linkedin/conversions`
+     */
+    listLinkedinAdsConversions(options?: ListLinkedinAdsConversionsOptions): Promise<ListLinkedinAdsConversionsResponse>;
+
+    /**
+     * Create a conversion rule.
+     *
+     * LinkedIn field names: `name`, `type` (LEAD, PURCHASE, SIGN_UP...), `attributionType`, `postClickAttributionWindowSize`, `viewThroughAttributionWindowSize`, `conversionMethod` (default CONVERSIONS_API), `enabled`. `auto_association`: ALL_CAMPAIGNS or OBJECTIVE_BASED.
+     *
+     * `POST /api/uploadposts/ads/linkedin/conversions`
+     */
+    createLinkedinAdsConversion(options: CreateLinkedinAdsConversionOptions): Promise<CreateLinkedinAdsConversionResponse>;
+
+    /**
+     * Update a conversion rule.
+     *
+     * Partial update with LinkedIn's field names.
+     *
+     * `PATCH /api/uploadposts/ads/linkedin/conversions/{conversion_id}`
+     */
+    updateLinkedinAdsConversion(options: UpdateLinkedinAdsConversionOptions): Promise<UpdateLinkedinAdsConversionResponse>;
+
+    /**
+     * Attach a conversion rule to campaigns.
+     *
+     * Up to 50 campaigns per call.
+     *
+     * `POST /api/uploadposts/ads/linkedin/conversions/{conversion_id}/campaigns`
+     */
+    associateLinkedinAdsConversion(options: AssociateLinkedinAdsConversionOptions): Promise<AssociateLinkedinAdsConversionResponse>;
+
+    /**
+     * Send conversion events.
+     *
+     * LinkedIn Conversions API (needs that permission on the connection: 403 `linkedin_ads_scope_missing`). Emails are normalised and SHA-256 hashed by Upload-Post before leaving; nothing is stored. Up to 5000 events, at most 90 days old. Each event needs one way to recognise the person: `email`, `user_ids`, `external_ids`, or `first_name` with `last_name`. They count on their own daily limit, apart from the rest of the API.
+     *
+     * `POST /api/uploadposts/ads/linkedin/conversions/events`
+     */
+    sendLinkedinAdsConversionEvents(options: SendLinkedinAdsConversionEventsOptions): Promise<SendLinkedinAdsConversionEventsResponse>;
 
     // </openapi:methods>
 

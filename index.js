@@ -3121,7 +3121,10 @@ export class UploadPost {
     const params = {};
     for (const [key, value] of Object.entries(opts)) {
       if (value === undefined) continue;
-      params[known.has(key) ? key : this._apiKey(key)] = value;
+      const apiKey = this._apiKey(key);
+      // meta.k: the API's own body names are camelCase (LinkedIn's), so an option
+      // that is not listed goes with the name it was given.
+      params[known.has(key) || (meta.k && !known.has(apiKey)) ? key : apiKey] = value;
     }
     const endpoint = route.replace(/\{(\w+)\}/g, (_, pathName) => {
       const value = params[pathName];
@@ -15330,6 +15333,748 @@ export class UploadPost {
     return this._op('getXAdsLeadForm', options);
   }
 
+  // ---- LinkedIn Ads ----
+  /**
+   * Start connecting a LinkedIn ad account.
+   *
+   * Returns `authorize_url`, LinkedIn's sign-in page for Upload-Post's LinkedIn Ads app. The member approves it and is sent back to the Upload-Post dashboard, which finishes the connection. This authorization is separate from the LinkedIn connection used to publish (connecting ads never touches it). Spend always runs on the customer's own LinkedIn ad account: Upload-Post never charges it.
+   *
+   * `POST /api/uploadposts/ads/linkedin/connect`
+   * @param {StartLinkedinAdsConnectionOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async startLinkedinAdsConnection(options = {}) {
+    return this._op('startLinkedinAdsConnection', options);
+  }
+
+  /**
+   * List the ad accounts a LinkedIn sign-in reaches.
+   *
+   * Ad accounts where the member who signed in has a role, with `connected` for the ones already connected.
+   *
+   * `GET /api/uploadposts/ads/linkedin/grants/{grant_id}/accounts`
+   * @param {ListLinkedinAdsGrantAccountsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsGrantAccounts(options = {}) {
+    return this._op('listLinkedinAdsGrantAccounts', options);
+  }
+
+  /**
+   * List connected LinkedIn ad accounts.
+   *
+   * Connected ad accounts (no LinkedIn call): name, currency, status, role, token expiry, linked profiles and `reauth_required`.
+   *
+   * `GET /api/uploadposts/ads/linkedin/accounts`
+   * @param {ListLinkedinAdsAccountsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsAccounts(options = {}) {
+    return this._op('listLinkedinAdsAccounts', options);
+  }
+
+  /**
+   * Connect one ad account of a LinkedIn sign-in.
+   *
+   * Connects an ad account the sign-in reaches (checked live with LinkedIn).
+   *
+   * `POST /api/uploadposts/ads/linkedin/accounts`
+   * @param {ConnectLinkedinAdsAccountOptions} options
+   * @returns {Promise<Object>}
+   */
+  async connectLinkedinAdsAccount(options = {}) {
+    return this._op('connectLinkedinAdsAccount', options);
+  }
+
+  /**
+   * Disconnect a LinkedIn ad account.
+   *
+   * Without `profile_username` the account is removed from Upload-Post, unlinked from every profile and its LinkedIn authorization deleted from our side when no other connected account uses it (to withdraw it on LinkedIn too: Settings > Data privacy > Permitted services). With it, only that profile is unlinked. Campaigns keep running on LinkedIn. If it was the default account and several remain, none becomes the default.
+   *
+   * `DELETE /api/uploadposts/ads/linkedin/accounts/{account_id}`
+   * @param {DisconnectLinkedinAdsAccountOptions} options
+   * @returns {Promise<Object>}
+   */
+  async disconnectLinkedinAdsAccount(options = {}) {
+    return this._op('disconnectLinkedinAdsAccount', options);
+  }
+
+  /**
+   * Get the LinkedIn ad account.
+   *
+   * The ad account as LinkedIn has it now (status, serving statuses, currency, reference Page).
+   *
+   * `GET /api/uploadposts/ads/linkedin/account`
+   * @param {GetLinkedinAdsAccountOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsAccount(options = {}) {
+    return this._op('getLinkedinAdsAccount', options);
+  }
+
+  /**
+   * Update the LinkedIn ad account.
+   *
+   * Only `name` and the `notifiedOn...` e-mail settings of LinkedIn.
+   *
+   * `PATCH /api/uploadposts/ads/linkedin/account`
+   * @param {UpdateLinkedinAdsAccountOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async updateLinkedinAdsAccount(options = {}) {
+    return this._op('updateLinkedinAdsAccount', options);
+  }
+
+  /**
+   * List the members of the ad account and their roles.
+   *
+   * LinkedIn `adAccountUsers` of the account.
+   *
+   * `GET /api/uploadposts/ads/linkedin/account/users`
+   * @param {ListLinkedinAdsAccountUsersOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsAccountUsers(options = {}) {
+    return this._op('listLinkedinAdsAccountUsers', options);
+  }
+
+  /**
+   * Give or change a member's role on the ad account.
+   *
+   * Roles `VIEWER`, `CREATIVE_MANAGER`, `CAMPAIGN_MANAGER`, `ACCOUNT_MANAGER` (never the billing admin).
+   *
+   * `POST /api/uploadposts/ads/linkedin/account/users`
+   * @param {SetLinkedinAdsAccountUserOptions} options
+   * @returns {Promise<Object>}
+   */
+  async setLinkedinAdsAccountUser(options = {}) {
+    return this._op('setLinkedinAdsAccountUser', options);
+  }
+
+  /**
+   * Remove a member from the ad account.
+   *
+   * Needs `confirm=true`.
+   *
+   * `DELETE /api/uploadposts/ads/linkedin/account/users/{member_id}`
+   * @param {RemoveLinkedinAdsAccountUserOptions} options
+   * @returns {Promise<Object>}
+   */
+  async removeLinkedinAdsAccountUser(options = {}) {
+    return this._op('removeLinkedinAdsAccountUser', options);
+  }
+
+  /**
+   * List campaign groups.
+   *
+   * LinkedIn campaign groups of the ad account (cursor pages: pass `next_page_token` as `page_token`). Never cached.
+   *
+   * `GET /api/uploadposts/ads/linkedin/campaign-groups`
+   * @param {ListLinkedinAdsCampaignGroupsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsCampaignGroups(options = {}) {
+    return this._op('listLinkedinAdsCampaignGroups', options);
+  }
+
+  /**
+   * Create a campaign group.
+   *
+   * Created in `DRAFT` unless you send another `status`, so nothing is spent until you resume it. The fields have LinkedIn's own names. Unknown fields answer 400 `invalid_field`.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaign-groups`
+   * @param {CreateLinkedinAdsCampaignGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createLinkedinAdsCampaignGroup(options = {}) {
+    return this._op('createLinkedinAdsCampaignGroup', options);
+  }
+
+  /**
+   * Get a campaign group.
+   *
+   * As LinkedIn returns it.
+   *
+   * `GET /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`
+   * @param {GetLinkedinAdsCampaignGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsCampaignGroup(options = {}) {
+    return this._op('getLinkedinAdsCampaignGroup', options);
+  }
+
+  /**
+   * Update a campaign group.
+   *
+   * Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Money in the ad account's currency. Unknown fields answer 400 `invalid_field`.
+   *
+   * `PATCH /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`
+   * @param {UpdateLinkedinAdsCampaignGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateLinkedinAdsCampaignGroup(options = {}) {
+    return this._op('updateLinkedinAdsCampaignGroup', options);
+  }
+
+  /**
+   * Delete a campaign group.
+   *
+   * Needs `confirm=true`. A DRAFT is deleted; anything else moves to `PENDING_DELETION` (LinkedIn keeps objects with performance data fetchable).
+   *
+   * `DELETE /api/uploadposts/ads/linkedin/campaign-groups/{object_id}`
+   * @param {DeleteLinkedinAdsCampaignGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteLinkedinAdsCampaignGroup(options = {}) {
+    return this._op('deleteLinkedinAdsCampaignGroup', options);
+  }
+
+  /**
+   * Pause a campaign group.
+   *
+   * Sets the campaign group to `PAUSED` on LinkedIn: its campaigns stop being served.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/pause`
+   * @param {PauseLinkedinAdsCampaignGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pauseLinkedinAdsCampaignGroup(options = {}) {
+    return this._op('pauseLinkedinAdsCampaignGroup', options);
+  }
+
+  /**
+   * Resume a campaign group.
+   *
+   * Sets the campaign group to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the group, one of its campaigns and one of its creatives are all active.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/resume`
+   * @param {ResumeLinkedinAdsCampaignGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumeLinkedinAdsCampaignGroup(options = {}) {
+    return this._op('resumeLinkedinAdsCampaignGroup', options);
+  }
+
+  /**
+   * Archive a campaign group.
+   *
+   * Sets the campaign group to `ARCHIVED` on LinkedIn: its campaigns stop being served.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/archive`
+   * @param {ArchiveLinkedinAdsCampaignGroupOptions} options
+   * @returns {Promise<Object>}
+   */
+  async archiveLinkedinAdsCampaignGroup(options = {}) {
+    return this._op('archiveLinkedinAdsCampaignGroup', options);
+  }
+
+  /**
+   * Report of a campaign group.
+   *
+   * Same parameters as GET /uploadposts/ads/linkedin/insights for this object.
+   *
+   * `GET /api/uploadposts/ads/linkedin/campaign-groups/{object_id}/insights`
+   * @param {GetLinkedinAdsCampaignGroupInsightsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsCampaignGroupInsights(options = {}) {
+    return this._op('getLinkedinAdsCampaignGroupInsights', options);
+  }
+
+  /**
+   * List campaigns.
+   *
+   * LinkedIn campaigns of the ad account (cursor pages: pass `next_page_token` as `page_token`). Never cached.
+   *
+   * `GET /api/uploadposts/ads/linkedin/campaigns`
+   * @param {ListLinkedinAdsCampaignsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsCampaigns(options = {}) {
+    return this._op('listLinkedinAdsCampaigns', options);
+  }
+
+  /**
+   * Create a campaign.
+   *
+   * Created in `DRAFT` unless you send another `status`, so nothing is spent until you resume it. The fields have LinkedIn's own names. It needs its campaign group (`campaignGroup` or `campaign_group_id`), `runSchedule` and a `dailyBudget` or a `totalBudget`; `unitCost` too, unless `optimizationTargetType` is an automatic bid (`MAX_CLICK`, `MAX_IMPRESSION`...). LinkedIn only serves audiences of 300 members or more. Unknown fields answer 400 `invalid_field`, missing ones 400 `missing_field`.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaigns`
+   * @param {CreateLinkedinAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createLinkedinAdsCampaign(options = {}) {
+    return this._op('createLinkedinAdsCampaign', options);
+  }
+
+  /**
+   * Get a campaign.
+   *
+   * As LinkedIn returns it.
+   *
+   * `GET /api/uploadposts/ads/linkedin/campaigns/{object_id}`
+   * @param {GetLinkedinAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsCampaign(options = {}) {
+    return this._op('getLinkedinAdsCampaign', options);
+  }
+
+  /**
+   * Update a campaign.
+   *
+   * Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Money in the ad account's currency. Unknown fields answer 400 `invalid_field`.
+   *
+   * `PATCH /api/uploadposts/ads/linkedin/campaigns/{object_id}`
+   * @param {UpdateLinkedinAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateLinkedinAdsCampaign(options = {}) {
+    return this._op('updateLinkedinAdsCampaign', options);
+  }
+
+  /**
+   * Delete a campaign.
+   *
+   * Needs `confirm=true`. A DRAFT is deleted; anything else moves to `PENDING_DELETION` (LinkedIn keeps objects with performance data fetchable).
+   *
+   * `DELETE /api/uploadposts/ads/linkedin/campaigns/{object_id}`
+   * @param {DeleteLinkedinAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteLinkedinAdsCampaign(options = {}) {
+    return this._op('deleteLinkedinAdsCampaign', options);
+  }
+
+  /**
+   * Pause a campaign.
+   *
+   * Sets the campaign to `PAUSED` on LinkedIn: its ads stop being served.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/pause`
+   * @param {PauseLinkedinAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pauseLinkedinAdsCampaign(options = {}) {
+    return this._op('pauseLinkedinAdsCampaign', options);
+  }
+
+  /**
+   * Resume a campaign.
+   *
+   * Sets the campaign to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the campaign, its group and one of its creatives are all active.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/resume`
+   * @param {ResumeLinkedinAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumeLinkedinAdsCampaign(options = {}) {
+    return this._op('resumeLinkedinAdsCampaign', options);
+  }
+
+  /**
+   * Archive a campaign.
+   *
+   * Sets the campaign to `ARCHIVED` on LinkedIn: its ads stop being served.
+   *
+   * `POST /api/uploadposts/ads/linkedin/campaigns/{object_id}/archive`
+   * @param {ArchiveLinkedinAdsCampaignOptions} options
+   * @returns {Promise<Object>}
+   */
+  async archiveLinkedinAdsCampaign(options = {}) {
+    return this._op('archiveLinkedinAdsCampaign', options);
+  }
+
+  /**
+   * Report of a campaign.
+   *
+   * Same parameters as GET /uploadposts/ads/linkedin/insights for this object.
+   *
+   * `GET /api/uploadposts/ads/linkedin/campaigns/{object_id}/insights`
+   * @param {GetLinkedinAdsCampaignInsightsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsCampaignInsights(options = {}) {
+    return this._op('getLinkedinAdsCampaignInsights', options);
+  }
+
+  /**
+   * List creatives (ads).
+   *
+   * LinkedIn creatives (ads) of the ad account (cursor pages: pass `next_page_token` as `page_token`). Never cached.
+   *
+   * `GET /api/uploadposts/ads/linkedin/creatives`
+   * @param {ListLinkedinAdsCreativesOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsCreatives(options = {}) {
+    return this._op('listLinkedinAdsCreatives', options);
+  }
+
+  /**
+   * Create a creative (ad).
+   *
+   * Created in `DRAFT` unless you send another `intendedStatus`, so nothing is spent until you resume it. The fields have LinkedIn's own names. It needs its campaign (`campaign` or `campaign_id`). Unknown fields answer 400 `invalid_field`.
+   *
+   * `POST /api/uploadposts/ads/linkedin/creatives`
+   * @param {CreateLinkedinAdsCreativeOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createLinkedinAdsCreative(options = {}) {
+    return this._op('createLinkedinAdsCreative', options);
+  }
+
+  /**
+   * Get a creative (ad).
+   *
+   * As LinkedIn returns it.
+   *
+   * `GET /api/uploadposts/ads/linkedin/creatives/{object_id}`
+   * @param {GetLinkedinAdsCreativeOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsCreative(options = {}) {
+    return this._op('getLinkedinAdsCreative', options);
+  }
+
+  /**
+   * Update a creative (ad).
+   *
+   * Only the fields you send change, with LinkedIn's own field names (flat, or all together under `set`). A field sent as `null` is removed. Unknown fields answer 400 `invalid_field`.
+   *
+   * `PATCH /api/uploadposts/ads/linkedin/creatives/{object_id}`
+   * @param {UpdateLinkedinAdsCreativeOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateLinkedinAdsCreative(options = {}) {
+    return this._op('updateLinkedinAdsCreative', options);
+  }
+
+  /**
+   * Delete a creative (ad).
+   *
+   * Needs `confirm=true`. A DRAFT is deleted; anything else moves to `PENDING_DELETION` (LinkedIn keeps objects with performance data fetchable).
+   *
+   * `DELETE /api/uploadposts/ads/linkedin/creatives/{object_id}`
+   * @param {DeleteLinkedinAdsCreativeOptions} options
+   * @returns {Promise<Object>}
+   */
+  async deleteLinkedinAdsCreative(options = {}) {
+    return this._op('deleteLinkedinAdsCreative', options);
+  }
+
+  /**
+   * Pause a creative (ad).
+   *
+   * Sets the creative (ad) to `PAUSED` on LinkedIn: it stops being served.
+   *
+   * `POST /api/uploadposts/ads/linkedin/creatives/{object_id}/pause`
+   * @param {PauseLinkedinAdsCreativeOptions} options
+   * @returns {Promise<Object>}
+   */
+  async pauseLinkedinAdsCreative(options = {}) {
+    return this._op('pauseLinkedinAdsCreative', options);
+  }
+
+  /**
+   * Resume a creative (ad).
+   *
+   * Sets the creative (ad) to `ACTIVE` on LinkedIn. **Delivery and spend start** on your LinkedIn ad account as soon as the creative, its campaign and its campaign group are all active.
+   *
+   * `POST /api/uploadposts/ads/linkedin/creatives/{object_id}/resume`
+   * @param {ResumeLinkedinAdsCreativeOptions} options
+   * @returns {Promise<Object>}
+   */
+  async resumeLinkedinAdsCreative(options = {}) {
+    return this._op('resumeLinkedinAdsCreative', options);
+  }
+
+  /**
+   * Archive a creative (ad).
+   *
+   * Sets the creative (ad) to `ARCHIVED` on LinkedIn: it stops being served.
+   *
+   * `POST /api/uploadposts/ads/linkedin/creatives/{object_id}/archive`
+   * @param {ArchiveLinkedinAdsCreativeOptions} options
+   * @returns {Promise<Object>}
+   */
+  async archiveLinkedinAdsCreative(options = {}) {
+    return this._op('archiveLinkedinAdsCreative', options);
+  }
+
+  /**
+   * Report of a creative (ad).
+   *
+   * Same parameters as GET /uploadposts/ads/linkedin/insights for this object.
+   *
+   * `GET /api/uploadposts/ads/linkedin/creatives/{object_id}/insights`
+   * @param {GetLinkedinAdsCreativeInsightsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsCreativeInsights(options = {}) {
+    return this._op('getLinkedinAdsCreativeInsights', options);
+  }
+
+  /**
+   * Sponsor an existing Page post.
+   *
+   * Creates a campaign group (or uses `campaign_group_id`), a `SPONSORED_UPDATES` campaign and a creative that references the post, all in DRAFT. `status: active` activates what this call created, group first; a `campaign_group_id` that already existed keeps its status. If LinkedIn refuses a step, the drafts already created are deleted. If something could not be deleted, or the failure came while activating, the error lists it in `details.created`: check its status in LinkedIn. Unknown fields answer 400 `invalid_field`.
+   *
+   * `POST /api/uploadposts/ads/linkedin/boost`
+   * @param {BoostLinkedinAdsPostOptions} options
+   * @returns {Promise<Object>}
+   */
+  async boostLinkedinAdsPost(options = {}) {
+    return this._op('boostLinkedinAdsPost', options);
+  }
+
+  /**
+   * Ads report.
+   *
+   * LinkedIn `adAnalytics` of the account at `level` account, campaign_group, campaign or creative. Cached a few minutes. Daily rows reach back 6 months; a report that starts earlier covers whole months, and each row says its dates. Demographic breakdowns are approximated by LinkedIn (values with fewer than 3 events are dropped, 24-48 h late).
+   *
+   * `GET /api/uploadposts/ads/linkedin/insights`
+   * @param {GetLinkedinAdsInsightsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsInsights(options = {}) {
+    return this._op('getLinkedinAdsInsights', options);
+  }
+
+  /**
+   * List targeting facets.
+   *
+   * LinkedIn targeting facets (locations, titles, skills, industries...). Cached.
+   *
+   * `GET /api/uploadposts/ads/linkedin/targeting/facets`
+   * @param {ListLinkedinAdsTargetingFacetsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsTargetingFacets(options = {}) {
+    return this._op('listLinkedinAdsTargetingFacets', options);
+  }
+
+  /**
+   * Search targeting values.
+   *
+   * Values of a facet: with `query`, LinkedIn's typeahead; without it, the whole list of a small facet. Cached.
+   *
+   * `GET /api/uploadposts/ads/linkedin/targeting/entities`
+   * @param {SearchLinkedinAdsTargetingEntitiesOptions} options
+   * @returns {Promise<Object>}
+   */
+  async searchLinkedinAdsTargetingEntities(options = {}) {
+    return this._op('searchLinkedinAdsTargetingEntities', options);
+  }
+
+  /**
+   * Forecast an audience size.
+   *
+   * Members a `targeting_criteria` reaches (LinkedIn needs at least 300 to serve).
+   *
+   * `POST /api/uploadposts/ads/linkedin/targeting/audience-count`
+   * @param {CountLinkedinAdsAudienceOptions} options
+   * @returns {Promise<Object>}
+   */
+  async countLinkedinAdsAudience(options = {}) {
+    return this._op('countLinkedinAdsAudience', options);
+  }
+
+  /**
+   * Suggested bid and budget limits.
+   *
+   * LinkedIn `adBudgetPricing`: suggested, minimum and maximum bid and daily budget limits for a targeting, in the currency of the ad account.
+   *
+   * `POST /api/uploadposts/ads/linkedin/budget-pricing`
+   * @param {GetLinkedinAdsBudgetPricingOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsBudgetPricing(options = {}) {
+    return this._op('getLinkedinAdsBudgetPricing', options);
+  }
+
+  /**
+   * List LinkedIn Pages of the signed-in member.
+   *
+   * Pages where the member who connected the ad account has an approved role (from the ads sign-in, not the publishing connection).
+   *
+   * `GET /api/uploadposts/ads/linkedin/pages`
+   * @param {ListLinkedinAdsPagesOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsPages(options = {}) {
+    return this._op('listLinkedinAdsPages', options);
+  }
+
+  /**
+   * List posts of a Page to sponsor.
+   *
+   * The Page's posts, organic and ads-only, last modified first. `commentary` is the text as people read it, up to 500 characters.
+   *
+   * `GET /api/uploadposts/ads/linkedin/pages/{organization_id}/posts`
+   * @param {ListLinkedinAdsPagePostsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsPagePosts(options = {}) {
+    return this._op('listLinkedinAdsPagePosts', options);
+  }
+
+  /**
+   * Create an ads-only post.
+   *
+   * A Direct Sponsored Content post: published only for ads, never shown on the Page. The text is taken literally (LinkedIn's reserved characters are escaped for you; hashtags work). Spends nothing by itself; sponsor it with a creative whose `content.reference` is the returned `post_urn`.
+   *
+   * `POST /api/uploadposts/ads/linkedin/posts`
+   * @param {CreateLinkedinAdsPostOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createLinkedinAdsPost(options = {}) {
+    return this._op('createLinkedinAdsPost', options);
+  }
+
+  /**
+   * Upload an image for ads.
+   *
+   * Multipart `file` or JSON `image_url` (PNG, JPEG or GIF, 5 MB) and `organization_id` → `image_urn` for an ads-only post.
+   *
+   * `POST /api/uploadposts/ads/linkedin/images`
+   * @param {UploadLinkedinAdsImageOptions} options
+   * @returns {Promise<Object>}
+   */
+  async uploadLinkedinAdsImage(options = {}) {
+    return this._op('uploadLinkedinAdsImage', options);
+  }
+
+  /**
+   * List lead gen forms.
+   *
+   * Forms owned by the ad account.
+   *
+   * `GET /api/uploadposts/ads/linkedin/lead-forms`
+   * @param {ListLinkedinAdsLeadFormsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsLeadForms(options = {}) {
+    return this._op('listLinkedinAdsLeadForms', options);
+  }
+
+  /**
+   * Create a lead gen form.
+   *
+   * LinkedIn field names: `name`, `creationLocale`, `content` (headline, questions, legalInfo), `hiddenFields`. Created in DRAFT unless `state: PUBLISHED`.
+   *
+   * `POST /api/uploadposts/ads/linkedin/lead-forms`
+   * @param {CreateLinkedinAdsLeadFormOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createLinkedinAdsLeadForm(options = {}) {
+    return this._op('createLinkedinAdsLeadForm', options);
+  }
+
+  /**
+   * Get a lead gen form.
+   *
+   * As LinkedIn returns it.
+   *
+   * `GET /api/uploadposts/ads/linkedin/lead-forms/{form_id}`
+   * @param {GetLinkedinAdsLeadFormOptions} options
+   * @returns {Promise<Object>}
+   */
+  async getLinkedinAdsLeadForm(options = {}) {
+    return this._op('getLinkedinAdsLeadForm', options);
+  }
+
+  /**
+   * Update a lead gen form.
+   *
+   * Partial update; `state: ARCHIVED` archives it. Once published LinkedIn only lets a few fields change.
+   *
+   * `PATCH /api/uploadposts/ads/linkedin/lead-forms/{form_id}`
+   * @param {UpdateLinkedinAdsLeadFormOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateLinkedinAdsLeadForm(options = {}) {
+    return this._op('updateLinkedinAdsLeadForm', options);
+  }
+
+  /**
+   * List leads.
+   *
+   * Lead form responses of the ad account; the ones of events, Page forms and product pages (`lead_type`) belong to a LinkedIn Page and need `organization_id`. Needs LinkedIn's Lead Sync permission on the connection (403 `linkedin_ads_scope_missing` otherwise). Returned as LinkedIn sends them; Upload-Post does not store them.
+   *
+   * `GET /api/uploadposts/ads/linkedin/leads`
+   * @param {ListLinkedinAdsLeadsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsLeads(options = {}) {
+    return this._op('listLinkedinAdsLeads', options);
+  }
+
+  /**
+   * List conversion rules.
+   *
+   * Conversion rules of the account.
+   *
+   * `GET /api/uploadposts/ads/linkedin/conversions`
+   * @param {ListLinkedinAdsConversionsOptions} [options]
+   * @returns {Promise<Object>}
+   */
+  async listLinkedinAdsConversions(options = {}) {
+    return this._op('listLinkedinAdsConversions', options);
+  }
+
+  /**
+   * Create a conversion rule.
+   *
+   * LinkedIn field names: `name`, `type` (LEAD, PURCHASE, SIGN_UP...), `attributionType`, `postClickAttributionWindowSize`, `viewThroughAttributionWindowSize`, `conversionMethod` (default CONVERSIONS_API), `enabled`. `auto_association`: ALL_CAMPAIGNS or OBJECTIVE_BASED.
+   *
+   * `POST /api/uploadposts/ads/linkedin/conversions`
+   * @param {CreateLinkedinAdsConversionOptions} options
+   * @returns {Promise<Object>}
+   */
+  async createLinkedinAdsConversion(options = {}) {
+    return this._op('createLinkedinAdsConversion', options);
+  }
+
+  /**
+   * Update a conversion rule.
+   *
+   * Partial update with LinkedIn's field names.
+   *
+   * `PATCH /api/uploadposts/ads/linkedin/conversions/{conversion_id}`
+   * @param {UpdateLinkedinAdsConversionOptions} options
+   * @returns {Promise<Object>}
+   */
+  async updateLinkedinAdsConversion(options = {}) {
+    return this._op('updateLinkedinAdsConversion', options);
+  }
+
+  /**
+   * Attach a conversion rule to campaigns.
+   *
+   * Up to 50 campaigns per call.
+   *
+   * `POST /api/uploadposts/ads/linkedin/conversions/{conversion_id}/campaigns`
+   * @param {AssociateLinkedinAdsConversionOptions} options
+   * @returns {Promise<Object>}
+   */
+  async associateLinkedinAdsConversion(options = {}) {
+    return this._op('associateLinkedinAdsConversion', options);
+  }
+
+  /**
+   * Send conversion events.
+   *
+   * LinkedIn Conversions API (needs that permission on the connection: 403 `linkedin_ads_scope_missing`). Emails are normalised and SHA-256 hashed by Upload-Post before leaving; nothing is stored. Up to 5000 events, at most 90 days old. Each event needs one way to recognise the person: `email`, `user_ids`, `external_ids`, or `first_name` with `last_name`. They count on their own daily limit, apart from the rest of the API.
+   *
+   * `POST /api/uploadposts/ads/linkedin/conversions/events`
+   * @param {SendLinkedinAdsConversionEventsOptions} options
+   * @returns {Promise<Object>}
+   */
+  async sendLinkedinAdsConversionEvents(options = {}) {
+    return this._op('sendLinkedinAdsConversionEvents', options);
+  }
+
   // </openapi:methods>
 }
 
@@ -15349,6 +16094,7 @@ UploadPost.FILE_FIELDS = new Set([
 
 // Operations behind the generated methods: [HTTP method, path, details]. Details:
 // q = query parameters, b = body fields, f = file fields, mp = multipart only,
+// k = body fields with camelCase names (an unlisted option goes as it is given),
 // bearer = profile JWT instead of the API key, raw = the answer is a file,
 // na = not generally available yet (HTTP 503 until switched on).
 // <openapi:operations>
@@ -16073,6 +16819,63 @@ UploadPost.OPENAPI_OPERATIONS = {
   updateXAdsAudienceUsers: ["POST", "/uploadposts/ads/x/audiences/{audience_id}/users", {"q": ["account_id", "profile_username"], "b": ["operation", "users", "effective_at", "expires_at", "idempotency_key"]}],
   listXAdsLeadForms: ["GET", "/uploadposts/ads/x/lead-forms", {"q": ["account_id", "profile_username", "with_deleted", "page_size", "page_token"]}],
   getXAdsLeadForm: ["GET", "/uploadposts/ads/x/lead-forms/{lead_form_id}", {"q": ["account_id", "profile_username", "with_deleted"]}],
+  startLinkedinAdsConnection: ["POST", "/uploadposts/ads/linkedin/connect", {"b": ["profile_username", "redirect_url"]}],
+  listLinkedinAdsGrantAccounts: ["GET", "/uploadposts/ads/linkedin/grants/{grant_id}/accounts", {}],
+  listLinkedinAdsAccounts: ["GET", "/uploadposts/ads/linkedin/accounts", {}],
+  connectLinkedinAdsAccount: ["POST", "/uploadposts/ads/linkedin/accounts", {"b": ["grant_id", "account_id", "profile_username", "default"]}],
+  disconnectLinkedinAdsAccount: ["DELETE", "/uploadposts/ads/linkedin/accounts/{account_id}", {"q": ["profile_username"]}],
+  getLinkedinAdsAccount: ["GET", "/uploadposts/ads/linkedin/account", {"q": ["account_id", "profile_username"]}],
+  updateLinkedinAdsAccount: ["PATCH", "/uploadposts/ads/linkedin/account", {"q": ["account_id", "profile_username"], "b": ["name", "notifiedOnCampaignOptimization", "notifiedOnCreativeApproval", "notifiedOnCreativeRejection", "notifiedOnEndOfCampaign", "notifiedOnNewFeaturesEnabled"], "k": 1}],
+  listLinkedinAdsAccountUsers: ["GET", "/uploadposts/ads/linkedin/account/users", {"q": ["account_id", "profile_username", "start", "count"]}],
+  setLinkedinAdsAccountUser: ["POST", "/uploadposts/ads/linkedin/account/users", {"q": ["account_id", "profile_username"], "b": ["member_id", "role"]}],
+  removeLinkedinAdsAccountUser: ["DELETE", "/uploadposts/ads/linkedin/account/users/{member_id}", {"q": ["account_id", "profile_username", "confirm"]}],
+  listLinkedinAdsCampaignGroups: ["GET", "/uploadposts/ads/linkedin/campaign-groups", {"q": ["account_id", "profile_username", "status", "ids", "page_size", "page_token", "sort_order", "test", "name"]}],
+  createLinkedinAdsCampaignGroup: ["POST", "/uploadposts/ads/linkedin/campaign-groups", {"q": ["account_id", "profile_username"], "b": ["name", "runSchedule", "totalBudget", "status", "idempotency_key", "dailyBudget", "objectiveType", "budgetOptimization", "buyingType", "billingReference", "billingParentReference", "beneficiaryReference"], "k": 1}],
+  getLinkedinAdsCampaignGroup: ["GET", "/uploadposts/ads/linkedin/campaign-groups/{object_id}", {"q": ["account_id", "profile_username"]}],
+  updateLinkedinAdsCampaignGroup: ["PATCH", "/uploadposts/ads/linkedin/campaign-groups/{object_id}", {"q": ["account_id", "profile_username"], "b": ["set", "idempotency_key", "name", "runSchedule", "totalBudget", "dailyBudget", "status", "budgetOptimization"], "k": 1}],
+  deleteLinkedinAdsCampaignGroup: ["DELETE", "/uploadposts/ads/linkedin/campaign-groups/{object_id}", {"q": ["account_id", "profile_username", "confirm"]}],
+  pauseLinkedinAdsCampaignGroup: ["POST", "/uploadposts/ads/linkedin/campaign-groups/{object_id}/pause", {"q": ["account_id", "profile_username"]}],
+  resumeLinkedinAdsCampaignGroup: ["POST", "/uploadposts/ads/linkedin/campaign-groups/{object_id}/resume", {"q": ["account_id", "profile_username"]}],
+  archiveLinkedinAdsCampaignGroup: ["POST", "/uploadposts/ads/linkedin/campaign-groups/{object_id}/archive", {"q": ["account_id", "profile_username"]}],
+  getLinkedinAdsCampaignGroupInsights: ["GET", "/uploadposts/ads/linkedin/campaign-groups/{object_id}/insights", {"q": ["account_id", "profile_username", "start_date", "end_date", "granularity", "breakdown", "metrics"]}],
+  listLinkedinAdsCampaigns: ["GET", "/uploadposts/ads/linkedin/campaigns", {"q": ["account_id", "profile_username", "status", "ids", "page_size", "page_token", "sort_order", "test", "campaign_group_id", "type", "name"]}],
+  createLinkedinAdsCampaign: ["POST", "/uploadposts/ads/linkedin/campaigns", {"q": ["account_id", "profile_username"], "b": ["campaignGroup", "name", "type", "costType", "unitCost", "dailyBudget", "locale", "targetingCriteria", "offsiteDeliveryEnabled", "politicalIntent", "status", "idempotency_key", "totalBudget", "objectiveType", "optimizationTargetType", "runSchedule", "campaign_group_id", "audienceExpansionEnabled", "creativeSelection", "format", "pacingStrategy", "associatedEntity", "offsitePreferences", "connectedTelevisionOnly", "storyDeliveryEnabled"], "k": 1}],
+  getLinkedinAdsCampaign: ["GET", "/uploadposts/ads/linkedin/campaigns/{object_id}", {"q": ["account_id", "profile_username"]}],
+  updateLinkedinAdsCampaign: ["PATCH", "/uploadposts/ads/linkedin/campaigns/{object_id}", {"q": ["account_id", "profile_username"], "b": ["set", "idempotency_key", "name", "campaignGroup", "unitCost", "dailyBudget", "totalBudget", "runSchedule", "targetingCriteria", "status", "objectiveType", "costType", "optimizationTargetType", "politicalIntent", "locale", "offsiteDeliveryEnabled", "audienceExpansionEnabled", "creativeSelection", "pacingStrategy", "offsitePreferences", "connectedTelevisionOnly"], "k": 1}],
+  deleteLinkedinAdsCampaign: ["DELETE", "/uploadposts/ads/linkedin/campaigns/{object_id}", {"q": ["account_id", "profile_username", "confirm"]}],
+  pauseLinkedinAdsCampaign: ["POST", "/uploadposts/ads/linkedin/campaigns/{object_id}/pause", {"q": ["account_id", "profile_username"]}],
+  resumeLinkedinAdsCampaign: ["POST", "/uploadposts/ads/linkedin/campaigns/{object_id}/resume", {"q": ["account_id", "profile_username"]}],
+  archiveLinkedinAdsCampaign: ["POST", "/uploadposts/ads/linkedin/campaigns/{object_id}/archive", {"q": ["account_id", "profile_username"]}],
+  getLinkedinAdsCampaignInsights: ["GET", "/uploadposts/ads/linkedin/campaigns/{object_id}/insights", {"q": ["account_id", "profile_username", "start_date", "end_date", "granularity", "breakdown", "metrics"]}],
+  listLinkedinAdsCreatives: ["GET", "/uploadposts/ads/linkedin/creatives", {"q": ["account_id", "profile_username", "status", "ids", "page_size", "page_token", "sort_order", "test", "campaign_id"]}],
+  createLinkedinAdsCreative: ["POST", "/uploadposts/ads/linkedin/creatives", {"q": ["account_id", "profile_username"], "b": ["campaign", "name", "content", "intendedStatus", "idempotency_key", "campaign_id", "leadgenCallToAction"], "k": 1}],
+  getLinkedinAdsCreative: ["GET", "/uploadposts/ads/linkedin/creatives/{object_id}", {"q": ["account_id", "profile_username"]}],
+  updateLinkedinAdsCreative: ["PATCH", "/uploadposts/ads/linkedin/creatives/{object_id}", {"q": ["account_id", "profile_username"], "b": ["set", "idempotency_key", "name", "content", "intendedStatus", "leadgenCallToAction"], "k": 1}],
+  deleteLinkedinAdsCreative: ["DELETE", "/uploadposts/ads/linkedin/creatives/{object_id}", {"q": ["account_id", "profile_username", "confirm"]}],
+  pauseLinkedinAdsCreative: ["POST", "/uploadposts/ads/linkedin/creatives/{object_id}/pause", {"q": ["account_id", "profile_username"]}],
+  resumeLinkedinAdsCreative: ["POST", "/uploadposts/ads/linkedin/creatives/{object_id}/resume", {"q": ["account_id", "profile_username"]}],
+  archiveLinkedinAdsCreative: ["POST", "/uploadposts/ads/linkedin/creatives/{object_id}/archive", {"q": ["account_id", "profile_username"]}],
+  getLinkedinAdsCreativeInsights: ["GET", "/uploadposts/ads/linkedin/creatives/{object_id}/insights", {"q": ["account_id", "profile_username", "start_date", "end_date", "granularity", "breakdown", "metrics"]}],
+  boostLinkedinAdsPost: ["POST", "/uploadposts/ads/linkedin/boost", {"q": ["account_id", "profile_username"], "b": ["post_urn", "name", "daily_budget", "total_budget", "unit_cost", "targeting_criteria", "political_intent", "campaign_group_id", "objective_type", "cost_type", "optimization_target_type", "run_schedule", "locale", "offsite_delivery_enabled", "leadgen_call_to_action", "status", "idempotency_key"]}],
+  getLinkedinAdsInsights: ["GET", "/uploadposts/ads/linkedin/insights", {"q": ["account_id", "profile_username", "level", "ids", "start_date", "end_date", "granularity", "breakdown", "metrics", "campaign_id"]}],
+  listLinkedinAdsTargetingFacets: ["GET", "/uploadposts/ads/linkedin/targeting/facets", {"q": ["account_id", "profile_username"]}],
+  searchLinkedinAdsTargetingEntities: ["GET", "/uploadposts/ads/linkedin/targeting/entities", {"q": ["account_id", "profile_username", "facet", "query", "language", "country", "start", "count"]}],
+  countLinkedinAdsAudience: ["POST", "/uploadposts/ads/linkedin/targeting/audience-count", {"q": ["account_id", "profile_username"], "b": ["targeting_criteria"]}],
+  getLinkedinAdsBudgetPricing: ["POST", "/uploadposts/ads/linkedin/budget-pricing", {"q": ["account_id", "profile_username"], "b": ["targeting_criteria", "bid_type", "campaign_type", "match_type", "daily_budget", "objective_type", "optimization_target_type"]}],
+  listLinkedinAdsPages: ["GET", "/uploadposts/ads/linkedin/pages", {"q": ["account_id", "profile_username"]}],
+  listLinkedinAdsPagePosts: ["GET", "/uploadposts/ads/linkedin/pages/{organization_id}/posts", {"q": ["account_id", "profile_username", "start", "count"]}],
+  createLinkedinAdsPost: ["POST", "/uploadposts/ads/linkedin/posts", {"q": ["account_id", "profile_username"], "b": ["organization_id", "commentary", "content", "idempotency_key", "disable_reshare"]}],
+  uploadLinkedinAdsImage: ["POST", "/uploadposts/ads/linkedin/images", {"q": ["account_id", "profile_username"], "b": ["organization_id", "image_url", "name", "file"], "f": ["file"]}],
+  listLinkedinAdsLeadForms: ["GET", "/uploadposts/ads/linkedin/lead-forms", {"q": ["account_id", "profile_username", "start", "count"]}],
+  createLinkedinAdsLeadForm: ["POST", "/uploadposts/ads/linkedin/lead-forms", {"q": ["account_id", "profile_username"], "b": ["name", "creationLocale", "content", "state", "idempotency_key", "hiddenFields", "versionTag"], "k": 1}],
+  getLinkedinAdsLeadForm: ["GET", "/uploadposts/ads/linkedin/lead-forms/{form_id}", {"q": ["account_id", "profile_username"]}],
+  updateLinkedinAdsLeadForm: ["PATCH", "/uploadposts/ads/linkedin/lead-forms/{form_id}", {"q": ["account_id", "profile_username"], "b": ["state", "name", "content", "creationLocale", "hiddenFields", "versionTag", "landingPageUrl", "privacyPolicyUrl", "thankYouMessage", "thankYouPageCta"], "k": 1}],
+  listLinkedinAdsLeads: ["GET", "/uploadposts/ads/linkedin/leads", {"q": ["account_id", "profile_username", "form_id", "form_version", "lead_type", "organization_id", "since", "until", "test_leads", "start", "count"]}],
+  listLinkedinAdsConversions: ["GET", "/uploadposts/ads/linkedin/conversions", {"q": ["account_id", "profile_username", "start", "count"]}],
+  createLinkedinAdsConversion: ["POST", "/uploadposts/ads/linkedin/conversions", {"q": ["account_id", "profile_username"], "b": ["name", "type", "auto_association", "idempotency_key", "valueType", "attributionType", "postClickAttributionWindowSize", "viewThroughAttributionWindowSize", "conversionMethod", "enabled", "value", "urlRules"], "k": 1}],
+  updateLinkedinAdsConversion: ["PATCH", "/uploadposts/ads/linkedin/conversions/{conversion_id}", {"q": ["account_id", "profile_username"], "b": ["enabled", "name", "type", "attributionType", "postClickAttributionWindowSize", "viewThroughAttributionWindowSize", "conversionMethod", "value", "valueType", "urlRules"], "k": 1}],
+  associateLinkedinAdsConversion: ["POST", "/uploadposts/ads/linkedin/conversions/{conversion_id}/campaigns", {"q": ["account_id", "profile_username"], "b": ["campaign_ids"]}],
+  sendLinkedinAdsConversionEvents: ["POST", "/uploadposts/ads/linkedin/conversions/events", {"q": ["account_id", "profile_username"], "b": ["conversion_id", "events", "idempotency_key"]}],
 };
 // </openapi:operations>
 

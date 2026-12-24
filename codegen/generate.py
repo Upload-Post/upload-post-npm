@@ -37,6 +37,9 @@ Inputs, both in codegen/:
                "description"}}}: an operation whose path ends in a choice
                (`/campaigns/{campaign_id}/{action}`) gets one method per value
                (pause..., resume...), like the routes of the other ads APIs.
+    extra_fields: operationId -> {field: schema, plus "required": true}: body
+               fields the API takes and the spec does not list yet. Without them
+               the npm SDK would send objectiveType as objective_type.
 
 Every other operation gets a method named after its operationId (npm: as is,
 with the SDK's spelling of LinkedIn/AutoDM/OAuth...; pip: in snake_case). The
@@ -212,6 +215,15 @@ def operations():
                     if is_binary(v) and k not in files:
                         files.append(k)
                 required_sets.append(set(required) - set(hidden))
+            for k, v in MAP.get('extra_fields', {}).get(op['operationId'], {}).items():
+                if k in body_props:
+                    sys.exit(f'{op["operationId"]}: the spec already has {k}; drop it from "extra_fields" of sdk-map.json')
+                body_props[k] = {key: value for key, value in v.items() if key != 'required'}
+                if is_binary(v):
+                    files.append(k)
+                if v.get('required'):
+                    for names in required_sets:
+                        names.add(k)
             # "params" of sdk-map.json "descriptions" also cover body fields.
             for k in body_props:
                 over = texts.get('params', {}).get(k)
@@ -263,7 +275,7 @@ def generated_ops():
     existing, excluded = MAP.get('existing', {}), MAP.get('excluded', {})
     ids = {o['id'] for o in operations()}
     named = set(existing) | set(excluded)
-    for key in ('names', 'overrides', 'available', 'hidden_fields', 'descriptions', 'split'):
+    for key in ('names', 'overrides', 'available', 'hidden_fields', 'descriptions', 'split', 'extra_fields'):
         named |= set(MAP.get(key, {}))
     stale = sorted(named - ids)
     if stale:
@@ -458,6 +470,8 @@ def npm_table(ops):
         b = [k for k in op['body'] if k not in op['path_params']]
         if b:
             meta['b'] = b
+        if any(re.search('[A-Z]', k) for k in b):
+            meta['k'] = 1  # the API's own body names are camelCase: an unlisted option goes as given
         if op['files']:
             meta['f'] = op['files']
         if op['multipart_only']:
