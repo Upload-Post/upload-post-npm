@@ -1421,7 +1421,8 @@ const { items: [campaign] } = await client.createPinterestCampaigns({
 });
 const { items: [adGroup] } = await client.createPinterestAdGroups({
   ...ad_account, campaign_id: campaign.id, name: 'Spain', billable_event: 'IMPRESSION',
-  targeting_spec: { GEO: ['ES'] },
+  bid_strategy_type: 'AUTOMATIC_BID',
+  targeting_spec: { LOCATION: ['ES'] },             // countries here; GEO is for regions and postal codes
 });
 const { items: pins } = await client.listPinterestAdsPins({ ...ad_account });
 const { items: [ad], errors } = await client.createPinterestAds({
