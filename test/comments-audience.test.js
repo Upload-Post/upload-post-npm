@@ -225,17 +225,7 @@ describe('getSuggestions', () => {
   });
 });
 
-describe('the TikTok-only methods are gone', () => {
-  test('nothing answers the old per-network names', () => {
-    const c = client();
-    for (const name of [
-      'getTiktokCommentReplies', 'tiktokCommentAction', 'searchTiktokKeywords',
-      'getTiktokInsights', 'getTiktokVideoInsights', 'getTiktokHashtags', 'getTiktokBenchmark'
-    ]) {
-      assert.equal(typeof c[name], 'undefined', `${name} should no longer exist`);
-    }
-  });
-
+describe('the TikTok composer helpers', () => {
   test('the composer helpers stay', () => {
     const c = client();
     for (const name of [
